@@ -94,6 +94,13 @@
             });
         };
 
+        vm.onPinSearchKeydown = function ($event) {
+          if ($event && ($event.key === 'Enter' || $event.keyCode === 13)) {
+            $event.preventDefault();
+            vm.searchLocationForPin();
+          }
+        };
+
         vm.applyPinPlace = function (place) {
           vm.pinSearchResults = [];
           vm.form.lat = Number(Number(place.lat).toFixed(6));

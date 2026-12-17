@@ -338,9 +338,9 @@
 
         <!-- Right Hero Showcase: Primary Architectural Photograph (NOT 3D first) -->
         <div class="lg:col-span-6 relative rounded-3xl overflow-hidden border border-wada shadow-sm bg-wada-tinted min-h-[320px] sm:min-h-[420px] flex flex-col justify-between"
-          ng-init="featured = (main.properties | filter:{status:'approved'})[0]">
-          <img ng-src="{{ (main.properties | filter:{status:'approved'})[0].primary_image_url || 'assets/properties/villa_alibaug.webp' }}"
-            alt="{{ main.localize((main.properties | filter:{status:'approved'})[0], 'title') || 'SaleAcre Featured Estate' }}"
+          ng-repeat="feat in (main.properties | filter:{status:'approved'} | limitTo:1) track by feat.id">
+          <img ng-src="{{ feat.primary_image_url || 'assets/properties/villa_alibaug.webp' }}"
+            alt="{{ main.localize(feat, 'title') || 'SaleAcre Featured Estate' }}"
             class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
 
@@ -349,15 +349,15 @@
               <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">photo_camera</span>
               FEATURED RESIDENCE
             </span>
-            <button type="button" ng-if="(main.properties | filter:{status:'approved'})[0]"
-              ng-click="main.openModal((main.properties | filter:{status:'approved'})[0], '3d')"
+            <button type="button"
+              ng-click="main.openModal(feat, '3d')"
               class="px-3 py-1.5 rounded-full glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white transition-colors flex items-center gap-1">
               <span class="material-symbols-outlined text-sm" aria-hidden="true">view_in_ar</span>
               <span>3D</span>
             </button>
           </div>
 
-          <div class="relative z-10 p-4 sm:p-5" ng-if="(main.properties | filter:{status:'approved'})[0] as feat">
+          <div class="relative z-10 p-4 sm:p-5">
             <div class="glass-panel border border-wada rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
@@ -542,7 +542,7 @@
         </button>
       </div>
 
-      <div class="relative rounded-3xl overflow-hidden border border-wada shadow-md bg-wada-tinted h-[64vh] min-h-[440px]">
+      <div class="relative rounded-3xl overflow-hidden border border-wada shadow-md bg-wada-tinted h-[56vh] min-h-[400px] lg:h-[64vh]">
         <div id="main-map" class="w-full h-full"></div>
 
         <!-- Floating Active Property Preview (Primary Image) -->
@@ -714,7 +714,7 @@
 
           <div class="flex gap-2">
             <input type="search" ng-model="sell.pinSearchQuery" placeholder="{{ 'map.searchPlaceholder' | t }}"
-              ng-keydown="$event.keyCode === 13 && ($event.preventDefault(), sell.searchLocationForPin())"
+              ng-keydown="sell.onPinSearchKeydown($event)"
               class="flex-1 px-3 py-2 rounded-xl bg-wada-canvas border border-wada text-xs text-wada-ink" />
             <button type="button" ng-click="sell.searchLocationForPin()" ng-disabled="sell.searchingPin"
               class="px-3.5 py-2 rounded-xl bg-wada-ink text-white text-xs font-semibold">
@@ -1147,26 +1147,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
   <!-- SaleAcre Modular AngularJS Application -->
-  <script src="src/config/app.config.js?v=2.0.0"></script>
-  <script src="src/i18n/translations.js?v=2.0.0"></script>
-  <script src="src/services/validation.service.js?v=2.0.0"></script>
-  <script src="src/services/cache.service.js?v=2.0.0"></script>
-  <script src="src/services/supabase.service.js?v=2.0.0"></script>
-  <script src="src/services/property.service.js?v=2.0.0"></script>
-  <script src="src/services/map.service.js?v=2.0.0"></script>
-  <script src="src/services/three.service.js?v=2.0.0"></script>
-  <script src="src/controllers/main.controller.js?v=2.0.0"></script>
-  <script src="src/controllers/explore.controller.js?v=2.0.0"></script>
-  <script src="src/controllers/map.controller.js?v=2.0.0"></script>
-  <script src="src/controllers/sell.controller.js?v=2.0.0"></script>
-  <script src="src/controllers/auth.controller.js?v=2.0.0"></script>
-  <script src="src/controllers/admin.controller.js?v=2.0.0"></script>
-  <script src="src/app.module.js?v=2.0.0"></script>
+  <script src="src/config/app.config.js?v=2.0.1"></script>
+  <script src="src/i18n/translations.js?v=2.0.1"></script>
+  <script src="src/services/validation.service.js?v=2.0.1"></script>
+  <script src="src/services/cache.service.js?v=2.0.1"></script>
+  <script src="src/services/supabase.service.js?v=2.0.1"></script>
+  <script src="src/services/property.service.js?v=2.0.1"></script>
+  <script src="src/services/map.service.js?v=2.0.1"></script>
+  <script src="src/services/three.service.js?v=2.0.1"></script>
+  <script src="src/controllers/main.controller.js?v=2.0.1"></script>
+  <script src="src/controllers/explore.controller.js?v=2.0.1"></script>
+  <script src="src/controllers/map.controller.js?v=2.0.1"></script>
+  <script src="src/controllers/sell.controller.js?v=2.0.1"></script>
+  <script src="src/controllers/auth.controller.js?v=2.0.1"></script>
+  <script src="src/controllers/admin.controller.js?v=2.0.1"></script>
+  <script src="src/app.module.js?v=2.0.1"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.0.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=2.0.1').catch(function () {});
       });
     }
   </script>
