@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>SaleAcre — Curated Architectural Real Estate &amp; Spatial Map</title>
-  <meta name="description" content="Discover curated architectural villas, skyline penthouses, and acreage estates across India with live location search, CARTO spatial mapping, and verified broker listings." />
-  <meta name="theme-color" content="#1C2E28" />
+  <meta name="description" content="Discover curated architectural villas, skyline penthouses, and acreage estates across India with live location search, CARTO spatial mapping, and verified broker rates." />
+  <meta name="theme-color" content="#0F3957" />
   <meta property="og:title" content="SaleAcre — Architectural Real Estate &amp; Spatial Map" />
   <meta property="og:description" content="Curated residences, coastal villas, and acreage estates mapped with precision across India." />
   <meta property="og:type" content="website" />
@@ -26,6 +26,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -39,7 +40,22 @@
   </script>
 
   <style>
-    :root, [data-palette="wada-084"] {
+    /* Default Palette: Wada No. 167 (Vandar Blue & Ecru) */
+    :root, [data-palette="wada-167"] {
+      --bg-canvas: #F4F7F8;
+      --bg-surface: #FFFFFF;
+      --bg-tinted: #E4EDF0;
+      --ink-primary: #0F3957;
+      --ink-secondary: #4D6575;
+      --accent-primary: #C84B28;
+      --accent-primary-hover: #A53B1D;
+      --accent-soft: #A7D0DE;
+      --accent-warm: #C7B494;
+      --border-subtle: rgba(15, 57, 87, 0.14);
+      --glass-bg: rgba(244, 247, 248, 0.90);
+      --shadow-soft: 0 12px 32px -12px rgba(15, 57, 87, 0.16);
+    }
+    [data-palette="wada-084"] {
       --bg-canvas: #F7F4EE;
       --bg-surface: #FFFFFF;
       --bg-tinted: #EFE8D9;
@@ -50,36 +66,59 @@
       --accent-soft: #B5CFC0;
       --accent-warm: #D9C49B;
       --border-subtle: rgba(28, 46, 40, 0.12);
-      --glass-bg: rgba(247, 244, 238, 0.88);
+      --glass-bg: rgba(247, 244, 238, 0.90);
       --shadow-soft: 0 12px 32px -12px rgba(28, 46, 40, 0.14);
-    }
-    [data-palette="wada-167"] {
-      --bg-canvas: #F4F7F8;
-      --bg-surface: #FFFFFF;
-      --bg-tinted: #E4EDF0;
-      --ink-primary: #0F3957;
-      --ink-secondary: #536B7A;
-      --accent-primary: #C84B28;
-      --accent-primary-hover: #A53B1D;
-      --accent-soft: #A7D0DE;
-      --accent-warm: #C7B494;
-      --border-subtle: rgba(15, 57, 87, 0.12);
-      --glass-bg: rgba(244, 247, 248, 0.88);
-      --shadow-soft: 0 12px 32px -12px rgba(15, 57, 87, 0.14);
     }
     [data-palette="wada-279"] {
       --bg-canvas: #FAF6F1;
       --bg-surface: #FFFFFF;
       --bg-tinted: #F1E5D8;
       --ink-primary: #1B2D40;
-      --ink-secondary: #626970;
+      --ink-secondary: #5C636B;
       --accent-primary: #BA6922;
       --accent-primary-hover: #995317;
       --accent-soft: #E3A795;
       --accent-warm: #C9B596;
       --border-subtle: rgba(27, 45, 64, 0.12);
-      --glass-bg: rgba(250, 246, 241, 0.88);
+      --glass-bg: rgba(250, 246, 241, 0.90);
       --shadow-soft: 0 12px 32px -12px rgba(27, 45, 64, 0.14);
+    }
+
+    /* Dark Mode Token Overrides (High Contrast >= 4.5:1) */
+    [data-theme="dark"][data-palette="wada-167"],
+    [data-theme="dark"] {
+      --bg-canvas: #0A1824;
+      --bg-surface: #112436;
+      --bg-tinted: #183249;
+      --ink-primary: #EFF5F8;
+      --ink-secondary: #B4C8D6;
+      --accent-primary: #E56B45;
+      --accent-primary-hover: #C84B28;
+      --border-subtle: rgba(167, 208, 222, 0.18);
+      --glass-bg: rgba(10, 24, 36, 0.90);
+      --shadow-soft: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+    }
+    [data-theme="dark"][data-palette="wada-084"] {
+      --bg-canvas: #0E1714;
+      --bg-surface: #16241F;
+      --bg-tinted: #1F322B;
+      --ink-primary: #F1EFE9;
+      --ink-secondary: #B7C4BD;
+      --accent-primary: #DC6B40;
+      --accent-primary-hover: #B64F27;
+      --border-subtle: rgba(181, 207, 192, 0.18);
+      --glass-bg: rgba(14, 23, 20, 0.90);
+    }
+    [data-theme="dark"][data-palette="wada-279"] {
+      --bg-canvas: #101924;
+      --bg-surface: #182534;
+      --bg-tinted: #223244;
+      --ink-primary: #F6F0E8;
+      --ink-secondary: #C5CDD6;
+      --accent-primary: #DD873E;
+      --accent-primary-hover: #BA6922;
+      --border-subtle: rgba(201, 181, 150, 0.18);
+      --glass-bg: rgba(16, 25, 36, 0.90);
     }
 
     html, body {
@@ -87,7 +126,7 @@
       color: var(--ink-primary);
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
       overflow-x: hidden;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.28s ease, color 0.28s ease;
     }
     [ng-cloak] { display: none !important; }
     .material-symbols-outlined {
@@ -99,13 +138,13 @@
       user-select: none;
     }
     .washi-grain {
-      background-image: radial-gradient(rgba(28, 46, 40, 0.03) 1px, transparent 0);
+      background-image: radial-gradient(rgba(15, 57, 87, 0.035) 1px, transparent 0);
       background-size: 20px 20px;
     }
     .bg-wada-canvas { background-color: var(--bg-canvas); }
     .bg-wada-surface { background-color: var(--bg-surface); }
     .bg-wada-tinted { background-color: var(--bg-tinted); }
-    .bg-wada-ink { background-color: var(--ink-primary); }
+    .bg-wada-ink { background-color: var(--ink-primary); color: var(--bg-canvas); }
     .bg-wada-accent { background-color: var(--accent-primary); }
     .bg-wada-accent:hover { background-color: var(--accent-primary-hover); }
     .text-wada-ink { color: var(--ink-primary); }
@@ -116,6 +155,17 @@
       background: var(--glass-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
+    }
+    [data-theme="dark"] .bg-wada-ink {
+      background-color: #183249;
+      color: #EFF5F8;
+      border: 1px solid rgba(167, 208, 222, 0.25);
+    }
+    [data-theme="dark"] input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
     }
     .property-card {
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
@@ -135,13 +185,13 @@
       gap: 4px;
       padding: 5px 10px;
       border-radius: 9999px;
-      background: var(--ink-primary);
+      background: #0F3957;
       color: #FFFFFF;
       font-family: 'Space Mono', monospace;
       font-size: 11px;
       font-weight: 700;
       border: 2px solid #FFFFFF;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
       white-space: nowrap;
       transform: translate(-50%, -50%);
       transition: transform 0.2s ease, background-color 0.2s ease;
@@ -158,7 +208,7 @@
     }
   </style>
 </head>
-<body class="washi-grain min-h-screen flex flex-col" data-palette="wada-084" ng-controller="MainCtrl as main" ng-cloak>
+<body class="washi-grain min-h-screen flex flex-col" data-palette="wada-167" data-theme="light" ng-controller="MainCtrl as main" ng-cloak>
 
   <!-- TOP NAVIGATION HEADER -->
   <header class="sticky top-0 z-40 glass-panel border-b border-wada">
@@ -175,16 +225,16 @@
       <!-- Desktop Navigation -->
       <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-wada-tinted/75 border border-wada">
         <button type="button" ng-click="main.switchView('explore')"
-          ng-class="main.activeView === 'explore' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          ng-class="main.activeView === 'explore' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
           class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.explore' | t }}</button>
         <button type="button" ng-click="main.switchView('map')"
-          ng-class="main.activeView === 'map' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          ng-class="main.activeView === 'map' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
           class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.map' | t }}</button>
         <button type="button" ng-click="main.switchView('sell')"
-          ng-class="main.activeView === 'sell' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          ng-class="main.activeView === 'sell' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
           class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.sell' | t }}</button>
         <button type="button" ng-click="main.switchView('saved')"
-          ng-class="main.activeView === 'saved' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          ng-class="main.activeView === 'saved' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
           class="px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1.5">
           <span>{{ 'nav.saved' | t }}</span>
           <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-wada-accent text-white">{{ main.favoriteIds.length }}</span>
@@ -197,28 +247,15 @@
         </button>
       </nav>
 
-      <!-- Utility Controls: Wada Palette, Language, Currency, Cache, Auth -->
+      <!-- Utility Controls: Language, Currency, Settings, Auth -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Wada Palette Dots -->
-        <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-full bg-wada-surface border border-wada" title="Sanzo Wada Palettes">
-          <button type="button" ng-click="main.setPalette('wada-084')" aria-label="Wada 084 Palette"
-            ng-class="main.activePalette === 'wada-084' ? 'ring-2 ring-offset-1 ring-[var(--ink-primary)]' : 'opacity-70'"
-            class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #1C2E28 50%, #B64F27 50%);"></button>
-          <button type="button" ng-click="main.setPalette('wada-167')" aria-label="Wada 167 Palette"
-            ng-class="main.activePalette === 'wada-167' ? 'ring-2 ring-offset-1 ring-[var(--ink-primary)]' : 'opacity-70'"
-            class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #0F3957 50%, #A7D0DE 50%);"></button>
-          <button type="button" ng-click="main.setPalette('wada-279')" aria-label="Wada 279 Palette"
-            ng-class="main.activePalette === 'wada-279' ? 'ring-2 ring-offset-1 ring-[var(--ink-primary)]' : 'opacity-70'"
-            class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #1B2D40 50%, #BA6922 50%);"></button>
-        </div>
-
         <!-- Language Switcher (English / Marathi) -->
         <div class="flex items-center rounded-full bg-wada-surface border border-wada p-0.5 text-xs font-semibold">
           <button type="button" ng-click="main.setLang('en')"
-            ng-class="main.lang === 'en' ? 'bg-wada-ink text-white' : 'text-wada-ink'"
+            ng-class="main.lang === 'en' ? 'bg-wada-ink' : 'text-wada-ink'"
             class="px-2 py-1 rounded-full transition-colors min-h-[30px]">EN</button>
           <button type="button" ng-click="main.setLang('mr')"
-            ng-class="main.lang === 'mr' ? 'bg-wada-ink text-white' : 'text-wada-ink'"
+            ng-class="main.lang === 'mr' ? 'bg-wada-ink' : 'text-wada-ink'"
             class="px-2 py-1 rounded-full transition-colors min-h-[30px]">मराठी</button>
         </div>
 
@@ -228,10 +265,11 @@
           {{ main.currencyMode === 'INR' ? '₹ INR' : '$ USD' }}
         </button>
 
-        <!-- Cache Reload Button -->
-        <button type="button" ng-click="main.reloadCache()" title="{{ 'nav.refreshCache' | t }}" aria-label="{{ 'nav.refreshCache' | t }}"
-          class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center hover:bg-wada-tinted transition-colors">
-          <span class="material-symbols-outlined text-lg" ng-class="main.cacheRefreshing ? 'animate-spin' : ''" aria-hidden="true">refresh</span>
+        <!-- Profile & App Settings Button (Replaces Header Reload Button) -->
+        <button type="button" ng-click="main.switchView('settings')" title="{{ 'nav.settings' | t }}" aria-label="{{ 'nav.settings' | t }}"
+          ng-class="main.activeView === 'settings' ? 'bg-wada-ink' : 'bg-wada-surface text-wada-ink hover:bg-wada-tinted'"
+          class="w-9 h-9 rounded-full border border-wada flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">settings</span>
         </button>
 
         <!-- Unified Auth Button -->
@@ -261,7 +299,7 @@
   <main class="flex-1 w-full pb-mobile-safe lg:pb-12">
 
     <!-- VIEW 1: EXPLORE MARKETPLACE -->
-    <section ng-show="main.activeView === 'explore'" ng-controller="ExploreCtrl as explore" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-8">
+    <section ng-show="main.activeView === 'explore'" ng-controller="ExploreCtrl as explore" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-10">
       <!-- Hero Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <!-- Left Copy + Dynamic Property & Location Search -->
@@ -287,7 +325,6 @@
                 placeholder="{{ 'hero.searchPlaceholder' | t }}"
                 class="w-full pl-11 pr-4 py-3 rounded-2xl bg-wada-canvas border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
 
-              <!-- Dynamic Location Autocomplete Dropdown -->
               <div ng-if="explore.placeSuggestions.length > 0" class="mt-2 rounded-2xl bg-wada-surface border border-wada shadow-lg overflow-hidden divide-y divide-black/5">
                 <button type="button" ng-repeat="place in explore.placeSuggestions" ng-click="explore.jumpToPlaceOnMap(place, main)"
                   class="w-full text-left px-4 py-2.5 text-xs hover:bg-wada-tinted flex items-center justify-between gap-2 transition-colors">
@@ -302,7 +339,7 @@
 
             <div class="flex flex-wrap gap-2.5">
               <button type="button" ng-click="main.switchView('map')"
-                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-wada-ink text-white text-sm font-semibold hover:opacity-90 transition-all shadow-sm min-h-[44px]">
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-wada-ink text-sm font-semibold hover:opacity-90 transition-all shadow-sm min-h-[44px]">
                 <span class="material-symbols-outlined text-lg" aria-hidden="true">map</span>
                 <span>{{ 'hero.ctaMap' | t }}</span>
               </button>
@@ -319,7 +356,6 @@
             </div>
           </div>
 
-          <!-- Stats Strip -->
           <div class="grid grid-cols-3 gap-3 pt-5 mt-6 border-t border-wada">
             <div>
               <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ (main.properties | filter:{status:'approved'}).length }}</div>
@@ -336,7 +372,7 @@
           </div>
         </div>
 
-        <!-- Right Hero Showcase: Primary Architectural Photograph (NOT 3D first) -->
+        <!-- Right Hero Showcase: Primary Architectural Photograph -->
         <div class="lg:col-span-6 relative rounded-3xl overflow-hidden border border-wada shadow-sm bg-wada-tinted min-h-[320px] sm:min-h-[420px] flex flex-col justify-between"
           ng-repeat="feat in (main.properties | filter:{status:'approved'} | limitTo:1) track by feat.id">
           <img ng-src="{{ feat.primary_image_url || 'assets/properties/villa_alibaug.webp' }}"
@@ -349,9 +385,8 @@
               <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">photo_camera</span>
               FEATURED RESIDENCE
             </span>
-            <button type="button"
-              ng-click="main.openModal(feat, '3d')"
-              class="px-3 py-1.5 rounded-full glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white transition-colors flex items-center gap-1">
+            <button type="button" ng-click="main.openModal(feat, '3d')"
+              class="px-3 py-1.5 rounded-full glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white/20 transition-colors flex items-center gap-1">
               <span class="material-symbols-outlined text-sm" aria-hidden="true">view_in_ar</span>
               <span>3D</span>
             </button>
@@ -372,7 +407,7 @@
                   <div class="font-mono text-[10px] text-wada-muted">{{ feat.acres }} {{ 'card.acres' | t }} · {{ feat.sqft }} {{ 'card.sqft' | t }}</div>
                 </div>
                 <button type="button" ng-click="main.openModal(feat, 'photo')"
-                  class="px-4 py-2.5 rounded-xl bg-wada-ink text-white text-xs font-semibold hover:opacity-90 whitespace-nowrap min-h-[40px]">
+                  class="px-4 py-2.5 rounded-xl bg-wada-ink text-xs font-semibold hover:opacity-90 whitespace-nowrap min-h-[40px]">
                   {{ 'card.inspect' | t }}
                 </button>
               </div>
@@ -385,7 +420,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <button type="button" ng-repeat="cat in ['all','villa','tower','estate','commercial']" ng-click="explore.setCategory(cat)"
-            ng-class="explore.activeCategory === cat ? 'bg-wada-ink text-white shadow-sm' : 'bg-wada-surface border border-wada text-wada-ink hover:bg-wada-tinted'"
+            ng-class="explore.activeCategory === cat ? 'bg-wada-ink shadow-sm' : 'bg-wada-surface border border-wada text-wada-ink hover:bg-wada-tinted'"
             class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all min-h-[40px]">
             {{ ('filter.' + cat) | t }}
           </button>
@@ -403,7 +438,7 @@
         </div>
       </div>
 
-      <!-- Loading State -->
+      <!-- Loading / Error / Empty States -->
       <div ng-if="main.propertiesLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <div ng-repeat="n in [1,2,3]" class="bg-wada-surface rounded-3xl overflow-hidden border border-wada p-4 space-y-3 animate-pulse">
           <div class="h-48 rounded-2xl bg-wada-tinted"></div>
@@ -412,7 +447,6 @@
         </div>
       </div>
 
-      <!-- Error State -->
       <div ng-if="!main.propertiesLoading && main.propertiesError" class="bg-wada-surface rounded-3xl border border-red-300 p-8 text-center space-y-3">
         <span class="material-symbols-outlined text-4xl text-red-600" aria-hidden="true">cloud_off</span>
         <h3 class="font-serif text-xl font-bold text-wada-ink">{{ 'state.errorTitle' | t }}</h3>
@@ -422,18 +456,17 @@
         </button>
       </div>
 
-      <!-- Empty State -->
       <div ng-if="!main.propertiesLoading && !main.propertiesError && explore.filteredProperties(main.properties).length === 0"
         class="bg-wada-surface rounded-3xl border border-wada p-10 text-center space-y-3">
         <span class="material-symbols-outlined text-4xl text-wada-muted" aria-hidden="true">search_off</span>
         <h3 class="font-serif text-xl font-bold text-wada-ink">{{ 'state.emptyTitle' | t }}</h3>
         <p class="text-sm text-wada-muted">{{ 'state.emptyDesc' | t }}</p>
-        <button type="button" ng-click="explore.resetFilters()" class="px-5 py-2.5 rounded-xl bg-wada-ink text-white text-sm font-semibold">
+        <button type="button" ng-click="explore.resetFilters()" class="px-5 py-2.5 rounded-xl bg-wada-ink text-sm font-semibold">
           {{ 'state.clearFilters' | t }}
         </button>
       </div>
 
-      <!-- Property Cards Grid (Primary Image First) -->
+      <!-- Property Cards Grid -->
       <div ng-if="!main.propertiesLoading && !main.propertiesError && explore.filteredProperties(main.properties).length > 0"
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         <article ng-repeat="prop in explore.filteredProperties(main.properties) track by prop.id"
@@ -446,7 +479,7 @@
             </span>
             <button type="button" ng-click="main.toggleSave(prop, $event)"
               aria-label="{{ main.isSaved(prop.id) ? ('card.saved' | t) : ('card.save' | t) }}"
-              class="absolute top-3 right-3 w-10 h-10 rounded-full glass-panel border border-wada flex items-center justify-center text-wada-ink hover:bg-white">
+              class="absolute top-3 right-3 w-10 h-10 rounded-full glass-panel border border-wada flex items-center justify-center text-wada-ink hover:opacity-90">
               <span class="material-symbols-outlined text-xl" ng-class="main.isSaved(prop.id) ? 'text-wada-accent' : ''" aria-hidden="true">
                 {{ main.isSaved(prop.id) ? 'bookmark_added' : 'bookmark_border' }}
               </span>
@@ -481,13 +514,63 @@
                   <span>{{ 'card.viewMap' | t }}</span>
                 </button>
                 <button type="button" ng-click="main.openModal(prop, 'photo')"
-                  class="py-2.5 px-3 rounded-xl bg-wada-ink text-white text-xs font-semibold hover:opacity-90 min-h-[40px]">
+                  class="py-2.5 px-3 rounded-xl bg-wada-ink text-xs font-semibold hover:opacity-90 min-h-[40px]">
                   {{ 'card.inspect' | t }}
                 </button>
               </div>
             </div>
           </div>
         </article>
+      </div>
+
+      <!-- Verified Demo Broker Profiles, Rates & Features Showcase -->
+      <div class="pt-4 space-y-4" ng-if="main.brokers.length > 0">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'brokers.kicker' | t }}</span>
+          <h2 class="font-serif text-2xl font-bold text-wada-ink">{{ 'brokers.title' | t }}</h2>
+          <p class="text-sm text-wada-muted mt-0.5">{{ 'brokers.subtitle' | t }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div ng-repeat="b in main.brokers track by b.id" class="bg-wada-surface rounded-3xl border border-wada p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-flex items-center gap-1 font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-wada-tinted text-wada-ink font-bold">
+                    <span class="material-symbols-outlined text-xs text-wada-accent" aria-hidden="true">verified</span>
+                    RERA {{ b.rera_license }}
+                  </span>
+                  <h3 class="font-serif text-lg font-bold text-wada-ink mt-1.5">{{ b.full_name }}</h3>
+                  <div class="text-xs font-semibold text-wada-accent">{{ b.agency_name }}</div>
+                </div>
+                <span class="font-mono text-[11px] text-wada-muted">{{ b.city }}</span>
+              </div>
+              <p class="text-xs text-wada-muted leading-relaxed">{{ b.bio }}</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span ng-repeat="sp in b.specialties" class="px-2.5 py-0.5 rounded-full bg-wada-canvas border border-wada text-[11px] text-wada-ink">{{ sp }}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-wada text-xs">
+              <div class="rounded-xl bg-wada-canvas p-2.5">
+                <div class="font-mono text-[10px] uppercase text-wada-muted">{{ 'brokers.commission' | t }}</div>
+                <div class="font-mono font-bold text-wada-ink text-sm">{{ b.commission_rate_pct }}%</div>
+              </div>
+              <div class="rounded-xl bg-wada-canvas p-2.5">
+                <div class="font-mono text-[10px] uppercase text-wada-muted">{{ 'brokers.avgRate' | t }}</div>
+                <div class="font-mono font-bold text-wada-ink text-sm">{{ main.formatInrNumber(b.avg_rate_sqft) }}</div>
+              </div>
+              <div class="rounded-xl bg-wada-canvas p-2.5">
+                <div class="font-mono text-[10px] uppercase text-wada-muted">{{ 'brokers.volume' | t }}</div>
+                <div class="font-mono font-bold text-wada-accent text-sm">{{ main.formatPrice(b.total_volume_cr) }}</div>
+              </div>
+              <div class="rounded-xl bg-wada-canvas p-2.5">
+                <div class="font-mono text-[10px] uppercase text-wada-muted">{{ 'brokers.deals' | t }}</div>
+                <div class="font-mono font-bold text-wada-ink text-sm">{{ b.closed_deals }} ({{ b.properties_managed }} active)</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -499,9 +582,8 @@
           <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'map.title' | t }}</h2>
         </div>
 
-        <!-- Dynamic Map Location Search -->
-        <form ng-submit="mapCtrl.searchPlace()" class="flex items-center gap-2 w-full lg:w-auto">
-          <div class="relative flex-1 lg:w-72">
+        <form ng-submit="mapCtrl.searchPlace()" class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <div class="relative flex-1 lg:w-64">
             <span class="material-symbols-outlined text-lg text-wada-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">travel_explore</span>
             <input type="search" ng-model="mapCtrl.locationQuery" placeholder="{{ 'map.searchPlaceholder' | t }}"
               class="w-full pl-9 pr-3 py-2 rounded-xl bg-wada-surface border border-wada text-xs text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
@@ -509,6 +591,11 @@
           <button type="submit" ng-disabled="mapCtrl.searchingLocation"
             class="px-3.5 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold min-h-[38px]">
             {{ mapCtrl.searchingLocation ? '...' : ('map.searchBtn' | t) }}
+          </button>
+          <button type="button" ng-click="mapCtrl.useMyLocation()"
+            class="px-3 py-2 rounded-xl bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted min-h-[38px] flex items-center gap-1">
+            <span class="material-symbols-outlined text-base text-wada-accent" aria-hidden="true">my_location</span>
+            <span>{{ 'map.useLocation' | t }}</span>
           </button>
           <button type="button" ng-click="mapCtrl.reloadTiles()" title="{{ 'map.reloadTiles' | t }}"
             class="px-3 py-2 rounded-xl bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted min-h-[38px] flex items-center gap-1">
@@ -518,7 +605,6 @@
         </form>
       </div>
 
-      <!-- Place Search Results Dropdown -->
       <div ng-if="mapCtrl.locationError" class="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{{ mapCtrl.locationError }}</div>
       <div ng-if="mapCtrl.locationResults.length > 0" class="bg-wada-surface rounded-2xl border border-wada shadow-md divide-y divide-black/5 overflow-hidden">
         <button type="button" ng-repeat="loc in mapCtrl.locationResults" ng-click="mapCtrl.selectPlace(loc)"
@@ -531,10 +617,9 @@
         </button>
       </div>
 
-      <!-- Category Pin Filters -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button type="button" ng-repeat="cat in ['all','villa','tower','estate','commercial']" ng-click="mapCtrl.setCategory(cat)"
-          ng-class="mapCtrl.activeCategory === cat ? 'bg-wada-ink text-white' : 'bg-wada-surface border border-wada text-wada-ink'"
+          ng-class="mapCtrl.activeCategory === cat ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
           class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">{{ ('filter.' + cat) | t }}</button>
         <button type="button" ng-click="mapCtrl.fitAll()"
           class="px-3.5 py-1.5 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted whitespace-nowrap">
@@ -545,10 +630,9 @@
       <div class="relative rounded-3xl overflow-hidden border border-wada shadow-md bg-wada-tinted h-[56vh] min-h-[400px] lg:h-[64vh]">
         <div id="main-map" class="w-full h-full"></div>
 
-        <!-- Floating Active Property Preview (Primary Image) -->
         <div ng-if="mapCtrl.selectedProp" class="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-96 z-[500] glass-panel border border-wada rounded-2xl p-4 shadow-xl">
           <button type="button" ng-click="mapCtrl.selectedProp = null" aria-label="Close preview"
-            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center hover:bg-wada-ink hover:text-white">
+            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center">
             <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
           </button>
           <div class="flex items-start gap-3">
@@ -571,7 +655,7 @@
       </div>
     </section>
 
-    <!-- VIEW 3: LIST PROPERTY (WITH MAP LOCATION PICKER & IMAGE UPLOAD) -->
+    <!-- VIEW 3: LIST PROPERTY -->
     <section ng-show="main.activeView === 'sell'" ng-controller="SellCtrl as sell" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-6">
       <div>
         <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'sell.kicker' | t }}</span>
@@ -658,7 +742,6 @@
               <p ng-if="sell.errors.city" class="text-xs text-red-700 mt-1">{{ sell.errors.city }}</p>
             </div>
 
-            <!-- Primary Property Photo Upload + Sample Selector -->
             <div class="sm:col-span-2 space-y-2">
               <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted">{{ 'sell.fieldImage' | t }}</label>
               <input type="file" accept="image/webp,image/jpeg,image/png" file-change="sell.onImageSelected($files)"
@@ -676,7 +759,6 @@
                 alt="Property preview" class="w-full h-44 object-cover rounded-2xl border border-wada" />
             </div>
 
-            <!-- Wada Pigment Picker -->
             <div class="sm:col-span-2">
               <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">{{ 'sell.pigment' | t }}</label>
               <div class="flex flex-wrap gap-2">
@@ -702,7 +784,6 @@
           </button>
         </form>
 
-        <!-- Right Column: Search & Click/Drag Map Location Picker -->
         <div class="lg:col-span-5 bg-wada-surface rounded-3xl p-4 sm:p-5 border border-wada shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <span class="font-mono text-[11px] uppercase tracking-wider text-wada-ink font-bold">{{ 'sell.mapPickerTitle' | t }}</span>
@@ -717,7 +798,7 @@
               ng-keydown="sell.onPinSearchKeydown($event)"
               class="flex-1 px-3 py-2 rounded-xl bg-wada-canvas border border-wada text-xs text-wada-ink" />
             <button type="button" ng-click="sell.searchLocationForPin()" ng-disabled="sell.searchingPin"
-              class="px-3.5 py-2 rounded-xl bg-wada-ink text-white text-xs font-semibold">
+              class="px-3.5 py-2 rounded-xl bg-wada-ink text-xs font-semibold">
               {{ sell.searchingPin ? '...' : ('map.searchBtn' | t) }}
             </button>
           </div>
@@ -738,11 +819,37 @@
       </div>
     </section>
 
-    <!-- VIEW 4: PORTFOLIO (SAVED & INQUIRIES) -->
+    <!-- VIEW 4: PORTFOLIO & PROFILE -->
     <section ng-show="main.activeView === 'saved'" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-8">
-      <div>
-        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'saved.kicker' | t }}</span>
-        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'saved.title' | t }}</h2>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'saved.kicker' | t }}</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'saved.title' | t }}</h2>
+        </div>
+        <button type="button" ng-click="main.switchView('settings')"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted">
+          <span class="material-symbols-outlined text-base text-wada-accent" aria-hidden="true">tune</span>
+          <span>{{ 'nav.settings' | t }}</span>
+        </button>
+      </div>
+
+      <!-- Signed-in Profile Overview -->
+      <div ng-if="main.session && main.profile" class="bg-wada-surface rounded-3xl border border-wada p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-wada-tinted flex items-center justify-center text-wada-accent">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">person</span>
+          </div>
+          <div>
+            <div class="font-serif text-lg font-bold text-wada-ink">{{ main.profile.full_name }}</div>
+            <div class="font-mono text-xs text-wada-muted">{{ main.profile.email }} · <strong class="uppercase text-wada-accent">{{ ('role.' + main.profile.role) | t }}</strong></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" ng-if="main.profile.role === 'admin'" ng-click="main.switchView('admin')"
+            class="px-4 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold">{{ 'nav.admin' | t }}</button>
+          <button type="button" ng-click="main.switchView('settings')"
+            class="px-4 py-2 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold">{{ 'nav.settings' | t }}</button>
+        </div>
       </div>
 
       <div>
@@ -760,7 +867,7 @@
               <div class="font-serif text-base font-bold text-wada-ink">{{ main.localize(prop, 'title') }}</div>
               <div class="font-mono text-xs text-wada-accent font-bold">{{ main.formatPrice(prop.price_cr) }}</div>
               <div class="flex gap-2 pt-1">
-                <button type="button" ng-click="main.openModal(prop, 'photo')" class="flex-1 py-2 rounded-xl bg-wada-ink text-white text-xs font-semibold">{{ 'card.inspect' | t }}</button>
+                <button type="button" ng-click="main.openModal(prop, 'photo')" class="flex-1 py-2 rounded-xl bg-wada-ink text-xs font-semibold">{{ 'card.inspect' | t }}</button>
                 <button type="button" ng-click="main.toggleSave(prop)" class="px-3 py-2 rounded-xl bg-wada-tinted text-xs font-semibold">Remove</button>
               </div>
             </div>
@@ -791,68 +898,362 @@
       </div>
     </section>
 
-    <!-- VIEW 5: ADMIN GOVERNANCE CENTER -->
-    <section ng-show="main.activeView === 'admin'" ng-controller="AdminCtrl as admin" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-8">
+    <!-- VIEW 5: PROFILE & APPLICATION SETTINGS (Dark/System Mode, Palette, Location, Cookies/Cache) -->
+    <section ng-show="main.activeView === 'settings'" class="max-w-4xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-6">
       <div>
-        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'admin.kicker' | t }}</span>
-        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'admin.title' | t }}</h2>
+        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'settings.kicker' | t }}</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'settings.title' | t }}</h2>
       </div>
 
-      <!-- Listing Moderation -->
-      <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
-        <h3 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.pendingListings' | t }}</h3>
-        <div class="divide-y divide-black/10">
-          <div ng-repeat="p in main.properties track by p.id" class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <img ng-src="{{ p.primary_image_url }}" alt="{{ p.title }}" class="w-16 h-12 rounded-lg object-cover shrink-0" />
-              <div class="min-w-0">
-                <div class="font-serif text-sm font-bold text-wada-ink truncate">{{ p.title }}</div>
-                <div class="font-mono text-[11px] text-wada-muted">{{ p.city }} · {{ main.formatPrice(p.price_cr) }} · <strong class="text-wada-accent uppercase">{{ p.status }}</strong></div>
-              </div>
+      <!-- Appearance & Wada Palette -->
+      <div class="bg-wada-surface rounded-3xl border border-wada p-6 space-y-5">
+        <div>
+          <h3 class="font-serif text-base font-bold text-wada-ink mb-2">{{ 'settings.appearance' | t }}</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" ng-click="main.setThemeMode('system')"
+              ng-class="main.themeMode === 'system' ? 'bg-wada-ink shadow-sm' : 'bg-wada-canvas border border-wada text-wada-ink'"
+              class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">contrast</span>
+              <span>{{ 'settings.themeSystem' | t }}</span>
+            </button>
+            <button type="button" ng-click="main.setThemeMode('light')"
+              ng-class="main.themeMode === 'light' ? 'bg-wada-ink shadow-sm' : 'bg-wada-canvas border border-wada text-wada-ink'"
+              class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">light_mode</span>
+              <span>{{ 'settings.themeLight' | t }}</span>
+            </button>
+            <button type="button" ng-click="main.setThemeMode('dark')"
+              ng-class="main.themeMode === 'dark' ? 'bg-wada-ink shadow-sm' : 'bg-wada-canvas border border-wada text-wada-ink'"
+              class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">dark_mode</span>
+              <span>{{ 'settings.themeDark' | t }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-serif text-base font-bold text-wada-ink mb-2">{{ 'settings.palette' | t }}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" ng-click="main.setPalette('wada-167')"
+              ng-class="main.activePalette === 'wada-167' ? 'ring-2 ring-[var(--accent-primary)] bg-wada-tinted' : 'bg-wada-canvas border border-wada'"
+              class="p-3 rounded-2xl text-left flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full shrink-0 border border-white/60" style="background: linear-gradient(135deg, #0F3957 50%, #C7B494 50%);"></span>
+              <span class="text-xs font-semibold text-wada-ink">Vandar Blue &amp; Ecru (Default)</span>
+            </button>
+            <button type="button" ng-click="main.setPalette('wada-084')"
+              ng-class="main.activePalette === 'wada-084' ? 'ring-2 ring-[var(--accent-primary)] bg-wada-tinted' : 'bg-wada-canvas border border-wada'"
+              class="p-3 rounded-2xl text-left flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full shrink-0 border border-white/60" style="background: linear-gradient(135deg, #1C2E28 50%, #B64F27 50%);"></span>
+              <span class="text-xs font-semibold text-wada-ink">Deep Slate &amp; Sienna</span>
+            </button>
+            <button type="button" ng-click="main.setPalette('wada-279')"
+              ng-class="main.activePalette === 'wada-279' ? 'ring-2 ring-[var(--accent-primary)] bg-wada-tinted' : 'bg-wada-canvas border border-wada'"
+              class="p-3 rounded-2xl text-left flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full shrink-0 border border-white/60" style="background: linear-gradient(135deg, #1B2D40 50%, #BA6922 50%);"></span>
+              <span class="text-xs font-semibold text-wada-ink">Tyrian Blue &amp; Sienna</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div>
+            <h3 class="font-serif text-base font-bold text-wada-ink mb-2">{{ 'settings.language' | t }}</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" ng-click="main.setLang('en')" ng-class="main.lang === 'en' ? 'bg-wada-ink' : 'bg-wada-canvas border border-wada text-wada-ink'"
+                class="py-2 rounded-xl text-xs font-semibold">English</button>
+              <button type="button" ng-click="main.setLang('mr')" ng-class="main.lang === 'mr' ? 'bg-wada-ink' : 'bg-wada-canvas border border-wada text-wada-ink'"
+                class="py-2 rounded-xl text-xs font-semibold">मराठी</button>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'approved')"
-                class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">{{ 'admin.approve' | t }}</button>
-              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'rejected')"
-                class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold">{{ 'admin.reject' | t }}</button>
-              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.toggleFeatured(p)"
-                class="px-3 py-1.5 rounded-lg bg-wada-tinted text-wada-ink text-xs font-semibold">
-                {{ p.is_featured ? 'Unfeature' : 'Feature' }}
-              </button>
+          </div>
+          <div>
+            <h3 class="font-serif text-base font-bold text-wada-ink mb-2">{{ 'settings.currency' | t }}</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" ng-click="main.currencyMode = 'INR'" ng-class="main.currencyMode === 'INR' ? 'bg-wada-ink' : 'bg-wada-canvas border border-wada text-wada-ink'"
+                class="py-2 rounded-xl text-xs font-mono font-bold">₹ INR (Cr)</button>
+              <button type="button" ng-click="main.currencyMode = 'USD'" ng-class="main.currencyMode === 'USD' ? 'bg-wada-ink' : 'bg-wada-canvas border border-wada text-wada-ink'"
+                class="py-2 rounded-xl text-xs font-mono font-bold">$ USD (M)</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- User Roles & Broker Verification -->
-      <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
-        <h3 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.users' | t }}</h3>
-        <div ng-if="admin.loadingUsers" class="text-sm text-wada-muted">Loading users...</div>
-        <div ng-if="admin.usersError" class="text-sm text-red-700">{{ admin.usersError }}</div>
-        <div class="divide-y divide-black/10" ng-if="!admin.loadingUsers">
-          <div ng-repeat="u in admin.users track by u.id" class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Location Access -->
+      <div class="bg-wada-surface rounded-3xl border border-wada p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="font-serif text-base font-bold text-wada-ink">{{ 'settings.locationTitle' | t }}</h3>
+          <p class="text-xs text-wada-muted">{{ 'settings.locationDesc' | t }}</p>
+          <p ng-if="main.userLocation" class="font-mono text-xs text-wada-accent font-semibold">
+            Active: {{ main.userLocation.label }} ({{ main.userLocation.lat.toFixed(3) }}, {{ main.userLocation.lng.toFixed(3) }})
+          </p>
+        </div>
+        <button type="button" ng-click="main.requestUserLocation(false)"
+          class="px-4 py-2.5 rounded-xl bg-wada-accent text-white text-xs font-semibold flex items-center gap-1.5 shrink-0">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">my_location</span>
+          <span>{{ main.locationStatus === 'requesting' ? '...' : ('settings.locationBtn' | t) }}</span>
+        </button>
+      </div>
+
+      <!-- Cookies, User Data Cache & Required-Only Toggles -->
+      <div class="bg-wada-surface rounded-3xl border border-wada p-6 space-y-4">
+        <div>
+          <h3 class="font-serif text-base font-bold text-wada-ink">{{ 'settings.privacyTitle' | t }}</h3>
+          <p class="text-xs text-wada-muted mt-1">{{ 'settings.privacyDesc' | t }}</p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3.5 rounded-2xl bg-wada-canvas border border-wada">
             <div>
-              <div class="font-semibold text-sm text-wada-ink">{{ u.full_name || u.email }}</div>
-              <div class="font-mono text-xs text-wada-muted">{{ u.email }} · Role: <strong>{{ u.role }}</strong> <span ng-if="u.broker_license">· Lic: {{ u.broker_license }}</span></div>
+              <div class="text-xs font-bold text-wada-ink">Essential Auth &amp; Security Cookies</div>
+              <div class="text-[11px] text-wada-muted">Required for Supabase login session, CSRF protection, and language selection.</div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" ng-if="u.role === 'broker'" ng-click="admin.verifyBroker(u)"
-                ng-class="u.broker_verified ? 'bg-emerald-700 text-white' : 'bg-wada-tinted text-wada-ink'"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold">
-                {{ u.broker_verified ? 'Verified Broker' : ('admin.verifyBroker' | t) }}
-              </button>
-              <select ng-model="u.role" ng-change="admin.changeUserRole(u, u.role)" class="px-2.5 py-1.5 rounded-lg bg-wada-canvas border border-wada text-xs font-semibold">
-                <option value="citizen">Citizen</option>
-                <option value="broker">Broker</option>
-                <option value="admin">Admin</option>
-              </select>
+            <span class="font-mono text-[10px] uppercase px-2.5 py-1 rounded-full bg-wada-tinted text-wada-ink font-bold">Always On</span>
+          </div>
+
+          <label class="flex items-center justify-between p-3.5 rounded-2xl bg-wada-canvas border border-wada cursor-pointer">
+            <div class="pr-3">
+              <div class="text-xs font-bold text-wada-ink">Property &amp; Map Data Cache</div>
+              <div class="text-[11px] text-wada-muted">Stores recent property listings locally for faster page transitions.</div>
+            </div>
+            <input type="checkbox" ng-model="main.consent.dataCache" ng-change="main.saveConsentToggles()" class="w-5 h-5 rounded accent-[var(--accent-primary)]" />
+          </label>
+
+          <label class="flex items-center justify-between p-3.5 rounded-2xl bg-wada-canvas border border-wada cursor-pointer">
+            <div class="pr-3">
+              <div class="text-xs font-bold text-wada-ink">Location &amp; Personalization Data</div>
+              <div class="text-[11px] text-wada-muted">Remembers your preferred map region and GPS coordinates.</div>
+            </div>
+            <input type="checkbox" ng-model="main.consent.locationPersonalization" ng-change="main.saveConsentToggles()" class="w-5 h-5 rounded accent-[var(--accent-primary)]" />
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+          <button type="button" ng-click="main.acceptRequiredConsent()" class="px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-xs font-semibold text-wada-ink">
+            {{ 'settings.requiredOnly' | t }}
+          </button>
+          <button type="button" ng-click="main.acceptAllConsent()" class="px-4 py-2.5 rounded-xl bg-wada-accent text-white text-xs font-semibold">
+            {{ 'settings.acceptAllData' | t }}
+          </button>
+          <button type="button" ng-click="main.reloadCache()"
+            class="px-4 py-2.5 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold flex items-center gap-1.5 ml-auto">
+            <span class="material-symbols-outlined text-base" ng-class="main.cacheRefreshing ? 'animate-spin' : ''" aria-hidden="true">refresh</span>
+            <span>{{ 'settings.reloadCacheBtn' | t }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: FULL ADMIN GOVERNANCE & FINANCIAL CENTER -->
+    <section ng-show="main.activeView === 'admin'" ng-controller="AdminCtrl as admin" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'admin.kicker' | t }}</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'admin.title' | t }}</h2>
+        </div>
+        <button type="button" ng-click="main.switchView('sell')" class="px-4 py-2.5 rounded-xl bg-wada-accent text-white text-xs font-semibold flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">add_home</span>
+          <span>Add Property</span>
+        </button>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" ng-click="admin.setTab('overview')" ng-class="admin.activeTab === 'overview' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
+          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabOverview' | t }}</button>
+        <button type="button" ng-click="admin.setTab('properties')" ng-class="admin.activeTab === 'properties' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
+          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabProperties' | t }}</button>
+        <button type="button" ng-click="admin.setTab('brokers')" ng-class="admin.activeTab === 'brokers' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
+          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabBrokers' | t }}</button>
+        <button type="button" ng-click="admin.setTab('offers')" ng-class="admin.activeTab === 'offers' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
+          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabOffersUsers' | t }}</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW & FINANCIALS -->
+      <div ng-show="admin.activeTab === 'overview'" ng-init="m = admin.metrics()" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" ng-repeat="m in [admin.metrics()]">
+          <div class="bg-wada-surface rounded-2xl border border-wada p-4">
+            <div class="font-mono text-[10px] uppercase text-wada-muted">Total Portfolio Value</div>
+            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(m.totalPropCr) }}</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ m.totalProperties }} Listings ({{ m.pendingCount }} pending)</div>
+          </div>
+          <div class="bg-wada-surface rounded-2xl border border-wada p-4">
+            <div class="font-mono text-[10px] uppercase text-wada-muted">Broker Money Volume</div>
+            <div class="font-mono text-2xl font-bold text-wada-accent mt-1">{{ main.formatPrice(m.totalBrokerVolumeCr) }}</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ m.verifiedBrokersCount }} Verified Brokers</div>
+          </div>
+          <div class="bg-wada-surface rounded-2xl border border-wada p-4">
+            <div class="font-mono text-[10px] uppercase text-wada-muted">Avg Commission &amp; Sq.Ft Rate</div>
+            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ m.avgCommissionPct.toFixed(2) }}%</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ main.formatInrNumber(m.avgRateSqft) }} / sq.ft avg</div>
+          </div>
+          <div class="bg-wada-surface rounded-2xl border border-wada p-4">
+            <div class="font-mono text-[10px] uppercase text-wada-muted">Active Offer Pipeline</div>
+            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(m.offerSumCr) }}</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ m.offersCount }} total inquiries &amp; visits</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PROPERTIES, RATES & MODERATION -->
+      <div ng-show="admin.activeTab === 'properties'" class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+        <h3 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.pendingListings' | t }}</h3>
+        <div class="divide-y divide-black/10">
+          <div ng-repeat="p in main.properties track by p.id" class="py-4 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img ng-src="{{ p.primary_image_url }}" alt="{{ p.title }}" class="w-20 h-14 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-serif text-base font-bold text-wada-ink truncate">{{ p.title }}</div>
+                  <div class="font-mono text-[11px] text-wada-muted">
+                    {{ p.city }} · {{ main.formatInrNumber(admin.ratePerSqft(p)) }}/sq.ft · <strong class="text-wada-accent uppercase">{{ p.status }}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'approved')"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">{{ 'admin.approve' | t }}</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'rejected')"
+                  class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-semibold">{{ 'admin.reject' | t }}</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'sold')"
+                  class="px-3 py-1.5 rounded-lg bg-wada-tinted text-wada-ink text-xs font-semibold">Mark Sold</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.toggleFeatured(p)"
+                  class="px-3 py-1.5 rounded-lg bg-wada-tinted text-wada-ink text-xs font-semibold">{{ p.is_featured ? 'Unfeature' : 'Feature' }}</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.removeProperty(p)"
+                  class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold">Delete</button>
+              </div>
+            </div>
+            <!-- Inline Financial & Rate Controls -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-wada-canvas rounded-xl p-3 border border-wada">
+              <div>
+                <label class="block font-mono text-[10px] text-wada-muted">Price (₹ Cr)</label>
+                <input type="number" step="0.05" ng-model="p.price_cr" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-[10px] text-wada-muted">Acres</label>
+                <input type="number" step="0.1" ng-model="p.acres" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block font-mono text-[10px] text-wada-muted">Built-Up (Sq.Ft)</label>
+                <input type="number" step="50" ng-model="p.sqft" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+              </div>
+              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.savePropertyRates(p)"
+                class="py-1.5 px-3 rounded-lg bg-wada-ink text-xs font-semibold">Save Rates</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DEMO & PARTNER BROKERS, MONEY, COMMISSION & RATES -->
+      <div ng-show="admin.activeTab === 'brokers'" class="space-y-6">
+        <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+          <h3 class="font-serif text-lg font-bold text-wada-ink">Verified Brokers, Commissions &amp; Deal Volume</h3>
+          <div class="divide-y divide-black/10">
+            <div ng-repeat="b in main.brokers track by b.id" class="py-4 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="font-serif text-base font-bold text-wada-ink">{{ b.full_name }} · <span class="text-wada-accent">{{ b.agency_name }}</span></div>
+                  <div class="font-mono text-xs text-wada-muted">RERA: {{ b.rera_license }} · {{ b.city }} · {{ b.closed_deals }} closed · {{ b.properties_managed }} active</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-wada-ink">
+                    <input type="checkbox" ng-model="b.verified" class="rounded" /> Verified
+                  </label>
+                  <button type="button" ng-click="admin.deleteBroker(b)" class="px-2.5 py-1 rounded-lg bg-red-700 text-white text-xs font-semibold">Remove</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-wada-canvas rounded-xl p-3 border border-wada">
+                <div>
+                  <label class="block font-mono text-[10px] text-wada-muted">Commission (%)</label>
+                  <input type="number" step="0.05" ng-model="b.commission_rate_pct" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-[10px] text-wada-muted">Rate / Sq.Ft (₹)</label>
+                  <input type="number" step="100" ng-model="b.avg_rate_sqft" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                </div>
+                <div>
+                  <label class="block font-mono text-[10px] text-wada-muted">Money Handled (₹ Cr)</label>
+                  <input type="number" step="0.5" ng-model="b.total_volume_cr" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                </div>
+                <button type="button" ng-disabled="admin.busyId === b.id" ng-click="admin.saveBrokerRates(b)"
+                  class="py-1.5 px-3 rounded-lg bg-wada-accent text-white text-xs font-semibold">Save Broker</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add New Broker Profile -->
+        <form ng-submit="admin.createBrokerProfile()" class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+          <h3 class="font-serif text-lg font-bold text-wada-ink">Add New Broker Partner Profile</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" required ng-model="admin.newBroker.full_name" placeholder="Broker Full Name" class="px-3 py-2 rounded-xl border border-wada text-xs" />
+            <input type="text" required ng-model="admin.newBroker.agency_name" placeholder="Agency Name" class="px-3 py-2 rounded-xl border border-wada text-xs" />
+            <input type="text" required ng-model="admin.newBroker.rera_license" placeholder="RERA License ID" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
+            <input type="text" ng-model="admin.newBroker.city" placeholder="City / Region" class="px-3 py-2 rounded-xl border border-wada text-xs" />
+            <input type="number" step="0.05" ng-model="admin.newBroker.commission_rate_pct" placeholder="Commission %" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
+            <input type="number" step="100" ng-model="admin.newBroker.avg_rate_sqft" placeholder="Avg Rate/Sq.Ft ₹" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
+            <input type="number" step="0.5" ng-model="admin.newBroker.total_volume_cr" placeholder="Deal Volume ₹ Cr" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
+            <input type="text" ng-model="admin.newBroker.specialtiesText" placeholder="Specialties (comma-separated)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-wada text-xs" />
+            <textarea rows="2" ng-model="admin.newBroker.bio" placeholder="Broker profile bio & capabilities..." class="sm:col-span-3 px-3 py-2 rounded-xl border border-wada text-xs"></textarea>
+          </div>
+          <button type="submit" ng-disabled="admin.brokerSaving" class="px-5 py-2.5 rounded-xl bg-wada-ink text-xs font-semibold">
+            {{ admin.brokerSaving ? '...' : 'Add Broker Profile' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 4: OFFERS & USERS -->
+      <div ng-show="admin.activeTab === 'offers'" class="space-y-6">
+        <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+          <h3 class="font-serif text-lg font-bold text-wada-ink">All Platform Offers &amp; Site Visits</h3>
+          <div ng-if="main.inquiries.length === 0" class="text-xs text-wada-muted">No inquiries or offers submitted yet.</div>
+          <div class="divide-y divide-black/10">
+            <div ng-repeat="inq in main.inquiries track by inq.id" class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="font-serif text-sm font-bold text-wada-ink">{{ main.propertyTitleById(inq.property_id) }}</div>
+                <div class="font-mono text-xs text-wada-muted">
+                  {{ inq.buyer_name }} · {{ inq.inquiry_type }}
+                  <span ng-if="inq.offer_cr">· {{ main.formatPrice(inq.offer_cr) }}</span>
+                  <span ng-if="inq.visit_date">· {{ inq.visit_date }}</span>
+                  · <strong class="uppercase text-wada-accent">{{ inq.status }}</strong>
+                </div>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" ng-click="admin.setInquiryStatus(inq, 'reviewing')" class="px-2.5 py-1 rounded-lg bg-wada-tinted text-xs font-semibold">Review</button>
+                <button type="button" ng-click="admin.setInquiryStatus(inq, 'accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Accept</button>
+                <button type="button" ng-click="admin.setInquiryStatus(inq, 'declined')" class="px-2.5 py-1 rounded-lg bg-red-700 text-white text-xs font-semibold">Decline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+          <h3 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.users' | t }}</h3>
+          <div ng-if="admin.loadingUsers" class="text-sm text-wada-muted">Loading users...</div>
+          <div ng-if="admin.usersError" class="text-sm text-red-700">{{ admin.usersError }}</div>
+          <div class="divide-y divide-black/10" ng-if="!admin.loadingUsers">
+            <div ng-repeat="u in admin.users track by u.id" class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="font-semibold text-sm text-wada-ink">{{ u.full_name || u.email }}</div>
+                <div class="font-mono text-xs text-wada-muted">{{ u.email }} · Role: <strong>{{ u.role }}</strong> <span ng-if="u.broker_license">· Lic: {{ u.broker_license }}</span></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" ng-if="u.role === 'broker'" ng-click="admin.verifyBroker(u)"
+                  ng-class="u.broker_verified ? 'bg-emerald-700 text-white' : 'bg-wada-tinted text-wada-ink'"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+                  {{ u.broker_verified ? 'Verified Broker' : ('admin.verifyBroker' | t) }}
+                </button>
+                <select ng-model="u.role" ng-change="admin.changeUserRole(u, u.role)" class="px-2.5 py-1.5 rounded-lg bg-wada-canvas border border-wada text-xs font-semibold">
+                  <option value="citizen">Citizen</option>
+                  <option value="broker">Broker</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 6: SINGLE UNIFIED AUTHENTICATION (CITIZEN / BROKER / ADMIN) -->
+    <!-- VIEW 7: SINGLE UNIFIED AUTHENTICATION -->
     <section ng-show="main.activeView === 'auth'" ng-controller="AuthCtrl as auth" class="max-w-lg mx-auto px-4 pt-8 pb-12">
       <div class="bg-wada-surface rounded-3xl border border-wada shadow-md p-6 sm:p-8 space-y-5">
         <div class="flex items-center gap-3">
@@ -873,7 +1274,13 @@
             class="py-2 rounded-lg text-xs font-semibold">{{ 'auth.tabRegister' | t }}</button>
         </div>
 
-        <div ng-if="auth.serverError" class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">{{ auth.serverError }}</div>
+        <div ng-if="auth.serverError" class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 space-y-2">
+          <div>{{ auth.serverError }}</div>
+          <button type="button" ng-if="auth.needsEmailConfirmation" ng-click="auth.resendEmail()"
+            class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold">
+            {{ 'auth.resendBtn' | t }}
+          </button>
+        </div>
         <div ng-if="auth.infoMessage" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">{{ auth.infoMessage }}</div>
 
         <form ng-submit="auth.submit()" novalidate class="space-y-4">
@@ -929,32 +1336,64 @@
   <!-- MOBILE FLOATING BOTTOM NAVIGATION BAR -->
   <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-3 left-3 right-3 z-40 glass-panel border border-wada rounded-2xl shadow-xl px-2 py-1.5 flex items-center justify-around">
     <button type="button" ng-click="main.switchView('explore')"
-      ng-class="main.activeView === 'explore' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
-      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      ng-class="main.activeView === 'explore' ? 'bg-wada-ink' : 'text-wada-muted'"
+      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[54px]">
       <span class="material-symbols-outlined text-xl" aria-hidden="true">home</span>
       <span class="text-[10px] font-semibold">{{ 'nav.explore' | t }}</span>
     </button>
     <button type="button" ng-click="main.switchView('map')"
-      ng-class="main.activeView === 'map' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
-      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      ng-class="main.activeView === 'map' ? 'bg-wada-ink' : 'text-wada-muted'"
+      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[54px]">
       <span class="material-symbols-outlined text-xl" aria-hidden="true">map</span>
       <span class="text-[10px] font-semibold">{{ 'nav.map' | t }}</span>
     </button>
     <button type="button" ng-click="main.switchView('sell')"
-      ng-class="main.activeView === 'sell' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
-      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      ng-class="main.activeView === 'sell' ? 'bg-wada-ink' : 'text-wada-muted'"
+      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[54px]">
       <span class="material-symbols-outlined text-xl" aria-hidden="true">add_circle</span>
       <span class="text-[10px] font-semibold">{{ 'nav.sell' | t }}</span>
     </button>
     <button type="button" ng-click="main.switchView('saved')"
-      ng-class="main.activeView === 'saved' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
-      class="relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      ng-class="main.activeView === 'saved' ? 'bg-wada-ink' : 'text-wada-muted'"
+      class="relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[54px]">
       <span class="material-symbols-outlined text-xl" aria-hidden="true">bookmark</span>
       <span class="text-[10px] font-semibold">{{ 'nav.saved' | t }}</span>
     </button>
+    <button type="button" ng-click="main.switchView('settings')"
+      ng-class="main.activeView === 'settings' ? 'bg-wada-ink' : 'text-wada-muted'"
+      class="relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[54px]">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">settings</span>
+      <span class="text-[10px] font-semibold">{{ 'nav.settings' | t }}</span>
+    </button>
   </nav>
 
-  <!-- PROPERTY DETAIL MODAL (PHOTO FIRST, 3D SECONDARY TAB) -->
+  <!-- PRIVACY, COOKIES & DATA CONSENT BANNER -->
+  <div ng-if="main.showConsentBanner" role="dialog" aria-label="Privacy and cookie preferences"
+    class="fixed bottom-20 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 glass-panel border border-wada rounded-3xl p-5 shadow-2xl space-y-3">
+    <div class="flex items-start gap-2.5">
+      <span class="material-symbols-outlined text-xl text-wada-accent shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+      <div>
+        <h3 class="font-serif text-sm font-bold text-wada-ink">{{ 'consent.title' | t }}</h3>
+        <p class="text-xs text-wada-muted mt-1 leading-relaxed">{{ 'consent.body' | t }}</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <button type="button" ng-click="main.acceptRequiredConsent()"
+        class="px-3.5 py-2 rounded-xl bg-wada-surface border border-wada text-xs font-semibold text-wada-ink">
+        {{ 'consent.requiredBtn' | t }}
+      </button>
+      <button type="button" ng-click="main.acceptAllConsent()"
+        class="px-3.5 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold">
+        {{ 'consent.acceptBtn' | t }}
+      </button>
+      <button type="button" ng-click="main.switchView('settings'); main.showConsentBanner = false"
+        class="px-3 py-2 rounded-xl text-xs font-semibold text-wada-ink hover:underline ml-auto">
+        {{ 'consent.manageBtn' | t }}
+      </button>
+    </div>
+  </div>
+
+  <!-- PROPERTY DETAIL MODAL -->
   <div ng-if="main.modalProp" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-wada-surface w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-wada shadow-2xl">
       <div class="sticky top-0 z-20 glass-panel border-b border-wada px-5 py-4 flex items-center justify-between gap-3">
@@ -963,13 +1402,12 @@
           <h3 class="font-serif text-lg sm:text-xl font-bold text-wada-ink truncate">{{ main.localize(main.modalProp, 'title') }}</h3>
         </div>
         <button type="button" ng-click="main.closeModal()" aria-label="Close property modal"
-          class="w-10 h-10 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center hover:bg-wada-ink hover:text-white">
+          class="w-10 h-10 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
 
       <div class="p-5 sm:p-6 space-y-5">
-        <!-- Media Tabs: Photo First (Default), 3D Model Optional Secondary Tab -->
         <div class="flex items-center justify-between gap-2">
           <div class="inline-flex p-1 rounded-xl bg-wada-tinted">
             <button type="button" ng-click="main.setModalTab('photo')"
@@ -993,12 +1431,10 @@
           </button>
         </div>
 
-        <!-- Primary Photo Stage -->
         <div ng-show="main.modalTab === 'photo'" class="rounded-2xl overflow-hidden border border-wada bg-wada-tinted">
           <img ng-src="{{ main.modalProp.primary_image_url }}" alt="{{ main.localize(main.modalProp, 'title') }}" class="w-full h-64 sm:h-72 object-cover" />
         </div>
 
-        <!-- Optional Secondary 3D Stage -->
         <div ng-show="main.modalTab === '3d'" class="relative rounded-2xl overflow-hidden border border-wada bg-wada-tinted h-64 sm:h-72">
           <div id="modal-3d-mount" class="w-full h-full"></div>
           <div class="absolute top-3 left-3 flex gap-2">
@@ -1007,7 +1443,6 @@
           </div>
         </div>
 
-        <!-- Key Price & Specs -->
         <div class="rounded-2xl bg-wada-canvas border border-wada p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-xs text-wada-muted flex items-center gap-1">
@@ -1027,7 +1462,6 @@
           <p class="text-sm text-wada-ink leading-relaxed">{{ main.localize(main.modalProp, 'description') }}</p>
         </div>
 
-        <!-- EMI Calculator -->
         <div class="rounded-2xl bg-wada-canvas border border-wada p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="font-mono text-[11px] uppercase font-bold text-wada-ink">{{ 'modal.emiTitle' | t }}</span>
@@ -1051,7 +1485,6 @@
           </div>
         </div>
 
-        <!-- Offer / Site Visit Form -->
         <form ng-submit="main.submitInquiry()" novalidate class="rounded-2xl border border-wada p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 class="font-serif text-base font-bold text-wada-ink">{{ 'modal.offerTitle' | t }}</h4>
@@ -1095,7 +1528,7 @@
     </div>
   </div>
 
-  <!-- BRAND FILM MODAL (Integrates Uploaded Intro Video) -->
+  <!-- BRAND FILM MODAL -->
   <div ng-if="main.showBrandFilm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="bg-wada-surface rounded-3xl border border-wada max-w-3xl w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3 border-b border-wada flex items-center justify-between">
@@ -1126,16 +1559,35 @@
     </div>
   </div>
 
-  <!-- FOOTER WITH BRAND LOGO & ATTRIBUTION -->
-  <footer class="border-t border-wada bg-wada-surface/80 py-6 mt-auto mb-16 lg:mb-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-wada-muted">
-      <div class="flex items-center gap-2.5">
-        <img src="assets/brand/saleacre-logo.webp" alt="SaleAcre" class="h-8 object-contain" />
-        <span>· Curated Architectural Real Estate</span>
+  <!-- SIMPLE PROFESSIONAL FOOTER (Quote, Navigation, About, Est. 2026 · Developed by UV) -->
+  <footer class="border-t border-wada bg-wada-surface/90 py-10 mt-auto mb-16 lg:mb-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+      <!-- Brand & Quote -->
+      <div class="md:col-span-5 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <img src="assets/brand/saleacre-mark.webp" alt="SaleAcre" class="w-8 h-8 object-contain" />
+          <span class="font-serif text-xl font-bold text-wada-ink">SaleAcre</span>
+        </div>
+        <p class="font-serif italic text-sm text-wada-ink leading-relaxed">{{ 'footer.quote' | t }}</p>
       </div>
-      <div class="flex items-center gap-4">
-        <a href="https://carto.com/attributions/" target="_blank" rel="noopener" class="hover:underline">CARTO &amp; OpenStreetMap Attribution</a>
-        <a href="tests/SpecRunner.html" class="hover:underline font-mono">Jasmine Specs</a>
+
+      <!-- Navigation -->
+      <div class="md:col-span-3 space-y-2">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-wada-accent font-bold">Navigation</div>
+        <ul class="space-y-1.5 text-xs text-wada-muted">
+          <li><button type="button" ng-click="main.switchView('explore')" class="hover:text-wada-ink">{{ 'nav.explore' | t }}</button></li>
+          <li><button type="button" ng-click="main.switchView('map')" class="hover:text-wada-ink">{{ 'nav.map' | t }}</button></li>
+          <li><button type="button" ng-click="main.switchView('sell')" class="hover:text-wada-ink">{{ 'nav.sell' | t }}</button></li>
+          <li><button type="button" ng-click="main.switchView('saved')" class="hover:text-wada-ink">{{ 'nav.saved' | t }}</button></li>
+          <li><button type="button" ng-click="main.switchView('settings')" class="hover:text-wada-ink">{{ 'nav.settings' | t }}</button></li>
+        </ul>
+      </div>
+
+      <!-- About & Founding -->
+      <div class="md:col-span-4 space-y-2">
+        <div class="font-mono text-[10px] uppercase tracking-widest text-wada-accent font-bold">About SaleAcre</div>
+        <p class="text-xs text-wada-muted leading-relaxed">{{ 'footer.about' | t }}</p>
+        <div class="font-mono text-[11px] font-semibold text-wada-ink pt-1">{{ 'footer.developedBy' | t }}</div>
       </div>
     </div>
   </footer>
@@ -1147,26 +1599,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
   <!-- SaleAcre Modular AngularJS Application -->
-  <script src="src/config/app.config.js?v=2.0.2"></script>
-  <script src="src/i18n/translations.js?v=2.0.2"></script>
-  <script src="src/services/validation.service.js?v=2.0.2"></script>
-  <script src="src/services/cache.service.js?v=2.0.2"></script>
-  <script src="src/services/supabase.service.js?v=2.0.2"></script>
-  <script src="src/services/property.service.js?v=2.0.2"></script>
-  <script src="src/services/map.service.js?v=2.0.2"></script>
-  <script src="src/services/three.service.js?v=2.0.2"></script>
-  <script src="src/controllers/main.controller.js?v=2.0.2"></script>
-  <script src="src/controllers/explore.controller.js?v=2.0.2"></script>
-  <script src="src/controllers/map.controller.js?v=2.0.2"></script>
-  <script src="src/controllers/sell.controller.js?v=2.0.2"></script>
-  <script src="src/controllers/auth.controller.js?v=2.0.2"></script>
-  <script src="src/controllers/admin.controller.js?v=2.0.2"></script>
-  <script src="src/app.module.js?v=2.0.2"></script>
+  <script src="src/config/app.config.js?v=2.1.0"></script>
+  <script src="src/i18n/translations.js?v=2.1.0"></script>
+  <script src="src/services/validation.service.js?v=2.1.0"></script>
+  <script src="src/services/cache.service.js?v=2.1.0"></script>
+  <script src="src/services/supabase.service.js?v=2.1.0"></script>
+  <script src="src/services/property.service.js?v=2.1.0"></script>
+  <script src="src/services/map.service.js?v=2.1.0"></script>
+  <script src="src/services/three.service.js?v=2.1.0"></script>
+  <script src="src/controllers/main.controller.js?v=2.1.0"></script>
+  <script src="src/controllers/explore.controller.js?v=2.1.0"></script>
+  <script src="src/controllers/map.controller.js?v=2.1.0"></script>
+  <script src="src/controllers/sell.controller.js?v=2.1.0"></script>
+  <script src="src/controllers/auth.controller.js?v=2.1.0"></script>
+  <script src="src/controllers/admin.controller.js?v=2.1.0"></script>
+  <script src="src/app.module.js?v=2.1.0"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.0.2').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=2.1.0').catch(function () {});
       });
     }
   </script>

@@ -4,7 +4,33 @@
   angular.module('saleacre.cache', ['saleacre.config'])
     .service('CacheService', ['$window', 'AppConfig', function ($window, AppConfig) {
       var PREFIX = 'saleacre_cache_' + AppConfig.CACHE_VERSION + '_';
+      var CONSENT_KEY = 'saleacre_privacy_consent_v1';
+      var LOCATION_KEY = 'saleacre_user_location_v1';
       var tileCacheBustToken = String(Date.now());
+
+      var consentState = {
+        essential: true,
+        dataCache: false,
+        locationPersonalization: false,
+        decided: false
+      };
+
+      function loadConsent() {
+        try {
+          var raw = $window.localStorage.getItem(CONSENT_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            consentState = {
+              essential: true,
+              dataCache: !!parsed.dataCache,
+              locationPersonalization: !!parsed.locationPersonalization,
+              decided: !!parsed.decided
+            };
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
 
       function purgeOlderVersions() {
         try {
@@ -19,13 +45,93 @@
             $window.localStorage.removeItem(k);
           });
         } catch (e) {
-          // Ignore storage quota / privacy mode errors
+          // Ignore
         }
       }
 
+      loadConsent();
       purgeOlderVersions();
 
+      this.getConsent = function () {
+        return angular.copy(consentState);
+      };
+
+      this.setConsent = function (opts) {
+        consentState = {
+          essential: true,
+          dataCache: !!(opts && opts.dataCache),
+          locationPersonalization: !!(opts && opts.locationPersonalization),
+          decided: true
+        };
+        try {
+          $window.localStorage.setItem(CONSENT_KEY, JSON.stringify(consentState));
+        } catch (e) {
+          // Ignore
+        }
+        if (!consentState.dataCache) {
+          this.clearOptionalCaches();
+        }
+        if (!consentState.locationPersonalization) {
+          this.clearSavedLocation();
+        }
+        return this.getConsent();
+      };
+
+      this.isDataCacheAllowed = function () {
+        return !!consentState.dataCache;
+      };
+
+      this.isLocationAllowed = function () {
+        return !!consentState.locationPersonalization;
+      };
+
+      this.clearOptionalCaches = function () {
+        try {
+          var keys = [];
+          for (var i = 0; i < $window.localStorage.length; i++) {
+            var k = $window.localStorage.key(i);
+            if (k && k.indexOf('saleacre_cache_') === 0) keys.push(k);
+          }
+          keys.forEach(function (k) { $window.localStorage.removeItem(k); });
+        } catch (e) {
+          // Ignore
+        }
+      };
+
+      this.saveLocation = function (lat, lng, label) {
+        if (!consentState.locationPersonalization) return;
+        try {
+          $window.localStorage.setItem(LOCATION_KEY, JSON.stringify({
+            lat: Number(lat),
+            lng: Number(lng),
+            label: label || 'Current Location',
+            ts: Date.now()
+          }));
+        } catch (e) {
+          // Ignore
+        }
+      };
+
+      this.getSavedLocation = function () {
+        if (!consentState.locationPersonalization) return null;
+        try {
+          var raw = $window.localStorage.getItem(LOCATION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      };
+
+      this.clearSavedLocation = function () {
+        try {
+          $window.localStorage.removeItem(LOCATION_KEY);
+        } catch (e) {
+          // Ignore
+        }
+      };
+
       this.set = function (key, value, ttlMs) {
+        if (!consentState.dataCache) return;
         try {
           var payload = {
             ts: Date.now(),
@@ -34,11 +140,12 @@
           };
           $window.localStorage.setItem(PREFIX + key, JSON.stringify(payload));
         } catch (e) {
-          // Ignore storage quota issues
+          // Ignore
         }
       };
 
       this.get = function (key, allowStale) {
+        if (!consentState.dataCache) return null;
         try {
           var raw = $window.localStorage.getItem(PREFIX + key);
           if (!raw) return null;
@@ -72,23 +179,9 @@
         return tileCacheBustToken;
       };
 
-      /**
-       * Clears application local caches, Service Worker CacheStorage entries,
-       * and bumps tile cache-buster so fresh CARTO tiles and Supabase records load.
-       */
       this.reloadAllCaches = function () {
-        var self = this;
-        try {
-          var keys = [];
-          for (var i = 0; i < $window.localStorage.length; i++) {
-            var k = $window.localStorage.key(i);
-            if (k && k.indexOf('saleacre_cache_') === 0) keys.push(k);
-          }
-          keys.forEach(function (k) { $window.localStorage.removeItem(k); });
-        } catch (e) {
-          // Ignore
-        }
-        self.bumpTileCacheToken();
+        this.clearOptionalCaches();
+        this.bumpTileCacheToken();
 
         if ($window.caches && typeof $window.caches.keys === 'function') {
           return $window.caches.keys().then(function (names) {

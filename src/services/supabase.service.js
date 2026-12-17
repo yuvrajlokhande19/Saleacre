@@ -40,14 +40,34 @@
         });
       };
 
+      this.resendConfirmation = function (email) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));
+        var redirectUrl = ($window.location && $window.location.origin)
+          ? ($window.location.origin + $window.location.pathname)
+          : 'https://yuvrajlokhande19.github.io/Saleacre/';
+        return $q.when(c.auth.resend({
+          type: 'signup',
+          email: email,
+          options: { emailRedirectTo: redirectUrl }
+        })).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data;
+        });
+      };
+
       this.signUp = function (payload) {
         var c = this.getClient();
         if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));
         var safeRole = payload.requestedRole === 'broker' ? 'broker' : 'citizen';
+        var redirectUrl = ($window.location && $window.location.origin)
+          ? ($window.location.origin + $window.location.pathname)
+          : 'https://yuvrajlokhande19.github.io/Saleacre/';
         return $q.when(c.auth.signUp({
           email: payload.email,
           password: payload.password,
           options: {
+            emailRedirectTo: redirectUrl,
             data: {
               full_name: payload.fullName,
               requested_role: safeRole,
@@ -73,7 +93,7 @@
         var c = this.getClient();
         if (!c || !userId) return $q.resolve(null);
         return $q.when(
-          c.from('profiles').select('id, email, full_name, phone, role, broker_verified, broker_license, preferred_lang').eq('id', userId).single()
+          c.from('profiles').select('id, email, full_name, phone, role, broker_verified, broker_license, agency_name, city, commission_rate_pct, avg_rate_sqft, total_volume_cr, closed_deals, specialties, preferred_lang').eq('id', userId).single()
         ).then(function (res) {
           if (res.error) throw res.error;
           return res.data;
@@ -92,7 +112,7 @@
         var c = this.getClient();
         if (!c) return $q.resolve([]);
         return $q.when(
-          c.from('profiles').select('id, email, full_name, role, broker_verified, broker_license, created_at').order('created_at', { ascending: false })
+          c.from('profiles').select('id, email, full_name, role, broker_verified, broker_license, agency_name, city, commission_rate_pct, avg_rate_sqft, total_volume_cr, closed_deals, created_at').order('created_at', { ascending: false })
         ).then(function (res) {
           if (res.error) throw res.error;
           return res.data || [];
@@ -104,6 +124,59 @@
         if (!c) return $q.reject(new Error('Supabase unavailable'));
         return $q.when(
           c.from('profiles').update(patch).eq('id', profileId).select().single()
+        ).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data;
+        });
+      };
+
+      this.listBrokersShowcase = function () {
+        var c = this.getClient();
+        if (!c) return $q.resolve([]);
+        return $q.when(
+          c.from('broker_showcase')
+            .select('id, profile_id, full_name, agency_name, rera_license, city, commission_rate_pct, avg_rate_sqft, total_volume_cr, properties_managed, closed_deals, specialties, bio, verified, is_demo, created_at')
+            .order('total_volume_cr', { ascending: false })
+        ).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data || [];
+        });
+      };
+
+      this.upsertBrokerShowcase = function (brokerRow) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase unavailable'));
+        if (brokerRow.id) {
+          return $q.when(
+            c.from('broker_showcase').update(brokerRow).eq('id', brokerRow.id).select().single()
+          ).then(function (res) {
+            if (res.error) throw res.error;
+            return res.data;
+          });
+        }
+        return $q.when(
+          c.from('broker_showcase').insert(brokerRow).select().single()
+        ).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data;
+        });
+      };
+
+      this.deleteBrokerShowcase = function (id) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase unavailable'));
+        return $q.when(
+          c.from('broker_showcase').delete().eq('id', id)
+        ).then(function (res) {
+          if (res.error) throw res.error;
+        });
+      };
+
+      this.updateInquiryStatus = function (inquiryId, status) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase unavailable'));
+        return $q.when(
+          c.from('inquiries_offers').update({ status: status }).eq('id', inquiryId).select().single()
         ).then(function (res) {
           if (res.error) throw res.error;
           return res.data;

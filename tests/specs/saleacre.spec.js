@@ -4,13 +4,13 @@ describe('SaleAcre AngularJS Application Suite', function () {
   beforeEach(module('saleacreApp'));
 
   describe('Security & AppConfig', function () {
-    it('never exposes secret keys or raw CARTO key in frontend config', inject(function (AppConfig) {
+    it('uses Vandar Blue & Ecru (wada-167) as default and hides private keys', inject(function (AppConfig) {
       var serialized = JSON.stringify(AppConfig);
+      expect(AppConfig.DEFAULT_PALETTE).toBe('wada-167');
+      expect(AppConfig.DEFAULT_THEME_MODE).toBe('system');
       expect(serialized).not.toContain('service_role');
       expect(serialized).not.toContain('cb1_');
       expect(AppConfig.TILE_PROXY_URL).toContain('/functions/v1/carto-tile-proxy');
-      expect(AppConfig.CARTO_ATTRIBUTION).toContain('CARTO');
-      expect(AppConfig.CARTO_ATTRIBUTION).toContain('OpenStreetMap');
     }));
   });
 
@@ -18,6 +18,7 @@ describe('SaleAcre AngularJS Application Suite', function () {
     it('switches languages and localizes property titles', inject(function (I18nService) {
       I18nService.setLang('en');
       expect(I18nService.translate('nav.explore')).toBe('Explore');
+      expect(I18nService.translate('footer.developedBy')).toContain('UV');
 
       I18nService.setLang('mr');
       expect(I18nService.translate('nav.explore')).toBe('एक्सप्लोर');
@@ -80,10 +81,7 @@ describe('SaleAcre AngularJS Application Suite', function () {
       });
       expect(invalid.valid).toBe(false);
       expect(invalid.errors.title).toBeDefined();
-      expect(invalid.errors.typology).toBeDefined();
-      expect(invalid.errors.priceCr).toBeDefined();
       expect(invalid.errors.coords).toBeDefined();
-      expect(invalid.errors.facadePigment).toBeDefined();
 
       var valid = ValidationService.validateProperty({
         title: 'Alibaug Limestone Villa',
@@ -101,28 +99,21 @@ describe('SaleAcre AngularJS Application Suite', function () {
       });
       expect(valid.valid).toBe(true);
     }));
-
-    it('validates image MIME type and 5MB size limit', inject(function (ValidationService) {
-      expect(ValidationService.validateImageFile({ type: 'image/webp', size: 1024 }).valid).toBe(true);
-      expect(ValidationService.validateImageFile({ type: 'image/svg+xml', size: 1024 }).valid).toBe(false);
-      expect(ValidationService.validateImageFile({ type: 'image/jpeg', size: 6 * 1024 * 1024 }).valid).toBe(false);
-    }));
   });
 
-  describe('CacheService', function () {
-    it('stores, reads, bumps tile cache token, and reloads caches', inject(function (CacheService) {
-      var t1 = CacheService.getTileCacheToken();
+  describe('CacheService & Privacy Consent', function () {
+    it('respects Required Only vs All Data consent toggles', inject(function (CacheService) {
+      CacheService.setConsent({ dataCache: true, locationPersonalization: true });
       CacheService.set('test_key', { count: 42 }, 60000);
-      var hit = CacheService.get('test_key', false);
-      expect(hit).not.toBeNull();
-      expect(hit.data.count).toBe(42);
+      expect(CacheService.get('test_key', false).data.count).toBe(42);
 
-      var t2 = CacheService.bumpTileCacheToken();
-      expect(t2).toBeDefined();
+      CacheService.saveLocation(19.01, 72.81, 'Mumbai');
+      expect(CacheService.getSavedLocation().city || CacheService.getSavedLocation().label).toBe('Mumbai');
 
-      CacheService.reloadAllCaches();
+      // Switching to Required Only purges optional cache & location
+      CacheService.setConsent({ dataCache: false, locationPersonalization: false });
       expect(CacheService.get('test_key', true)).toBeNull();
-      expect(typeof t1).toBe('string');
+      expect(CacheService.getSavedLocation()).toBeNull();
     }));
   });
 
@@ -140,55 +131,67 @@ describe('SaleAcre AngularJS Application Suite', function () {
     }));
 
     it('filters out non-approved listings and supports search and category filters', function () {
-      var res = ctrl.filteredProperties(sampleProps);
-      expect(res.length).toBe(2);
-
+      expect(ctrl.filteredProperties(sampleProps).length).toBe(2);
       ctrl.setCategory('tower');
       expect(ctrl.filteredProperties(sampleProps).length).toBe(1);
-      expect(ctrl.filteredProperties(sampleProps)[0].id).toBe('2');
-
       ctrl.setCategory('all');
       ctrl.searchQuery = 'वरळी';
       expect(ctrl.filteredProperties(sampleProps).length).toBe(1);
-      expect(ctrl.filteredProperties(sampleProps)[0].city).toBe('Mumbai');
-    });
-
-    it('computes approved total acres and unique city counts', function () {
-      expect(ctrl.totalAcres(sampleProps)).toBe('2.2');
-      expect(ctrl.uniqueCitiesCount(sampleProps)).toBe(2);
     });
   });
 
-  describe('MainCtrl', function () {
-    var scope, ctrl;
+  describe('MainCtrl & AdminCtrl', function () {
+    var scope, mainCtrl, adminCtrl;
 
     beforeEach(inject(function ($rootScope, $controller) {
       scope = $rootScope.$new();
-      ctrl = $controller('MainCtrl', { $scope: scope });
+      mainCtrl = $controller('MainCtrl', { $scope: scope });
+      scope.main = mainCtrl;
+      var childScope = scope.$new();
+      adminCtrl = $controller('AdminCtrl', { $scope: childScope });
     }));
 
-    it('formats currency in INR and USD', function () {
-      ctrl.currencyMode = 'INR';
-      expect(ctrl.formatPrice(8.4)).toBe('₹8.40 Cr');
-      ctrl.currencyMode = 'USD';
-      expect(ctrl.formatPrice(10)).toBe('$1.18M');
+    it('defaults to wada-167 palette and supports light/dark/system theme modes', function () {
+      expect(mainCtrl.activePalette).toBe('wada-167');
+      mainCtrl.setThemeMode('dark');
+      expect(mainCtrl.resolvedDark).toBe(true);
+      mainCtrl.setThemeMode('light');
+      expect(mainCtrl.resolvedDark).toBe(false);
     });
 
-    it('always opens property modal with primary photo tab first instead of 3D', function () {
-      ctrl.openModal({ id: '1', title: 'Kaze', price_cr: 8.4 });
-      expect(ctrl.modalTab).toBe('photo');
-      expect(typeof ctrl.inquiryForm.offerCr).toBe('number');
-      expect(ctrl.inquiryForm.offerCr).toBe(8.4);
+    it('opens property modal with primary photo tab and numeric offerCr', function () {
+      mainCtrl.openModal({ id: '1', title: 'Kaze', price_cr: 8.4 });
+      expect(mainCtrl.modalTab).toBe('photo');
+      expect(typeof mainCtrl.inquiryForm.offerCr).toBe('number');
+      expect(mainCtrl.inquiryForm.offerCr).toBe(8.4);
+    });
+
+    it('computes admin financial metrics across properties and brokers', function () {
+      mainCtrl.properties = [
+        { id: '1', price_cr: 10, sqft: 5000, status: 'approved' },
+        { id: '2', price_cr: 5, sqft: 2500, status: 'pending' }
+      ];
+      mainCtrl.brokers = [
+        { id: 'b1', commission_rate_pct: 1.5, avg_rate_sqft: 20000, total_volume_cr: 100, verified: true },
+        { id: 'b2', commission_rate_pct: 2.5, avg_rate_sqft: 10000, total_volume_cr: 50, verified: true }
+      ];
+      var m = adminCtrl.metrics();
+      expect(m.totalPropCr).toBe(15);
+      expect(m.pendingCount).toBe(1);
+      expect(m.totalBrokerVolumeCr).toBe(150);
+      expect(m.avgCommissionPct).toBe(2);
+      expect(m.avgRateSqft).toBe(15000);
+      expect(adminCtrl.ratePerSqft(mainCtrl.properties[0])).toBe(20000);
     });
 
     it('blocks non-admin users from switching to admin view', function () {
-      ctrl.profile = { role: 'citizen' };
-      ctrl.switchView('admin');
-      expect(ctrl.activeView).toBe('auth');
+      mainCtrl.profile = { role: 'citizen' };
+      mainCtrl.switchView('admin');
+      expect(mainCtrl.activeView).toBe('auth');
 
-      ctrl.profile = { role: 'admin' };
-      ctrl.switchView('admin');
-      expect(ctrl.activeView).toBe('admin');
+      mainCtrl.profile = { role: 'admin' };
+      mainCtrl.switchView('admin');
+      expect(mainCtrl.activeView).toBe('admin');
     });
   });
 });

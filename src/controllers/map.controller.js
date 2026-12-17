@@ -33,7 +33,7 @@
       vm.initIfVisible = function () {
         var main = getMainCtrl();
         var pal = main ? (AppConfig.WADA_PALETTES[main.activePalette] || {}) : {};
-        MapService.initMainMap('main-map', pal.tileStyle || 'voyager', function (prop) {
+        MapService.initMainMap('main-map', pal.tileStyle || 'light_all', function (prop) {
           vm.selectedProp = prop;
         });
         renderPins();
@@ -51,9 +51,14 @@
         MapService.fitAllMarkers();
       };
 
+      vm.useMyLocation = function () {
+        var main = getMainCtrl();
+        if (main) main.requestUserLocation(true);
+      };
+
       vm.reloadTiles = function () {
         var main = getMainCtrl();
-        var style = main ? (AppConfig.WADA_PALETTES[main.activePalette] || {}).tileStyle : 'voyager';
+        var style = main ? (AppConfig.WADA_PALETTES[main.activePalette] || {}).tileStyle : 'light_all';
         MapService.refreshTileLayers(style);
         if (main) main.notify('Map tiles refreshed from CARTO.', 'info');
       };

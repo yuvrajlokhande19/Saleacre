@@ -1,10 +1,13 @@
 package com.saleacre.app.ui.main
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.ViewGroup
+import android.webkit.GeolocationPermissions
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -58,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import com.saleacre.app.R
 import com.saleacre.app.ui.theme.SaleAcreTheme
@@ -80,6 +84,18 @@ fun MainScreen(
   var errorDescription by remember { mutableStateOf("") }
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
   var pendingFileCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+  var pendingGeoOrigin by remember { mutableStateOf<String?>(null) }
+  var pendingGeoCallback by remember { mutableStateOf<GeolocationPermissions.Callback?>(null) }
+
+  val locationPermissionLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.RequestMultiplePermissions()
+  ) { grants ->
+    val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+      grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+    pendingGeoCallback?.invoke(pendingGeoOrigin, granted, false)
+    pendingGeoOrigin = null
+    pendingGeoCallback = null
+  }
 
   val filePickerLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.GetContent()
@@ -116,20 +132,10 @@ fun MainScreen(
               )
             }
           },
-          actions = {
-            TextButton(
-              onClick = {
-                hasNetworkError = false
-                webViewRef?.clearCache(true)
-                webViewRef?.loadUrl("$SALEACRE_LIVE_URL?t=${System.currentTimeMillis()}")
-              }
-            ) {
-              Text("Reload Cache", color = MaterialTheme.colorScheme.secondary)
-            }
-          },
+          actions = { },
           colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color(0xFFF7F4EE),
-            titleContentColor = Color(0xFF1C2E28)
+            containerColor = Color(0xFFF4F7F8),
+            titleContentColor = Color(0xFF0F3957)
           )
         )
       }
@@ -190,6 +196,7 @@ fun MainScreen(
                   javaScriptEnabled = true
                   domStorageEnabled = true
                   databaseEnabled = true
+                  setGeolocationEnabled(true)
                   allowFileAccess = false
                   cacheMode = WebSettings.LOAD_DEFAULT
                   useWideViewPort = true
@@ -246,6 +253,30 @@ fun MainScreen(
                     pendingFileCallback = filePathCallback
                     filePickerLauncher.launch("image/*")
                     return true
+                  }
+
+                  override fun onGeolocationPermissionsShowPrompt(
+                    origin: String?,
+                    callback: GeolocationPermissions.Callback?
+                  ) {
+                    val hasFine = ContextCompat.checkSelfPermission(
+                      ctx, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    val hasCoarse = ContextCompat.checkSelfPermission(
+                      ctx, Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (hasFine || hasCoarse) {
+                      callback?.invoke(origin, true, false)
+                    } else {
+                      pendingGeoOrigin = origin
+                      pendingGeoCallback = callback
+                      locationPermissionLauncher.launch(
+                        arrayOf(
+                          Manifest.permission.ACCESS_FINE_LOCATION,
+                          Manifest.permission.ACCESS_COARSE_LOCATION
+                        )
+                      )
+                    }
                   }
                 }
                 loadUrl(SALEACRE_LIVE_URL)

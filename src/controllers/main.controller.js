@@ -11,7 +11,9 @@
         var vm = this;
 
         vm.activeView = 'explore';
-        vm.activePalette = 'wada-084';
+        vm.activePalette = AppConfig.DEFAULT_PALETTE || 'wada-167';
+        vm.themeMode = AppConfig.DEFAULT_THEME_MODE || 'system'; // 'system' | 'light' | 'dark'
+        vm.resolvedDark = false;
         vm.currencyMode = 'INR';
         vm.lang = I18nService.getLang();
         vm.palettes = AppConfig.WADA_PALETTES;
@@ -23,6 +25,8 @@
         vm.properties = [];
         vm.propertiesLoading = true;
         vm.propertiesError = null;
+        vm.brokers = [];
+        vm.brokersLoading = true;
         vm.favoriteIds = [];
         vm.inquiries = [];
         vm.toasts = [];
@@ -30,28 +34,59 @@
         vm.showBrandFilm = false;
         vm.cacheRefreshing = false;
 
+        // Privacy Consent & User Location
+        vm.consent = CacheService.getConsent();
+        vm.showConsentBanner = !vm.consent.decided;
+        vm.userLocation = CacheService.getSavedLocation();
+        vm.locationStatus = vm.userLocation ? 'granted' : 'idle'; // 'idle' | 'requesting' | 'granted' | 'denied'
+
         // Property Detail Modal State (Photo is ALWAYS primary; 3D is optional secondary tab)
         vm.modalProp = null;
         vm.modalTab = 'photo';
         vm.emiDownPct = 20;
         vm.emiYears = 20;
         vm.inquiryMode = 'offer';
-        vm.inquiryForm = { buyerName: '', buyerPhone: '', offerCr: '', visitDate: '', message: '' };
+        vm.inquiryForm = { buyerName: '', buyerPhone: '', offerCr: 0, visitDate: '', message: '' };
         vm.inquiryErrors = {};
         vm.inquirySubmitting = false;
+
+        var systemDarkQuery = ($window.matchMedia && $window.matchMedia('(prefers-color-scheme: dark)')) || null;
+
+        vm.applyTheme = function () {
+          var isDark = false;
+          if (vm.themeMode === 'dark') {
+            isDark = true;
+          } else if (vm.themeMode === 'light') {
+            isDark = false;
+          } else {
+            isDark = !!(systemDarkQuery && systemDarkQuery.matches);
+          }
+          vm.resolvedDark = isDark;
+          if ($window.document && $window.document.body) {
+            $window.document.body.setAttribute('data-palette', vm.activePalette);
+            $window.document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            $window.document.documentElement.classList.toggle('dark', isDark);
+          }
+        };
+
+        if (systemDarkQuery && typeof systemDarkQuery.addEventListener === 'function') {
+          systemDarkQuery.addEventListener('change', function () {
+            if (vm.themeMode === 'system') {
+              $scope.$applyAsync(function () { vm.applyTheme(); });
+            }
+          });
+        }
 
         function restorePreferences() {
           try {
             var savedPal = $window.localStorage.getItem('saleacre_palette');
             if (savedPal && vm.palettes[savedPal]) vm.activePalette = savedPal;
+            var savedTheme = $window.localStorage.getItem('saleacre_theme_mode');
+            if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') vm.themeMode = savedTheme;
             var savedCurr = $window.localStorage.getItem('saleacre_currency');
             if (savedCurr === 'INR' || savedCurr === 'USD') vm.currencyMode = savedCurr;
-          } catch (e) {
-            // Ignore
-          }
-          if ($window.document && $window.document.body) {
-            $window.document.body.setAttribute('data-palette', vm.activePalette);
-          }
+          } catch (e) {}
+          vm.applyTheme();
           if ($window.document && $window.document.documentElement) {
             $window.document.documentElement.lang = vm.lang;
           }
@@ -70,12 +105,19 @@
           vm.toasts = vm.toasts.filter(function (t) { return t.id !== id; });
         };
 
+        vm.setThemeMode = function (mode) {
+          if (mode !== 'light' && mode !== 'dark' && mode !== 'system') return;
+          vm.themeMode = mode;
+          try {
+            $window.localStorage.setItem('saleacre_theme_mode', mode);
+          } catch (e) {}
+          vm.applyTheme();
+        };
+
         vm.setPalette = function (key) {
           if (!vm.palettes[key]) return;
           vm.activePalette = key;
-          if ($window.document && $window.document.body) {
-            $window.document.body.setAttribute('data-palette', key);
-          }
+          vm.applyTheme();
           try {
             $window.localStorage.setItem('saleacre_palette', key);
           } catch (e) {}
@@ -96,6 +138,73 @@
           }
         };
 
+        // Privacy Consent Actions
+        vm.acceptRequiredConsent = function () {
+          vm.consent = CacheService.setConsent({ dataCache: false, locationPersonalization: false });
+          vm.showConsentBanner = false;
+          vm.userLocation = null;
+          vm.notify('Saved: Required essential cookies only.', 'info');
+        };
+
+        vm.acceptAllConsent = function () {
+          vm.consent = CacheService.setConsent({ dataCache: true, locationPersonalization: true });
+          vm.showConsentBanner = false;
+          vm.loadProperties(true);
+          vm.notify('Data cache and location preferences enabled.', 'success');
+        };
+
+        vm.saveConsentToggles = function () {
+          vm.consent = CacheService.setConsent({
+            dataCache: !!vm.consent.dataCache,
+            locationPersonalization: !!vm.consent.locationPersonalization
+          });
+          vm.showConsentBanner = false;
+          if (!vm.consent.locationPersonalization) {
+            vm.userLocation = null;
+          }
+          vm.notify('Privacy & data preferences updated.', 'success');
+        };
+
+        vm.requestUserLocation = function (flyMap) {
+          if (!$window.navigator || !$window.navigator.geolocation) {
+            vm.locationStatus = 'denied';
+            vm.notify('Geolocation is not supported in this browser.', 'error');
+            return;
+          }
+          vm.locationStatus = 'requesting';
+          $window.navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              var lat = pos.coords.latitude;
+              var lng = pos.coords.longitude;
+              MapService.reverseGeocode(lat, lng).then(function (info) {
+                var label = (info && info.display_name) ? info.display_name : (lat.toFixed(4) + ', ' + lng.toFixed(4));
+                vm.userLocation = { lat: lat, lng: lng, label: label };
+                vm.locationStatus = 'granted';
+                if (vm.consent.locationPersonalization) {
+                  CacheService.saveLocation(lat, lng, label);
+                }
+                vm.notify('Location detected: ' + label, 'success');
+                if (flyMap) {
+                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: label });
+                }
+              }).catch(function () {
+                vm.userLocation = { lat: lat, lng: lng, label: lat.toFixed(4) + ', ' + lng.toFixed(4) };
+                vm.locationStatus = 'granted';
+                if (flyMap) {
+                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: vm.userLocation.label });
+                }
+              });
+            },
+            function () {
+              $scope.$applyAsync(function () {
+                vm.locationStatus = 'denied';
+                vm.notify('Location permission denied. You can still search places manually.', 'info');
+              });
+            },
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+          );
+        };
+
         vm.formatPrice = function (priceCr) {
           var num = Number(priceCr) || 0;
           if (vm.currencyMode === 'INR') {
@@ -104,12 +213,16 @@
           return '$' + (num * AppConfig.USD_PER_CRORE).toFixed(2) + 'M';
         };
 
+        vm.formatInrNumber = function (num) {
+          return '₹' + Number(num || 0).toLocaleString('en-IN');
+        };
+
         vm.localize = function (prop, field) {
           return I18nService.localizeProperty(prop, field);
         };
 
         vm.paletteLabel = function () {
-          var p = vm.palettes[vm.activePalette] || vm.palettes['wada-084'];
+          var p = vm.palettes[vm.activePalette] || vm.palettes['wada-167'];
           return vm.lang === 'mr' ? p.labelMr : p.label;
         };
 
@@ -151,6 +264,18 @@
             });
         };
 
+        vm.loadBrokers = function () {
+          vm.brokersLoading = true;
+          return SupabaseService.listBrokersShowcase()
+            .then(function (rows) {
+              vm.brokers = rows;
+              vm.brokersLoading = false;
+            })
+            .catch(function () {
+              vm.brokersLoading = false;
+            });
+        };
+
         vm.loadUserContext = function (session) {
           vm.session = session || null;
           if (!session || !session.user) {
@@ -158,7 +283,7 @@
             vm.favoriteIds = [];
             vm.inquiries = [];
             vm.authLoading = false;
-            return;
+            return Promise.resolve(null);
           }
 
           return SupabaseService.getMyProfile(session.user.id)
@@ -169,16 +294,20 @@
               return Promise.all([
                 PropertyService.fetchFavorites(session.user.id),
                 PropertyService.fetchMyInquiries()
-              ]);
-            })
-            .then(function (results) {
-              vm.favoriteIds = results[0] || [];
-              vm.inquiries = results[1] || [];
-              $scope.$applyAsync();
+              ]).then(function (results) {
+                vm.favoriteIds = results[0] || [];
+                vm.inquiries = results[1] || [];
+                if (vm.activeView === 'admin' && prof && prof.role === 'admin') {
+                  $scope.$broadcast('saleacre:viewChanged', 'admin');
+                }
+                $scope.$applyAsync();
+                return prof;
+              });
             })
             .catch(function () {
               vm.authLoading = false;
               $scope.$applyAsync();
+              return null;
             });
         };
 
@@ -325,12 +454,12 @@
         vm.reloadCache = function () {
           vm.cacheRefreshing = true;
           CacheService.reloadAllCaches().then(function () {
-            var style = (vm.palettes[vm.activePalette] || {}).tileStyle || 'voyager';
+            var style = (vm.palettes[vm.activePalette] || {}).tileStyle || 'light_all';
             MapService.refreshTileLayers(style);
-            return vm.loadProperties(true);
+            return Promise.all([vm.loadProperties(true), vm.loadBrokers()]);
           }).then(function () {
             vm.cacheRefreshing = false;
-            vm.notify('Cache cleared and fresh data + map tiles reloaded.', 'success');
+            vm.notify('Cache cleared and fresh listings, brokers & map tiles loaded.', 'success');
           }).catch(function () {
             vm.cacheRefreshing = false;
             vm.notify('Cache reload encountered an issue.', 'error');
@@ -351,6 +480,7 @@
           vm.loadUserContext(session);
         });
         vm.loadProperties(false);
+        vm.loadBrokers();
       }
     ]);
 })();
