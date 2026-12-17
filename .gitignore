@@ -1,0 +1,25 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+supabase/.env
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+coverage/
+*.log
+
+# Android Build Outputs
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.apk
+*.aab
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

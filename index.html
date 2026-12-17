@@ -1,36 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" ng-app="saleacreApp">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>SaleAcre — Architectural Real Estate & 3D Map Platform</title>
+  <title>SaleAcre — Curated Architectural Real Estate &amp; Spatial Map</title>
+  <meta name="description" content="Discover curated architectural villas, skyline penthouses, and acreage estates across India with live location search, CARTO spatial mapping, and verified broker listings." />
+  <meta name="theme-color" content="#1C2E28" />
+  <meta property="og:title" content="SaleAcre — Architectural Real Estate &amp; Spatial Map" />
+  <meta property="og:description" content="Curated residences, coastal villas, and acreage estates mapped with precision across India." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yuvrajlokhande19.github.io/Saleacre/" />
+  <meta property="og:image" content="https://yuvrajlokhande19.github.io/Saleacre/assets/properties/villa_alibaug.webp" />
 
-  <!-- Google Fonts: Bilingual Editorial Serif (Shippori Mincho) + Modern Geometric Sans (Plus Jakarta Sans) + Monospace (Space Mono) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Leaflet CSS for Interactive Map Integration -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-  <!-- Three.js (r128) for Real-Time 3D WebGL Architectural Rendering -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // Configure Tailwind with editorial & architectural font families
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Shippori Mincho"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"Space Mono"', 'monospace'],
+            serif: ['"Shippori Mincho"', '"Noto Sans Devanagari"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', '-apple-system', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace']
           }
         }
       }
@@ -38,100 +39,75 @@
   </script>
 
   <style>
-    /* =========================================================================
-       SANZO WADA — A DICTIONARY OF COLOR COMBINATIONS (VOL. 1)
-       Authentic CMYK-to-HEX Palette Variables & Theme Switcher
-       ========================================================================= */
-    :root,
-    [data-palette="wada-084"] {
-      /* Cover + Comb. 084 (Deep Slate Green) & Comb. 343 (Burnt Sienna / Ivory Buff) */
-      --bg-canvas: #F7F4EE;          /* Washi Paper White (C0 M0 Y0 K0 warm) */
-      --bg-surface: #FFFFFF;         /* Pure Card White */
-      --bg-tinted: #EFE8D9;          /* Ivory Buff Tint (白茶 C8 M15 Y40 K0) */
-      --ink-primary: #1C2E28;        /* Deep Slate Green (鉄色 C80 M50 Y60 K70) */
-      --ink-secondary: #5A645F;      /* Muted Mineral Gray (鼠色 C33 M18 Y25 K7) */
-      --accent-primary: #B64F27;     /* Burnt Sienna (焼赭 C22 M76 Y100 K15) */
+    :root, [data-palette="wada-084"] {
+      --bg-canvas: #F7F4EE;
+      --bg-surface: #FFFFFF;
+      --bg-tinted: #EFE8D9;
+      --ink-primary: #1C2E28;
+      --ink-secondary: #5A645F;
+      --accent-primary: #B64F27;
       --accent-primary-hover: #963E1C;
-      --accent-soft: #B5CFC0;        /* Glaucous Green (裏葉色 C30 M9 Y24 K0) */
-      --accent-warm: #D9C49B;        /* Ivory Buff (白茶 C8 M15 Y40 K0) */
-      --border-subtle: rgba(28, 46, 40, 0.10);
-      --glass-bg: rgba(247, 244, 238, 0.84);
+      --accent-soft: #B5CFC0;
+      --accent-warm: #D9C49B;
+      --border-subtle: rgba(28, 46, 40, 0.12);
+      --glass-bg: rgba(247, 244, 238, 0.88);
       --shadow-soft: 0 12px 32px -12px rgba(28, 46, 40, 0.14);
-      --map-filter: sepia(14%) saturate(85%) contrast(98%);
     }
-
     [data-palette="wada-167"] {
-      /* Comb. 167 (p.113): Pale King's Blue + Ecru + Vandar Poel's Blue + Red Orange */
-      --bg-canvas: #F4F7F8;          /* Pale Mist Canvas */
+      --bg-canvas: #F4F7F8;
       --bg-surface: #FFFFFF;
-      --bg-tinted: #E4EDF0;          /* Pale King's Blue Tint (瓶覗 C33 M4 Y7 K0) */
-      --ink-primary: #0F3957;        /* Vandar Poel's Blue (縹色 C100 M73 Y43 K10) */
+      --bg-tinted: #E4EDF0;
+      --ink-primary: #0F3957;
       --ink-secondary: #536B7A;
-      --accent-primary: #C84B28;     /* English Red (蒲色 C13 M73 Y100 K0) */
+      --accent-primary: #C84B28;
       --accent-primary-hover: #A53B1D;
-      --accent-soft: #A7D0DE;        /* Pale King's Blue (瓶覗 C33 M4 Y7 K0) */
-      --accent-warm: #C7B494;        /* Ecru (生成 C20 M25 Y40 K6) */
-      --border-subtle: rgba(15, 57, 87, 0.11);
-      --glass-bg: rgba(244, 247, 248, 0.86);
+      --accent-soft: #A7D0DE;
+      --accent-warm: #C7B494;
+      --border-subtle: rgba(15, 57, 87, 0.12);
+      --glass-bg: rgba(244, 247, 248, 0.88);
       --shadow-soft: 0 12px 32px -12px rgba(15, 57, 87, 0.14);
-      --map-filter: saturate(85%) hue-rotate(5deg);
     }
-
     [data-palette="wada-279"] {
-      /* Comb. 279 (p.190): Raw Sienna + Dark Tyrian Blue + Vinaceous Cinnamon + Ecru */
-      --bg-canvas: #FAF6F1;          /* Warm Cream Paper */
+      --bg-canvas: #FAF6F1;
       --bg-surface: #FFFFFF;
-      --bg-tinted: #F1E5D8;          /* Ecru / Cinnamon Tint */
-      --ink-primary: #1B2D40;        /* Dark Tyrian Blue (深縹 C90 M66 Y36 K50) */
+      --bg-tinted: #F1E5D8;
+      --ink-primary: #1B2D40;
       --ink-secondary: #626970;
-      --accent-primary: #BA6922;     /* Raw Sienna (檜皮色 C18 M58 Y100 K12) */
+      --accent-primary: #BA6922;
       --accent-primary-hover: #995317;
-      --accent-soft: #E3A795;        /* Vinaceous Cinnamon (肉桂 C4 M40 Y42 K0) */
-      --accent-warm: #C9B596;        /* Ecru (C20 M25 Y40 K6) */
-      --border-subtle: rgba(27, 45, 64, 0.10);
-      --glass-bg: rgba(250, 246, 241, 0.86);
+      --accent-soft: #E3A795;
+      --accent-warm: #C9B596;
+      --border-subtle: rgba(27, 45, 64, 0.12);
+      --glass-bg: rgba(250, 246, 241, 0.88);
       --shadow-soft: 0 12px 32px -12px rgba(27, 45, 64, 0.14);
-      --map-filter: sepia(18%) saturate(90%);
     }
 
-    /* Base Styling & Smooth Transitions */
     html, body {
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
       overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color 0.4s ease, color 0.4s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
-
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    [ng-cloak] { display: none !important; }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      vertical-align: middle;
+      user-select: none;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(28, 46, 40, 0.2);
-      border-radius: 999px;
-    }
-
-    /* Editorial subtle paper grain overlay */
     .washi-grain {
       background-image: radial-gradient(rgba(28, 46, 40, 0.03) 1px, transparent 0);
       background-size: 20px 20px;
     }
-
-    /* Theme Utility Classes */
     .bg-wada-canvas { background-color: var(--bg-canvas); }
     .bg-wada-surface { background-color: var(--bg-surface); }
     .bg-wada-tinted { background-color: var(--bg-tinted); }
     .bg-wada-ink { background-color: var(--ink-primary); }
     .bg-wada-accent { background-color: var(--accent-primary); }
     .bg-wada-accent:hover { background-color: var(--accent-primary-hover); }
-    .bg-wada-soft { background-color: var(--accent-soft); }
-    .bg-wada-warm { background-color: var(--accent-warm); }
     .text-wada-ink { color: var(--ink-primary); }
     .text-wada-muted { color: var(--ink-secondary); }
     .text-wada-accent { color: var(--accent-primary); }
@@ -141,319 +117,263 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
-
-    /* Smooth View Reveal Animations */
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-view {
-      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Card hover lift */
     .property-card {
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
     .property-card:hover {
       transform: translateY(-4px);
       box-shadow: var(--shadow-soft);
     }
-
-    /* 3D Canvas Container Touch Safety */
-    .webgl-stage {
-      touch-action: none;
-      cursor: grab;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .webgl-stage:active {
-      cursor: grabbing;
-    }
-
-    /* Leaflet Map Custom Styling (Wada Aesthetic) */
     .leaflet-container {
-      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif !important;
       background: var(--bg-tinted) !important;
       z-index: 10;
-    }
-    .leaflet-tile-pane {
-      filter: var(--map-filter);
-      transition: filter 0.4s ease;
     }
     .wada-map-pin {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 6px 11px;
-      border-radius: 999px;
+      padding: 5px 10px;
+      border-radius: 9999px;
       background: var(--ink-primary);
       color: #FFFFFF;
       font-family: 'Space Mono', monospace;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
       border: 2px solid #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
       transform: translate(-50%, -50%);
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease;
+      transition: transform 0.2s ease, background-color 0.2s ease;
     }
-    .wada-map-pin:hover,
-    .wada-map-pin.active {
+    .wada-map-pin:hover, .wada-map-pin.active {
       background: var(--accent-primary);
-      transform: translate(-50%, -58%) scale(1.12);
-      z-index: 999 !important;
+      transform: translate(-50%, -58%) scale(1.1);
     }
-    .wada-map-pin::after {
-      content: '';
-      position: absolute;
-      bottom: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 6px solid currentColor;
-      color: inherit;
-      opacity: 0;
-    }
-
-    /* Pulse indicator for live 3D badge */
-    @keyframes softPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
-    }
-    .dot-pulse {
-      animation: softPulse 2s infinite ease-in-out;
-    }
-
-    /* Custom Range Slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: var(--bg-tinted);
-      height: 6px;
-      border-radius: 999px;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--accent-primary);
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      cursor: pointer;
-    }
-
-    /* Hide scrollbar for horizontal pill rails */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Bottom nav safe spacing on mobile */
-    .pb-mobile-safe {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    .pb-mobile-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
   </style>
 </head>
-<body class="washi-grain min-h-screen flex flex-col selection:bg-amber-800/20" data-palette="wada-084">
+<body class="washi-grain min-h-screen flex flex-col" data-palette="wada-084" ng-controller="MainCtrl as main" ng-cloak>
 
-  <!-- =======================================================================
-       TOP NAVIGATION HEADER (Responsive Mobile + Desktop)
-       ======================================================================= -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-wada transition-all">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      
-      <!-- SaleAcre Editorial Brand Mark -->
-      <button onclick="switchView('explore')" class="flex items-center gap-2.5 group focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-wada-ink text-white flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-105">
-          <!-- Minimal Architectural Monogram SVG -->
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 20h18" />
-            <path d="M5 20V10l7-6 7 6v10" />
-            <path d="M9 20v-6h6v6" />
-            <path d="M12 4v5" opacity="0.6" />
-          </svg>
-        </div>
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-wada">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity (BG-Removed Logo) -->
+      <button type="button" ng-click="main.switchView('explore')" class="flex items-center gap-2.5 group focus:outline-none min-h-[44px]">
+        <img src="assets/brand/saleacre-mark.webp" alt="SaleAcre emblem" class="w-9 h-9 object-contain transition-transform duration-300 group-hover:scale-105" />
         <div class="text-left leading-none">
-          <div class="flex items-baseline gap-1.5">
-            <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-wada-ink">SaleAcre</span>
-            <span class="hidden sm:inline-block font-mono text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-wada-tinted text-wada-muted">3D</span>
-          </div>
-          <span class="block font-mono text-[9px] uppercase tracking-[0.22em] text-wada-muted mt-0.5">Architectural Realty</span>
+          <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-wada-ink">SaleAcre</span>
+          <span class="block font-mono text-[9px] uppercase tracking-[0.2em] text-wada-muted mt-0.5">{{ 'brand.tagline' | t }}</span>
         </div>
       </button>
 
-      <!-- Desktop Center Navigation -->
-      <nav class="hidden md:flex items-center gap-1 p-1 rounded-full bg-wada-tinted/70 border border-wada">
-        <button data-nav="explore" onclick="switchView('explore')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Explore</button>
-        <button data-nav="map" onclick="switchView('map')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Map View</button>
-        <button data-nav="studio" onclick="switchView('studio')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-wada-accent dot-pulse"></span>3D Studio
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-wada-tinted/75 border border-wada">
+        <button type="button" ng-click="main.switchView('explore')"
+          ng-class="main.activeView === 'explore' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.explore' | t }}</button>
+        <button type="button" ng-click="main.switchView('map')"
+          ng-class="main.activeView === 'map' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.map' | t }}</button>
+        <button type="button" ng-click="main.switchView('sell')"
+          ng-class="main.activeView === 'sell' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.sell' | t }}</button>
+        <button type="button" ng-click="main.switchView('saved')"
+          ng-class="main.activeView === 'saved' ? 'bg-wada-ink text-white shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1.5">
+          <span>{{ 'nav.saved' | t }}</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-wada-accent text-white">{{ main.favoriteIds.length }}</span>
         </button>
-        <button data-nav="sell" onclick="switchView('sell')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Sell Property</button>
-        <button data-nav="saved" onclick="switchView('saved')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1.5">
-          Saved <span id="desktop-saved-count" class="font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-wada-ink text-white">2</span>
+        <button type="button" ng-if="main.profile && main.profile.role === 'admin'" ng-click="main.switchView('admin')"
+          ng-class="main.activeView === 'admin' ? 'bg-wada-accent text-white shadow-sm' : 'text-wada-accent hover:bg-wada-surface/70'"
+          class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all flex items-center gap-1">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">shield_person</span>
+          <span>{{ 'nav.admin' | t }}</span>
         </button>
       </nav>
 
-      <!-- Right Utility Controls: Sanzo Wada Palette Switcher + Currency -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Authentic Sanzo Wada Color Combination Switcher -->
-        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-wada-surface border border-wada shadow-sm" title="Sanzo Wada Color Combinations">
-          <span class="hidden lg:inline font-mono text-[10px] text-wada-muted mr-1">配色</span>
-          <button onclick="setWadaPalette('wada-084')" id="pal-wada-084" aria-label="Wada Palette 084 Deep Slate and Burnt Sienna"
-            class="palette-dot w-5 h-5 rounded-full ring-2 ring-offset-1 ring-wada-ink transition-transform hover:scale-110"
-            style="background: linear-gradient(135deg, #1C2E28 50%, #B64F27 50%);"></button>
-          <button onclick="setWadaPalette('wada-167')" id="pal-wada-167" aria-label="Wada Palette 167 Pale King's Blue and Ecru"
-            class="palette-dot w-5 h-5 rounded-full ring-1 ring-black/15 transition-transform hover:scale-110"
-            style="background: linear-gradient(135deg, #0F3957 50%, #A7D0DE 50%);"></button>
-          <button onclick="setWadaPalette('wada-279')" id="pal-wada-279" aria-label="Wada Palette 279 Dark Tyrian Blue and Raw Sienna"
-            class="palette-dot w-5 h-5 rounded-full ring-1 ring-black/15 transition-transform hover:scale-110"
-            style="background: linear-gradient(135deg, #1B2D40 50%, #BA6922 50%);"></button>
+      <!-- Utility Controls: Wada Palette, Language, Currency, Cache, Auth -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Wada Palette Dots -->
+        <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-full bg-wada-surface border border-wada" title="Sanzo Wada Palettes">
+          <button type="button" ng-click="main.setPalette('wada-084')" aria-label="Wada 084 Palette"
+            ng-class="main.activePalette === 'wada-084' ? 'ring-2 ring-offset-1 ring-[var(--ink-primary)]' : 'opacity-70'"
+            class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #1C2E28 50%, #B64F27 50%);"></button>
+          <button type="button" ng-click="main.setPalette('wada-167')" aria-label="Wada 167 Palette"
+            ng-class="main.activePalette === 'wada-167' ? 'ring-2 ring-offset-1 ring-[var(--ink-primary)]' : 'opacity-70'"
+            class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #0F3957 50%, #A7D0DE 50%);"></button>
+          <button type="button" ng-click="main.setPalette('wada-279')" aria-label="Wada 279 Palette"
+            ng-class="main.activePalette === 'wada-279' ? 'ring-2 ring-offset-1 ring-[var(--ink-primary)]' : 'opacity-70'"
+            class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #1B2D40 50%, #BA6922 50%);"></button>
         </div>
 
-        <!-- Currency Toggle (INR / USD) -->
-        <button onclick="toggleCurrency()" id="currency-btn"
-          class="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-wada-surface border border-wada text-wada-ink hover:bg-wada-tinted transition-colors shadow-sm">
-          ₹ INR
+        <!-- Language Switcher (English / Marathi) -->
+        <div class="flex items-center rounded-full bg-wada-surface border border-wada p-0.5 text-xs font-semibold">
+          <button type="button" ng-click="main.setLang('en')"
+            ng-class="main.lang === 'en' ? 'bg-wada-ink text-white' : 'text-wada-ink'"
+            class="px-2 py-1 rounded-full transition-colors min-h-[30px]">EN</button>
+          <button type="button" ng-click="main.setLang('mr')"
+            ng-class="main.lang === 'mr' ? 'bg-wada-ink text-white' : 'text-wada-ink'"
+            class="px-2 py-1 rounded-full transition-colors min-h-[30px]">मराठी</button>
+        </div>
+
+        <!-- Currency Toggle -->
+        <button type="button" ng-click="main.toggleCurrency()"
+          class="hidden sm:inline-flex px-2.5 py-1.5 rounded-full text-xs font-mono font-bold bg-wada-surface border border-wada text-wada-ink hover:bg-wada-tinted transition-colors">
+          {{ main.currencyMode === 'INR' ? '₹ INR' : '$ USD' }}
         </button>
+
+        <!-- Cache Reload Button -->
+        <button type="button" ng-click="main.reloadCache()" title="{{ 'nav.refreshCache' | t }}" aria-label="{{ 'nav.refreshCache' | t }}"
+          class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center hover:bg-wada-tinted transition-colors">
+          <span class="material-symbols-outlined text-lg" ng-class="main.cacheRefreshing ? 'animate-spin' : ''" aria-hidden="true">refresh</span>
+        </button>
+
+        <!-- Unified Auth Button -->
+        <button type="button" ng-if="!main.session" ng-click="main.switchView('auth')"
+          class="px-3.5 py-2 rounded-full bg-wada-accent text-white text-xs font-semibold shadow-sm min-h-[36px] flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">login</span>
+          <span>{{ 'nav.signin' | t }}</span>
+        </button>
+
+        <div ng-if="main.session" class="flex items-center gap-1.5">
+          <button type="button" ng-click="main.switchView(main.profile && main.profile.role === 'admin' ? 'admin' : 'saved')"
+            class="px-3 py-1.5 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base text-wada-accent" aria-hidden="true">verified_user</span>
+            <span class="hidden sm:inline max-w-[110px] truncate">{{ main.profile.full_name || main.session.user.email }}</span>
+            <span class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-wada-tinted text-wada-ink">{{ ('role.' + (main.profile.role || 'citizen')) | t }}</span>
+          </button>
+          <button type="button" ng-click="main.signOut()" title="{{ 'nav.signout' | t }}" aria-label="{{ 'nav.signout' | t }}"
+            class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center hover:bg-wada-tinted">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- =======================================================================
-       MAIN CONTENT VIEWS
-       ======================================================================= -->
-  <main class="flex-1 w-full pb-mobile-safe md:pb-12">
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 w-full pb-mobile-safe lg:pb-12">
 
-    <!-- ---------------------------------------------------------------------
-         VIEW 1: EXPLORE / BUY MARKETPLACE
-         --------------------------------------------------------------------- -->
-    <section id="view-explore" class="view-section animate-view max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
-
-      <!-- Editorial Hero + Interactive 3D WebGL Architectural Stage -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mb-8 sm:mb-10">
-        
-        <!-- Left Hero Copy & Quick Search -->
-        <div class="lg:col-span-5 flex flex-col justify-between bg-wada-surface rounded-3xl p-6 sm:p-8 border border-wada shadow-sm">
+    <!-- VIEW 1: EXPLORE MARKETPLACE -->
+    <section ng-show="main.activeView === 'explore'" ng-controller="ExploreCtrl as explore" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-8">
+      <!-- Hero Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Copy + Dynamic Property & Location Search -->
+        <div class="lg:col-span-6 bg-wada-surface rounded-3xl p-6 sm:p-8 border border-wada shadow-sm flex flex-col justify-between">
           <div>
-            <!-- Authentic Wada Color Tag -->
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-wada-tinted text-wada-ink text-xs font-medium mb-5">
-              <span class="w-2 h-2 rounded-full bg-wada-accent"></span>
-              <span id="wada-palette-label" class="font-mono text-[11px]">Wada No. 084 · 鉄色 × 焼赭</span>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-wada-tinted text-wada-ink text-xs font-medium mb-4">
+              <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">palette</span>
+              <span class="font-mono text-[11px]">{{ main.paletteLabel() }}</span>
             </div>
 
-            <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.15] tracking-tight text-wada-ink mb-4">
-              Acquire Spaces Crafted in <span class="text-wada-accent italic font-semibold">Three Dimensions.</span>
+            <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.16] tracking-tight text-wada-ink mb-3">
+              {{ 'hero.titleLead' | t }} <span class="text-wada-accent italic font-semibold">{{ 'hero.titleAccent' | t }}</span>
             </h1>
 
-            <p class="text-sm sm:text-base text-wada-muted leading-relaxed mb-6">
-              Explore architectural residences, curated acreage, and skyline penthouses with live WebGL 3D building models and interactive map discovery.
+            <p class="text-sm sm:text-base text-wada-muted leading-relaxed mb-5">
+              {{ 'hero.subtitle' | t }}
             </p>
 
-            <!-- Unified Search Input -->
+            <!-- Dynamic Property & Place Search -->
             <div class="relative mb-4">
-              <input id="explore-search" type="text" oninput="renderPropertyGrid()"
-                placeholder="Search Mumbai, Alibaug, Pune, Villa, Acreage..."
-                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-wada-canvas border border-wada text-sm text-wada-ink placeholder:text-wada-muted focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--accent-primary)] transition-all" />
-              <svg class="w-5 h-5 text-wada-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-              </svg>
+              <span class="material-symbols-outlined text-xl text-wada-muted absolute left-3.5 top-3.5 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" ng-model="explore.searchQuery" ng-change="explore.onSearchChange()"
+                placeholder="{{ 'hero.searchPlaceholder' | t }}"
+                class="w-full pl-11 pr-4 py-3 rounded-2xl bg-wada-canvas border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+
+              <!-- Dynamic Location Autocomplete Dropdown -->
+              <div ng-if="explore.placeSuggestions.length > 0" class="mt-2 rounded-2xl bg-wada-surface border border-wada shadow-lg overflow-hidden divide-y divide-black/5">
+                <button type="button" ng-repeat="place in explore.placeSuggestions" ng-click="explore.jumpToPlaceOnMap(place, main)"
+                  class="w-full text-left px-4 py-2.5 text-xs hover:bg-wada-tinted flex items-center justify-between gap-2 transition-colors">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <span class="material-symbols-outlined text-base text-wada-accent shrink-0" aria-hidden="true">location_on</span>
+                    <span class="truncate font-medium text-wada-ink">{{ place.display_name }}</span>
+                  </span>
+                  <span class="font-mono text-[10px] uppercase text-wada-accent shrink-0">{{ 'hero.searchPlacesBtn' | t }}</span>
+                </button>
+              </div>
             </div>
 
-            <!-- Primary Action Row -->
             <div class="flex flex-wrap gap-2.5">
-              <button onclick="switchView('map')"
-                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-wada-ink text-white text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 5.447 2.724A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7" />
-                </svg>
-                Explore Map
+              <button type="button" ng-click="main.switchView('map')"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-wada-ink text-white text-sm font-semibold hover:opacity-90 transition-all shadow-sm min-h-[44px]">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">map</span>
+                <span>{{ 'hero.ctaMap' | t }}</span>
               </button>
-              <button onclick="switchView('sell')"
-                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-wada-accent text-white text-sm font-semibold active:scale-[0.98] transition-all shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                Sell Property
+              <button type="button" ng-click="main.switchView('sell')"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-wada-accent text-white text-sm font-semibold transition-all shadow-sm min-h-[44px]">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">add_home</span>
+                <span>{{ 'hero.ctaSell' | t }}</span>
+              </button>
+              <button type="button" ng-click="main.showBrandFilm = true"
+                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-wada-tinted text-wada-ink text-sm font-semibold hover:opacity-90 transition-all min-h-[44px]">
+                <span class="material-symbols-outlined text-lg text-wada-accent" aria-hidden="true">play_circle</span>
+                <span>{{ 'hero.watchFilm' | t }}</span>
               </button>
             </div>
           </div>
 
-          <!-- Architectural Metrics Strip -->
-          <div class="grid grid-cols-3 gap-3 pt-6 mt-6 border-t border-wada">
+          <!-- Stats Strip -->
+          <div class="grid grid-cols-3 gap-3 pt-5 mt-6 border-t border-wada">
             <div>
-              <div id="stat-listings" class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">6</div>
-              <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">Active Estates</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ (main.properties | filter:{status:'approved'}).length }}</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">{{ 'stats.listings' | t }}</div>
             </div>
             <div>
-              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">100%</div>
-              <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">3D Verified</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ explore.uniqueCitiesCount(main.properties) }}</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">{{ 'stats.cities' | t }}</div>
             </div>
             <div>
-              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-accent">48.6</div>
-              <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">Total Acres</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-accent">{{ explore.totalAcres(main.properties) }}</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">{{ 'stats.acres' | t }}</div>
             </div>
           </div>
         </div>
 
-        <!-- Right Interactive 3D WebGL Architectural Stage -->
-        <div class="lg:col-span-7 relative rounded-3xl overflow-hidden border border-wada shadow-sm bg-wada-tinted min-h-[340px] sm:min-h-[430px] flex flex-col">
-          <!-- Live WebGL Mount Point (Shared Single High-FPS WebGL Engine) -->
-          <div id="hero-3d-mount" class="webgl-stage absolute inset-0 w-full h-full"></div>
+        <!-- Right Hero Showcase: Primary Architectural Photograph (NOT 3D first) -->
+        <div class="lg:col-span-6 relative rounded-3xl overflow-hidden border border-wada shadow-sm bg-wada-tinted min-h-[320px] sm:min-h-[420px] flex flex-col justify-between"
+          ng-init="featured = (main.properties | filter:{status:'approved'})[0]">
+          <img ng-src="{{ (main.properties | filter:{status:'approved'})[0].primary_image_url || 'assets/properties/villa_alibaug.webp' }}"
+            alt="{{ main.localize((main.properties | filter:{status:'approved'})[0], 'title') || 'SaleAcre Featured Estate' }}"
+            class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
 
-          <!-- Top Overlay Bar inside 3D Hero -->
-          <div class="relative z-10 p-4 flex items-center justify-between pointer-events-none">
-            <div class="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel border border-wada shadow-sm">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 dot-pulse"></span>
-              <span class="font-mono text-[11px] font-bold text-wada-ink">LIVE 3D WEBGL</span>
-              <span class="hidden sm:inline text-xs text-wada-muted">· Drag to orbit</span>
-            </div>
-
-            <!-- Lighting & Fullscreen Studio Controls -->
-            <div class="pointer-events-auto flex items-center gap-1.5">
-              <button onclick="cycleLightingMode()" id="hero-light-btn" title="Switch Time of Day"
-                class="px-3 py-1.5 rounded-full glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white transition-all shadow-sm flex items-center gap-1.5">
-                <span id="hero-light-icon">☀️</span>
-                <span id="hero-light-text" class="hidden sm:inline">Morning</span>
-              </button>
-              <button onclick="toggleCutawayMode()" title="Architectural Floor Cutaway"
-                class="p-2 rounded-full glass-panel border border-wada text-wada-ink hover:bg-white transition-all shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                </svg>
-              </button>
-              <button onclick="switchView('studio')" title="Expand 3D Studio"
-                class="p-2 rounded-full bg-wada-ink text-white hover:opacity-90 transition-all shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
-              </button>
-            </div>
+          <div class="relative z-10 p-4 flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel border border-wada font-mono text-[11px] font-bold text-wada-ink">
+              <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">photo_camera</span>
+              FEATURED RESIDENCE
+            </span>
+            <button type="button" ng-if="(main.properties | filter:{status:'approved'})[0]"
+              ng-click="main.openModal((main.properties | filter:{status:'approved'})[0], '3d')"
+              class="px-3 py-1.5 rounded-full glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white transition-colors flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">view_in_ar</span>
+              <span>3D</span>
+            </button>
           </div>
 
-          <!-- Bottom Featured Property Info & Quick Switcher -->
-          <div class="relative z-10 mt-auto p-4 pointer-events-none">
-            <div class="pointer-events-auto glass-panel border border-wada rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div class="relative z-10 p-4 sm:p-5" ng-if="(main.properties | filter:{status:'approved'})[0] as feat">
+            <div class="glass-panel border border-wada rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span id="hero-3d-badge" class="font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-wada-accent text-white font-bold">Villa</span>
-                  <span id="hero-3d-loc" class="text-xs text-wada-muted truncate">Alibaug Coast, MH</span>
+                  <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-wada-accent text-white font-bold">{{ feat.typology }}</span>
+                  <span class="text-xs text-wada-muted truncate">{{ main.localize(feat, 'location_name') }}</span>
                 </div>
-                <h2 id="hero-3d-title" class="font-serif text-lg font-bold text-wada-ink truncate mt-0.5">Kaze Cantilever Villa</h2>
+                <h2 class="font-serif text-lg font-bold text-wada-ink truncate mt-0.5">{{ main.localize(feat, 'title') }}</h2>
               </div>
               <div class="flex items-center justify-between sm:justify-end gap-3">
                 <div class="text-left sm:text-right">
-                  <div id="hero-3d-price" class="font-mono text-base font-bold text-wada-ink">₹8.40 Cr</div>
-                  <div id="hero-3d-area" class="font-mono text-[10px] text-wada-muted">1.8 Acres · 5,400 sq.ft</div>
+                  <div class="font-mono text-base font-bold text-wada-ink">{{ main.formatPrice(feat.price_cr) }}</div>
+                  <div class="font-mono text-[10px] text-wada-muted">{{ feat.acres }} {{ 'card.acres' | t }} · {{ feat.sqft }} {{ 'card.sqft' | t }}</div>
                 </div>
-                <button onclick="openPropertyModal(current3DPropertyId)"
-                  class="px-4 py-2.5 rounded-xl bg-wada-ink text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all whitespace-nowrap">
-                  Inspect
+                <button type="button" ng-click="main.openModal(feat, 'photo')"
+                  class="px-4 py-2.5 rounded-xl bg-wada-ink text-white text-xs font-semibold hover:opacity-90 whitespace-nowrap min-h-[40px]">
+                  {{ 'card.inspect' | t }}
                 </button>
               </div>
             </div>
@@ -461,2052 +381,794 @@
         </div>
       </div>
 
-      <!-- Category Filter Rail & Sort Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <!-- Category Filters + Sort -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">All Spaces</button>
-          <button onclick="setCategoryFilter('villa')" data-cat="villa" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Modern Villas</button>
-          <button onclick="setCategoryFilter('tower')" data-cat="tower" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Skyline Penthouses</button>
-          <button onclick="setCategoryFilter('estate')" data-cat="estate" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Acreage & Estates</button>
-          <button onclick="setCategoryFilter('commercial')" data-cat="commercial" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">Commercial Hubs</button>
+          <button type="button" ng-repeat="cat in ['all','villa','tower','estate','commercial']" ng-click="explore.setCategory(cat)"
+            ng-class="explore.activeCategory === cat ? 'bg-wada-ink text-white shadow-sm' : 'bg-wada-surface border border-wada text-wada-ink hover:bg-wada-tinted'"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all min-h-[40px]">
+            {{ ('filter.' + cat) | t }}
+          </button>
         </div>
 
         <div class="flex items-center gap-2 self-end sm:self-auto">
-          <label for="sort-select" class="font-mono text-[11px] uppercase text-wada-muted">Sort:</label>
-          <select id="sort-select" onchange="renderPropertyGrid()"
+          <label for="sort-select" class="font-mono text-[11px] uppercase text-wada-muted">{{ 'sort.label' | t }}:</label>
+          <select id="sort-select" ng-model="explore.sortBy"
             class="px-3 py-2 rounded-xl bg-wada-surface border border-wada text-xs font-semibold text-wada-ink focus:outline-none">
-            <option value="featured">Featured First</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="area-desc">Largest Acreage</option>
+            <option value="featured">{{ 'sort.featured' | t }}</option>
+            <option value="priceAsc">{{ 'sort.priceAsc' | t }}</option>
+            <option value="priceDesc">{{ 'sort.priceDesc' | t }}</option>
+            <option value="areaDesc">{{ 'sort.areaDesc' | t }}</option>
           </select>
         </div>
       </div>
 
-      <!-- Property Cards Responsive Grid -->
-      <div id="property-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-        <!-- Dynamically rendered by JavaScript -->
+      <!-- Loading State -->
+      <div ng-if="main.propertiesLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div ng-repeat="n in [1,2,3]" class="bg-wada-surface rounded-3xl overflow-hidden border border-wada p-4 space-y-3 animate-pulse">
+          <div class="h-48 rounded-2xl bg-wada-tinted"></div>
+          <div class="h-4 w-2/3 rounded bg-wada-tinted"></div>
+          <div class="h-3 w-1/2 rounded bg-wada-tinted"></div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div ng-if="!main.propertiesLoading && main.propertiesError" class="bg-wada-surface rounded-3xl border border-red-300 p-8 text-center space-y-3">
+        <span class="material-symbols-outlined text-4xl text-red-600" aria-hidden="true">cloud_off</span>
+        <h3 class="font-serif text-xl font-bold text-wada-ink">{{ 'state.errorTitle' | t }}</h3>
+        <p class="text-sm text-wada-muted">{{ main.propertiesError }}</p>
+        <button type="button" ng-click="main.loadProperties(true)" class="px-5 py-2.5 rounded-xl bg-wada-accent text-white text-sm font-semibold">
+          {{ 'state.retry' | t }}
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div ng-if="!main.propertiesLoading && !main.propertiesError && explore.filteredProperties(main.properties).length === 0"
+        class="bg-wada-surface rounded-3xl border border-wada p-10 text-center space-y-3">
+        <span class="material-symbols-outlined text-4xl text-wada-muted" aria-hidden="true">search_off</span>
+        <h3 class="font-serif text-xl font-bold text-wada-ink">{{ 'state.emptyTitle' | t }}</h3>
+        <p class="text-sm text-wada-muted">{{ 'state.emptyDesc' | t }}</p>
+        <button type="button" ng-click="explore.resetFilters()" class="px-5 py-2.5 rounded-xl bg-wada-ink text-white text-sm font-semibold">
+          {{ 'state.clearFilters' | t }}
+        </button>
+      </div>
+
+      <!-- Property Cards Grid (Primary Image First) -->
+      <div ng-if="!main.propertiesLoading && !main.propertiesError && explore.filteredProperties(main.properties).length > 0"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <article ng-repeat="prop in explore.filteredProperties(main.properties) track by prop.id"
+          class="property-card bg-wada-surface rounded-3xl overflow-hidden border border-wada shadow-sm flex flex-col">
+          <div class="relative aspect-[16/10] bg-wada-tinted overflow-hidden cursor-pointer" ng-click="main.openModal(prop, 'photo')">
+            <img ng-src="{{ prop.primary_image_url }}" alt="{{ main.localize(prop, 'title') }}" loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full glass-panel border border-wada font-mono text-[10px] uppercase font-bold text-wada-ink">
+              {{ prop.typology }}
+            </span>
+            <button type="button" ng-click="main.toggleSave(prop, $event)"
+              aria-label="{{ main.isSaved(prop.id) ? ('card.saved' | t) : ('card.save' | t) }}"
+              class="absolute top-3 right-3 w-10 h-10 rounded-full glass-panel border border-wada flex items-center justify-center text-wada-ink hover:bg-white">
+              <span class="material-symbols-outlined text-xl" ng-class="main.isSaved(prop.id) ? 'text-wada-accent' : ''" aria-hidden="true">
+                {{ main.isSaved(prop.id) ? 'bookmark_added' : 'bookmark_border' }}
+              </span>
+            </button>
+            <span class="absolute bottom-3 left-3 px-3 py-1 rounded-xl glass-panel border border-wada font-mono text-xs font-bold text-wada-ink">
+              {{ main.formatPrice(prop.price_cr) }}
+            </span>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center gap-1 text-xs text-wada-muted mb-1">
+                <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">location_on</span>
+                <span class="truncate">{{ main.localize(prop, 'location_name') }}</span>
+              </div>
+              <h3 class="font-serif text-lg font-bold text-wada-ink leading-snug cursor-pointer" ng-click="main.openModal(prop, 'photo')">
+                {{ main.localize(prop, 'title') }}
+              </h3>
+              <p class="text-xs text-wada-muted mt-1.5 line-clamp-2">{{ main.localize(prop, 'description') }}</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-[11px] font-mono text-wada-muted pt-3 border-t border-wada">
+                <span>{{ prop.acres }} {{ 'card.acres' | t }}</span>
+                <span>{{ prop.sqft }} {{ 'card.sqft' | t }}</span>
+                <span ng-if="prop.beds > 0">{{ prop.beds }} {{ 'card.beds' | t }}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" ng-click="main.focusOnMap(prop)"
+                  class="py-2.5 px-3 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold flex items-center justify-center gap-1 min-h-[40px]">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">map</span>
+                  <span>{{ 'card.viewMap' | t }}</span>
+                </button>
+                <button type="button" ng-click="main.openModal(prop, 'photo')"
+                  class="py-2.5 px-3 rounded-xl bg-wada-ink text-white text-xs font-semibold hover:opacity-90 min-h-[40px]">
+                  {{ 'card.inspect' | t }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- ---------------------------------------------------------------------
-         VIEW 2: INTERACTIVE MAP INTEGRATION (Leaflet.js)
-         --------------------------------------------------------------------- -->
-    <section id="view-map" class="view-section hidden animate-view max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+    <!-- VIEW 2: INTERACTIVE CARTO MAP & LOCATION SEARCH -->
+    <section ng-show="main.activeView === 'map'" ng-controller="MapCtrl as mapCtrl" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">Spatial Discovery</span>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">Interactive Property Map</h2>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'map.kicker' | t }}</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'map.title' | t }}</h2>
         </div>
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="filterMapMarkers('all')" data-mapcat="all" class="map-cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">All Pins</button>
-          <button onclick="filterMapMarkers('villa')" data-mapcat="villa" class="map-cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Villas</button>
-          <button onclick="filterMapMarkers('tower')" data-mapcat="tower" class="map-cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Penthouses</button>
-          <button onclick="filterMapMarkers('estate')" data-mapcat="estate" class="map-cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Acreage</button>
-          <button onclick="fitAllMapMarkers()" class="px-3.5 py-1.5 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted transition-all">
-            Reset Zoom
+
+        <!-- Dynamic Map Location Search -->
+        <form ng-submit="mapCtrl.searchPlace()" class="flex items-center gap-2 w-full lg:w-auto">
+          <div class="relative flex-1 lg:w-72">
+            <span class="material-symbols-outlined text-lg text-wada-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">travel_explore</span>
+            <input type="search" ng-model="mapCtrl.locationQuery" placeholder="{{ 'map.searchPlaceholder' | t }}"
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-wada-surface border border-wada text-xs text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+          </div>
+          <button type="submit" ng-disabled="mapCtrl.searchingLocation"
+            class="px-3.5 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold min-h-[38px]">
+            {{ mapCtrl.searchingLocation ? '...' : ('map.searchBtn' | t) }}
           </button>
-        </div>
+          <button type="button" ng-click="mapCtrl.reloadTiles()" title="{{ 'map.reloadTiles' | t }}"
+            class="px-3 py-2 rounded-xl bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted min-h-[38px] flex items-center gap-1">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">cached</span>
+            <span class="hidden sm:inline">{{ 'map.reloadTiles' | t }}</span>
+          </button>
+        </form>
       </div>
 
-      <!-- Map Container with Floating Preview Drawer -->
-      <div class="relative rounded-3xl overflow-hidden border border-wada shadow-md bg-wada-tinted h-[68vh] min-h-[460px] sm:h-[72vh]">
+      <!-- Place Search Results Dropdown -->
+      <div ng-if="mapCtrl.locationError" class="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{{ mapCtrl.locationError }}</div>
+      <div ng-if="mapCtrl.locationResults.length > 0" class="bg-wada-surface rounded-2xl border border-wada shadow-md divide-y divide-black/5 overflow-hidden">
+        <button type="button" ng-repeat="loc in mapCtrl.locationResults" ng-click="mapCtrl.selectPlace(loc)"
+          class="w-full text-left px-4 py-2.5 text-xs hover:bg-wada-tinted flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-wada-accent" aria-hidden="true">location_on</span>
+            <span>{{ loc.display_name }}</span>
+          </span>
+          <span class="font-mono text-[10px] text-wada-muted">{{ loc.lat.toFixed(3) }}, {{ loc.lng.toFixed(3) }}</span>
+        </button>
+      </div>
+
+      <!-- Category Pin Filters -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" ng-repeat="cat in ['all','villa','tower','estate','commercial']" ng-click="mapCtrl.setCategory(cat)"
+          ng-class="mapCtrl.activeCategory === cat ? 'bg-wada-ink text-white' : 'bg-wada-surface border border-wada text-wada-ink'"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">{{ ('filter.' + cat) | t }}</button>
+        <button type="button" ng-click="mapCtrl.fitAll()"
+          class="px-3.5 py-1.5 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted whitespace-nowrap">
+          {{ 'map.resetZoom' | t }}
+        </button>
+      </div>
+
+      <div class="relative rounded-3xl overflow-hidden border border-wada shadow-md bg-wada-tinted h-[64vh] min-h-[440px]">
         <div id="main-map" class="w-full h-full"></div>
 
-        <!-- Floating Active Property Card over Map -->
-        <div id="map-floating-card" class="hidden absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-96 z-[500] glass-panel border border-wada rounded-2xl p-4 shadow-xl transition-all">
-          <button onclick="closeMapCard()" aria-label="Close preview"
-            class="absolute top-3 right-3 w-7 h-7 rounded-full bg-wada-tinted/90 text-wada-ink flex items-center justify-center hover:bg-wada-ink hover:text-white transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <!-- Floating Active Property Preview (Primary Image) -->
+        <div ng-if="mapCtrl.selectedProp" class="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-96 z-[500] glass-panel border border-wada rounded-2xl p-4 shadow-xl">
+          <button type="button" ng-click="mapCtrl.selectedProp = null" aria-label="Close preview"
+            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center hover:bg-wada-ink hover:text-white">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
           </button>
-          <div id="map-card-content"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ---------------------------------------------------------------------
-         VIEW 3: FULL 3D WEBGL ARCHITECTURAL STUDIO
-         --------------------------------------------------------------------- -->
-    <section id="view-studio" class="view-section hidden animate-view max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">Real-Time WebGL Engine</span>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">3D Architectural Inspector</h2>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setLightingMode('morning')" data-light="morning" class="studio-light-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-wada transition-all">☀️ Morning</button>
-          <button onclick="setLightingMode('sunset')" data-light="sunset" class="studio-light-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-wada transition-all">🌅 Dusk</button>
-          <button onclick="setLightingMode('night')" data-light="night" class="studio-light-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-wada transition-all">🌙 Night</button>
-        </div>
-      </div>
-
-      <!-- Full WebGL Stage -->
-      <div class="relative rounded-3xl overflow-hidden border border-wada shadow-md bg-wada-tinted h-[64vh] min-h-[450px] sm:h-[70vh] flex flex-col">
-        <div id="studio-3d-mount" class="webgl-stage absolute inset-0 w-full h-full"></div>
-
-        <!-- Top Floating Architectural Controls -->
-        <div class="relative z-10 p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div class="pointer-events-auto flex flex-wrap items-center gap-2">
-            <button onclick="toggleCutawayMode()" id="studio-cutaway-btn"
-              class="px-3.5 py-2 rounded-xl glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white transition-all shadow-sm flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-              <span>Floor Cutaway</span>
-            </button>
-            <button onclick="toggleWireframeMode()" id="studio-wire-btn"
-              class="px-3.5 py-2 rounded-xl glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white transition-all shadow-sm flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-              <span>Blueprint</span>
-            </button>
-            <button onclick="toggleAutoRotate()" id="studio-rotate-btn"
-              class="px-3.5 py-2 rounded-xl glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white transition-all shadow-sm">
-              ⟳ Auto-Orbit: ON
-            </button>
+          <div class="flex items-start gap-3">
+            <img ng-src="{{ mapCtrl.selectedProp.primary_image_url }}" alt="{{ main.localize(mapCtrl.selectedProp, 'title') }}"
+              class="w-20 h-20 rounded-xl object-cover border border-wada shrink-0" />
+            <div class="min-w-0 flex-1 pr-7">
+              <span class="font-mono text-[10px] uppercase font-bold text-wada-accent">{{ mapCtrl.selectedProp.typology }}</span>
+              <h4 class="font-serif text-base font-bold text-wada-ink truncate">{{ main.localize(mapCtrl.selectedProp, 'title') }}</h4>
+              <p class="text-xs text-wada-muted truncate">{{ main.localize(mapCtrl.selectedProp, 'location_name') }}</p>
+              <div class="font-mono text-sm font-bold text-wada-ink mt-1">{{ main.formatPrice(mapCtrl.selectedProp.price_cr) }}</div>
+            </div>
           </div>
-
-          <button onclick="openPropertyModal(current3DPropertyId)"
-            class="pointer-events-auto px-4 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold shadow-md active:scale-95 transition-all">
-            Buy / Make Offer →
-          </button>
-        </div>
-
-        <!-- Bottom Property Model Carousel -->
-        <div class="relative z-10 mt-auto p-4 pointer-events-none">
-          <div id="studio-carousel" class="pointer-events-auto flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
-            <!-- Dynamically populated -->
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <button type="button" ng-click="main.openModal(mapCtrl.selectedProp, '3d')"
+              class="py-2 px-3 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold">3D View</button>
+            <button type="button" ng-click="main.openModal(mapCtrl.selectedProp, 'photo')"
+              class="py-2 px-3 rounded-xl bg-wada-accent text-white text-xs font-semibold">{{ 'card.inspect' | t }}</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ---------------------------------------------------------------------
-         VIEW 4: SELL / LIST A PROPERTY
-         --------------------------------------------------------------------- -->
-    <section id="view-sell" class="view-section hidden animate-view max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
-      <div class="mb-6">
-        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">Seller Studio</span>
-        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">List Your Property on SaleAcre</h2>
-        <p class="text-sm text-wada-muted mt-1">Configure your building architecture in live 3D and pin its exact location on the SaleAcre map.</p>
+    <!-- VIEW 3: LIST PROPERTY (WITH MAP LOCATION PICKER & IMAGE UPLOAD) -->
+    <section ng-show="main.activeView === 'sell'" ng-controller="SellCtrl as sell" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-6">
+      <div>
+        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'sell.kicker' | t }}</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'sell.title' | t }}</h2>
+        <p class="text-sm text-wada-muted mt-1">{{ 'sell.subtitle' | t }}</p>
+      </div>
+
+      <div ng-if="!main.session" class="bg-wada-surface rounded-2xl border border-wada p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-sm text-wada-ink">
+          <span class="material-symbols-outlined text-2xl text-wada-accent" aria-hidden="true">lock</span>
+          <span>{{ 'sell.loginRequired' | t }}</span>
+        </div>
+        <button type="button" ng-click="main.switchView('auth')" class="px-5 py-2.5 rounded-xl bg-wada-accent text-white text-sm font-semibold whitespace-nowrap">
+          {{ 'nav.signin' | t }}
+        </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left Form -->
-        <form id="sell-form" onsubmit="handleSellSubmit(event)" class="lg:col-span-7 bg-wada-surface rounded-3xl p-5 sm:p-7 border border-wada shadow-sm space-y-5">
-          
+        <form ng-submit="sell.submitListing()" novalidate class="lg:col-span-7 bg-wada-surface rounded-3xl p-5 sm:p-7 border border-wada shadow-sm space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Property Title *</label>
-              <input id="sell-title" required type="text" placeholder="e.g., Sahyadri Mist Courtyard Villa"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldTitle' | t }} *</label>
+              <input type="text" ng-model="sell.form.title" required placeholder="e.g., Sahyadri Mist Courtyard Villa"
+                class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+              <p ng-if="sell.errors.title" class="text-xs text-red-700 mt-1">{{ sell.errors.title }}</p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldTitleMr' | t }}</label>
+              <input type="text" ng-model="sell.form.titleMr" placeholder="उदा. सह्याद्री मिस्ट व्हिला"
+                class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Architectural Typology *</label>
-              <select id="sell-type" onchange="updateSell3DPreview()"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm font-medium text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]">
-                <option value="villa">Modern Cantilever Villa</option>
-                <option value="tower">Skyline Penthouse Tower</option>
-                <option value="estate">Courtyard Acreage Estate</option>
-                <option value="commercial">Commercial Architectural Hub</option>
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldType' | t }} *</label>
+              <select ng-model="sell.form.typology" class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink">
+                <option value="villa">{{ 'filter.villa' | t }}</option>
+                <option value="tower">{{ 'filter.tower' | t }}</option>
+                <option value="estate">{{ 'filter.estate' | t }}</option>
+                <option value="commercial">{{ 'filter.commercial' | t }}</option>
               </select>
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Asking Price (₹ Crores) *</label>
-              <input id="sell-price" required type="number" step="0.05" min="0.2" value="4.50"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm font-mono font-bold text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldPrice' | t }} *</label>
+              <input type="number" step="0.05" min="0.05" ng-model="sell.form.priceCr" required
+                class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm font-mono font-bold text-wada-ink" />
+              <p ng-if="sell.errors.priceCr" class="text-xs text-red-700 mt-1">{{ sell.errors.priceCr }}</p>
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Land Area (Acres) *</label>
-              <input id="sell-acres" required type="number" step="0.1" min="0.1" value="1.2"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldAcres' | t }} *</label>
+              <input type="number" step="0.1" min="0.05" ng-model="sell.form.acres" required
+                class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink" />
+              <p ng-if="sell.errors.acres" class="text-xs text-red-700 mt-1">{{ sell.errors.acres }}</p>
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Built-Up Area (Sq.Ft) *</label>
-              <input id="sell-sqft" required type="number" step="100" min="500" value="3800"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldSqft' | t }} *</label>
+              <input type="number" step="50" min="100" ng-model="sell.form.sqft" required
+                class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink" />
+              <p ng-if="sell.errors.sqft" class="text-xs text-red-700 mt-1">{{ sell.errors.sqft }}</p>
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Bedrooms</label>
-              <input id="sell-beds" type="number" min="0" max="15" value="4"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldBeds' | t }}</label>
+              <input type="number" min="0" max="50" ng-model="sell.form.beds" class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink" />
             </div>
 
             <div>
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Bathrooms</label>
-              <input id="sell-baths" type="number" min="1" max="15" value="4"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldBaths' | t }}</label>
+              <input type="number" min="0" max="50" ng-model="sell.form.baths" class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink" />
             </div>
 
-            <div class="sm:col-span-2">
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">City / Neighborhood *</label>
-              <input id="sell-location" required type="text" placeholder="e.g., Wardha Greens, Maharashtra"
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldLocation' | t }} *</label>
+              <input type="text" ng-model="sell.form.locationName" required class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+              <p ng-if="sell.errors.locationName" class="text-xs text-red-700 mt-1">{{ sell.errors.locationName }}</p>
             </div>
 
-            <!-- Wada Architectural Facade Pigment Picker -->
-            <div class="sm:col-span-2">
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-2">Facade Pigment (Sanzo Wada Finish)</label>
-              <div class="flex flex-wrap gap-2.5" id="sell-pigment-group">
-                <button type="button" onclick="selectSellPigment('#B64F27', this)" class="pigment-btn ring-2 ring-offset-2 ring-wada-ink px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 bg-wada-canvas border border-wada">
-                  <span class="w-3.5 h-3.5 rounded-full" style="background:#B64F27"></span>Burnt Sienna
-                </button>
-                <button type="button" onclick="selectSellPigment('#1C2E28', this)" class="pigment-btn px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 bg-wada-canvas border border-wada">
-                  <span class="w-3.5 h-3.5 rounded-full" style="background:#1C2E28"></span>Deep Slate
-                </button>
-                <button type="button" onclick="selectSellPigment('#D9C49B', this)" class="pigment-btn px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 bg-wada-canvas border border-wada">
-                  <span class="w-3.5 h-3.5 rounded-full" style="background:#D9C49B"></span>Ivory Buff
-                </button>
-                <button type="button" onclick="selectSellPigment('#0F3957', this)" class="pigment-btn px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 bg-wada-canvas border border-wada">
-                  <span class="w-3.5 h-3.5 rounded-full" style="background:#0F3957"></span>Vandar Blue
-                </button>
-                <button type="button" onclick="selectSellPigment('#B5CFC0', this)" class="pigment-btn px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 bg-wada-canvas border border-wada">
-                  <span class="w-3.5 h-3.5 rounded-full" style="background:#B5CFC0"></span>Glaucous
+            <div>
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldCity' | t }} *</label>
+              <input type="text" ng-model="sell.form.city" required class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+              <p ng-if="sell.errors.city" class="text-xs text-red-700 mt-1">{{ sell.errors.city }}</p>
+            </div>
+
+            <!-- Primary Property Photo Upload + Sample Selector -->
+            <div class="sm:col-span-2 space-y-2">
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted">{{ 'sell.fieldImage' | t }}</label>
+              <input type="file" accept="image/webp,image/jpeg,image/png" file-change="sell.onImageSelected($files)"
+                class="block w-full text-xs text-wada-muted file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-wada-tinted file:text-wada-ink" />
+              <p ng-if="sell.errors.image" class="text-xs text-red-700">{{ sell.errors.image }}</p>
+
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" ng-if="!sell.previewDataUrl">
+                <button type="button" ng-repeat="s in sell.samplePhotos" ng-click="sell.form.primaryImageUrl = s.url"
+                  ng-class="sell.form.primaryImageUrl === s.url ? 'ring-2 ring-[var(--accent-primary)]' : 'opacity-75'"
+                  class="shrink-0 rounded-xl overflow-hidden border border-wada w-20 h-14 relative">
+                  <img ng-src="{{ s.url }}" alt="{{ s.label }}" class="w-full h-full object-cover" />
                 </button>
               </div>
-              <input type="hidden" id="sell-accent" value="#B64F27" />
+              <img ng-if="sell.previewDataUrl || sell.form.primaryImageUrl" ng-src="{{ sell.previewDataUrl || sell.form.primaryImageUrl }}"
+                alt="Property preview" class="w-full h-44 object-cover rounded-2xl border border-wada" />
+            </div>
+
+            <!-- Wada Pigment Picker -->
+            <div class="sm:col-span-2">
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">{{ 'sell.pigment' | t }}</label>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" ng-repeat="pig in sell.pigments" ng-click="sell.form.facadePigment = pig.hex"
+                  ng-class="sell.form.facadePigment === pig.hex ? 'ring-2 ring-offset-1 ring-[var(--ink-primary)]' : ''"
+                  class="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 bg-wada-canvas border border-wada">
+                  <span class="w-3.5 h-3.5 rounded-full" ng-style="{'background': pig.hex}"></span>
+                  <span>{{ pig.name }}</span>
+                </button>
+              </div>
             </div>
 
             <div class="sm:col-span-2">
-              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Architectural Notes</label>
-              <textarea id="sell-desc" rows="3" placeholder="Highlight natural light, rainwater harvesting, garden views, structural materials..."
-                class="w-full px-4 py-3 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"></textarea>
+              <label class="block font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'sell.fieldDesc' | t }}</label>
+              <textarea rows="3" ng-model="sell.form.description" class="w-full px-4 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink"></textarea>
             </div>
           </div>
 
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
-            <button type="submit"
-              class="flex-1 py-3.5 px-6 rounded-2xl bg-wada-accent text-white font-semibold text-sm shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
-              Publish Listing to Map & 3D Studio
-            </button>
-          </div>
+          <button type="submit" ng-disabled="sell.submitting"
+            class="w-full py-3.5 px-6 rounded-2xl bg-wada-accent text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 disabled:opacity-60">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">publish</span>
+            <span>{{ sell.submitting ? '...' : ('sell.submit' | t) }}</span>
+          </button>
         </form>
 
-        <!-- Right Live 3D Model Preview + Interactive Pin Picker Map -->
-        <div class="lg:col-span-5 space-y-5">
-          <!-- Live 3D Architectural Preview -->
-          <div class="bg-wada-surface rounded-3xl p-4 border border-wada shadow-sm">
-            <div class="flex items-center justify-between mb-2.5 px-1">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-wada-ink font-bold">Live 3D Structure Preview</span>
-              <span class="font-mono text-[10px] text-wada-muted">Drag to inspect</span>
-            </div>
-            <div class="relative rounded-2xl overflow-hidden bg-wada-tinted h-60 border border-wada">
-              <div id="sell-3d-mount" class="webgl-stage absolute inset-0 w-full h-full"></div>
-            </div>
+        <!-- Right Column: Search & Click/Drag Map Location Picker -->
+        <div class="lg:col-span-5 bg-wada-surface rounded-3xl p-4 sm:p-5 border border-wada shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-wada-ink font-bold">{{ 'sell.mapPickerTitle' | t }}</span>
+            <span class="font-mono text-[11px] text-wada-accent font-bold">
+              {{ sell.form.lat.toFixed(4) }}°N, {{ sell.form.lng.toFixed(4) }}°E
+            </span>
+          </div>
+          <p class="text-xs text-wada-muted">{{ 'sell.mapPickerHint' | t }} <span ng-if="sell.reversingPin">(Updating address...)</span></p>
+
+          <div class="flex gap-2">
+            <input type="search" ng-model="sell.pinSearchQuery" placeholder="{{ 'map.searchPlaceholder' | t }}"
+              ng-keydown="$event.keyCode === 13 && ($event.preventDefault(), sell.searchLocationForPin())"
+              class="flex-1 px-3 py-2 rounded-xl bg-wada-canvas border border-wada text-xs text-wada-ink" />
+            <button type="button" ng-click="sell.searchLocationForPin()" ng-disabled="sell.searchingPin"
+              class="px-3.5 py-2 rounded-xl bg-wada-ink text-white text-xs font-semibold">
+              {{ sell.searchingPin ? '...' : ('map.searchBtn' | t) }}
+            </button>
           </div>
 
-          <!-- Interactive Map Location Picker -->
-          <div class="bg-wada-surface rounded-3xl p-4 border border-wada shadow-sm">
-            <div class="flex items-center justify-between mb-2.5 px-1">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-wada-ink font-bold">Tap Map to Pin Location</span>
-              <span id="sell-coords-display" class="font-mono text-[10px] text-wada-accent font-bold">20.7453°N, 78.6022°E</span>
+          <div ng-if="sell.pinSearchResults.length > 0" class="rounded-xl border border-wada bg-wada-canvas divide-y divide-black/5 overflow-hidden">
+            <button type="button" ng-repeat="pl in sell.pinSearchResults" ng-click="sell.applyPinPlace(pl)"
+              class="w-full text-left px-3 py-2 text-xs hover:bg-wada-tinted flex items-center gap-2">
+              <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">location_on</span>
+              <span class="truncate">{{ pl.display_name }}</span>
+            </button>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden h-80 border border-wada bg-wada-tinted">
+            <div id="sell-picker-map" class="w-full h-full"></div>
+          </div>
+          <p ng-if="sell.errors.coords" class="text-xs text-red-700">{{ sell.errors.coords }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PORTFOLIO (SAVED & INQUIRIES) -->
+    <section ng-show="main.activeView === 'saved'" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-8">
+      <div>
+        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'saved.kicker' | t }}</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'saved.title' | t }}</h2>
+      </div>
+
+      <div>
+        <h3 class="font-serif text-lg font-bold text-wada-ink mb-4 flex items-center gap-2">
+          <span>{{ 'saved.shortlist' | t }}</span>
+          <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-wada-tinted">{{ main.savedProperties().length }}</span>
+        </h3>
+        <div ng-if="main.savedProperties().length === 0" class="bg-wada-surface rounded-2xl border border-wada p-6 text-sm text-wada-muted">
+          {{ 'saved.emptySaved' | t }}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" ng-if="main.savedProperties().length > 0">
+          <div ng-repeat="prop in main.savedProperties() track by prop.id" class="bg-wada-surface rounded-2xl overflow-hidden border border-wada shadow-sm">
+            <img ng-src="{{ prop.primary_image_url }}" alt="{{ main.localize(prop, 'title') }}" class="w-full h-40 object-cover" />
+            <div class="p-4 space-y-2">
+              <div class="font-serif text-base font-bold text-wada-ink">{{ main.localize(prop, 'title') }}</div>
+              <div class="font-mono text-xs text-wada-accent font-bold">{{ main.formatPrice(prop.price_cr) }}</div>
+              <div class="flex gap-2 pt-1">
+                <button type="button" ng-click="main.openModal(prop, 'photo')" class="flex-1 py-2 rounded-xl bg-wada-ink text-white text-xs font-semibold">{{ 'card.inspect' | t }}</button>
+                <button type="button" ng-click="main.toggleSave(prop)" class="px-3 py-2 rounded-xl bg-wada-tinted text-xs font-semibold">Remove</button>
+              </div>
             </div>
-            <div class="rounded-2xl overflow-hidden h-56 border border-wada bg-wada-tinted">
-              <div id="sell-picker-map" class="w-full h-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-serif text-lg font-bold text-wada-ink mb-4 flex items-center gap-2">
+          <span>{{ 'saved.inquiries' | t }}</span>
+          <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-wada-tinted">{{ main.inquiries.length }}</span>
+        </h3>
+        <div ng-if="main.inquiries.length === 0" class="bg-wada-surface rounded-2xl border border-wada p-6 text-sm text-wada-muted">
+          {{ 'saved.emptyOffers' | t }}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" ng-if="main.inquiries.length > 0">
+          <div ng-repeat="inq in main.inquiries track by inq.id" class="bg-wada-surface rounded-2xl border border-wada p-4 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-wada-tinted font-bold text-wada-ink">{{ inq.inquiry_type }}</span>
+              <span class="font-mono text-[10px] uppercase font-bold text-wada-accent">{{ inq.status }}</span>
             </div>
-            <input type="hidden" id="sell-lat" value="20.7453" />
-            <input type="hidden" id="sell-lng" value="78.6022" />
+            <div class="font-serif text-base font-bold text-wada-ink">{{ main.propertyTitleById(inq.property_id) }}</div>
+            <div ng-if="inq.offer_cr" class="font-mono text-sm font-bold text-wada-ink">{{ main.formatPrice(inq.offer_cr) }}</div>
+            <div ng-if="inq.visit_date" class="font-mono text-xs text-wada-muted">Visit: {{ inq.visit_date }}</div>
+            <p ng-if="inq.message" class="text-xs text-wada-muted">{{ inq.message }}</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ---------------------------------------------------------------------
-         VIEW 5: SAVED PROPERTIES & USER PORTFOLIO
-         --------------------------------------------------------------------- -->
-    <section id="view-saved" class="view-section hidden animate-view max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">Your Portfolio</span>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">Saved Estates & Offers</h2>
+    <!-- VIEW 5: ADMIN GOVERNANCE CENTER -->
+    <section ng-show="main.activeView === 'admin'" ng-controller="AdminCtrl as admin" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-8">
+      <div>
+        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'admin.kicker' | t }}</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'admin.title' | t }}</h2>
+      </div>
+
+      <!-- Listing Moderation -->
+      <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+        <h3 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.pendingListings' | t }}</h3>
+        <div class="divide-y divide-black/10">
+          <div ng-repeat="p in main.properties track by p.id" class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img ng-src="{{ p.primary_image_url }}" alt="{{ p.title }}" class="w-16 h-12 rounded-lg object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="font-serif text-sm font-bold text-wada-ink truncate">{{ p.title }}</div>
+                <div class="font-mono text-[11px] text-wada-muted">{{ p.city }} · {{ main.formatPrice(p.price_cr) }} · <strong class="text-wada-accent uppercase">{{ p.status }}</strong></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'approved')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">{{ 'admin.approve' | t }}</button>
+              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'rejected')"
+                class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold">{{ 'admin.reject' | t }}</button>
+              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.toggleFeatured(p)"
+                class="px-3 py-1.5 rounded-lg bg-wada-tinted text-wada-ink text-xs font-semibold">
+                {{ p.is_featured ? 'Unfeature' : 'Feature' }}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Saved Properties -->
-      <div class="mb-10">
-        <h3 class="font-serif text-lg font-bold text-wada-ink mb-4 flex items-center gap-2">
-          <span>Shortlisted Properties</span>
-          <span id="saved-section-badge" class="font-mono text-xs px-2 py-0.5 rounded-full bg-wada-tinted text-wada-ink">0</span>
-        </h3>
-        <div id="saved-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <!-- User Roles & Broker Verification -->
+      <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+        <h3 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.users' | t }}</h3>
+        <div ng-if="admin.loadingUsers" class="text-sm text-wada-muted">Loading users...</div>
+        <div ng-if="admin.usersError" class="text-sm text-red-700">{{ admin.usersError }}</div>
+        <div class="divide-y divide-black/10" ng-if="!admin.loadingUsers">
+          <div ng-repeat="u in admin.users track by u.id" class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold text-sm text-wada-ink">{{ u.full_name || u.email }}</div>
+              <div class="font-mono text-xs text-wada-muted">{{ u.email }} · Role: <strong>{{ u.role }}</strong> <span ng-if="u.broker_license">· Lic: {{ u.broker_license }}</span></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" ng-if="u.role === 'broker'" ng-click="admin.verifyBroker(u)"
+                ng-class="u.broker_verified ? 'bg-emerald-700 text-white' : 'bg-wada-tinted text-wada-ink'"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+                {{ u.broker_verified ? 'Verified Broker' : ('admin.verifyBroker' | t) }}
+              </button>
+              <select ng-model="u.role" ng-change="admin.changeUserRole(u, u.role)" class="px-2.5 py-1.5 rounded-lg bg-wada-canvas border border-wada text-xs font-semibold">
+                <option value="citizen">Citizen</option>
+                <option value="broker">Broker</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <!-- Active Offers / Scheduled Visits -->
-      <div>
-        <h3 class="font-serif text-lg font-bold text-wada-ink mb-4 flex items-center gap-2">
-          <span>Active Inquiries & Offers</span>
-          <span id="offers-section-badge" class="font-mono text-xs px-2 py-0.5 rounded-full bg-wada-tinted text-wada-ink">0</span>
-        </h3>
-        <div id="offers-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    <!-- VIEW 6: SINGLE UNIFIED AUTHENTICATION (CITIZEN / BROKER / ADMIN) -->
+    <section ng-show="main.activeView === 'auth'" ng-controller="AuthCtrl as auth" class="max-w-lg mx-auto px-4 pt-8 pb-12">
+      <div class="bg-wada-surface rounded-3xl border border-wada shadow-md p-6 sm:p-8 space-y-5">
+        <div class="flex items-center gap-3">
+          <img src="assets/brand/saleacre-mark.webp" alt="SaleAcre" class="w-10 h-10 object-contain" />
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'auth.kicker' | t }}</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ 'auth.title' | t }}</h2>
+          </div>
+        </div>
+        <p class="text-xs text-wada-muted">{{ 'auth.subtitle' | t }}</p>
+
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-wada-tinted">
+          <button type="button" ng-click="auth.setMode('login')"
+            ng-class="auth.mode === 'login' ? 'bg-wada-surface text-wada-ink shadow-sm' : 'text-wada-muted'"
+            class="py-2 rounded-lg text-xs font-semibold">{{ 'auth.tabLogin' | t }}</button>
+          <button type="button" ng-click="auth.setMode('register')"
+            ng-class="auth.mode === 'register' ? 'bg-wada-surface text-wada-ink shadow-sm' : 'text-wada-muted'"
+            class="py-2 rounded-lg text-xs font-semibold">{{ 'auth.tabRegister' | t }}</button>
+        </div>
+
+        <div ng-if="auth.serverError" class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">{{ auth.serverError }}</div>
+        <div ng-if="auth.infoMessage" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">{{ auth.infoMessage }}</div>
+
+        <form ng-submit="auth.submit()" novalidate class="space-y-4">
+          <div ng-if="auth.mode === 'register'">
+            <label class="block font-mono text-[11px] uppercase text-wada-muted mb-1">{{ 'auth.fullName' | t }}</label>
+            <input type="text" ng-model="auth.form.fullName" autocomplete="name"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+            <p ng-if="auth.errors.fullName" class="text-xs text-red-700 mt-1">{{ auth.errors.fullName }}</p>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-wada-muted mb-1">{{ 'auth.email' | t }}</label>
+            <input type="email" ng-model="auth.form.email" autocomplete="email" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+            <p ng-if="auth.errors.email" class="text-xs text-red-700 mt-1">{{ auth.errors.email }}</p>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-wada-muted mb-1">{{ 'auth.password' | t }}</label>
+            <input type="password" ng-model="auth.form.password" autocomplete="{{ auth.mode === 'login' ? 'current-password' : 'new-password' }}" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+            <p ng-if="auth.errors.password" class="text-xs text-red-700 mt-1">{{ auth.errors.password }}</p>
+          </div>
+
+          <div ng-if="auth.mode === 'register'" class="space-y-3">
+            <div>
+              <label class="block font-mono text-[11px] uppercase text-wada-muted mb-1">{{ 'auth.role' | t }}</label>
+              <select ng-model="auth.form.requestedRole" class="w-full px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink">
+                <option value="citizen">{{ 'auth.roleCitizen' | t }}</option>
+                <option value="broker">{{ 'auth.roleBroker' | t }}</option>
+              </select>
+            </div>
+            <div ng-if="auth.form.requestedRole === 'broker'">
+              <label class="block font-mono text-[11px] uppercase text-wada-muted mb-1">{{ 'auth.license' | t }}</label>
+              <input type="text" ng-model="auth.form.brokerLicense" placeholder="e.g., A51900012345"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink" />
+              <p ng-if="auth.errors.brokerLicense" class="text-xs text-red-700 mt-1">{{ auth.errors.brokerLicense }}</p>
+            </div>
+          </div>
+
+          <button type="submit" ng-disabled="auth.submitting"
+            class="w-full py-3 rounded-xl bg-wada-accent text-white font-semibold text-sm shadow-sm disabled:opacity-60">
+            {{ auth.submitting ? '...' : (auth.mode === 'login' ? ('auth.loginBtn' | t) : ('auth.registerBtn' | t)) }}
+          </button>
+        </form>
+
+        <p class="text-[11px] text-wada-muted border-t border-wada pt-3">{{ 'auth.adminNote' | t }}</p>
       </div>
     </section>
 
   </main>
 
-  <!-- =======================================================================
-       MOBILE FLOATING BOTTOM NAVIGATION BAR (Responsive Touch Ready)
-       ======================================================================= -->
-  <nav class="md:hidden fixed bottom-3 left-3 right-3 z-40 glass-panel border border-wada rounded-2xl shadow-xl px-2 py-1.5 flex items-center justify-around">
-    <button data-mnav="explore" onclick="switchView('explore')" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all min-w-[56px]">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
-      <span class="text-[10px] font-semibold">Explore</span>
+  <!-- MOBILE FLOATING BOTTOM NAVIGATION BAR -->
+  <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-3 left-3 right-3 z-40 glass-panel border border-wada rounded-2xl shadow-xl px-2 py-1.5 flex items-center justify-around">
+    <button type="button" ng-click="main.switchView('explore')"
+      ng-class="main.activeView === 'explore' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
+      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">home</span>
+      <span class="text-[10px] font-semibold">{{ 'nav.explore' | t }}</span>
     </button>
-    <button data-mnav="map" onclick="switchView('map')" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all min-w-[56px]">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 5.447 2.724A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-      <span class="text-[10px] font-semibold">Map</span>
+    <button type="button" ng-click="main.switchView('map')"
+      ng-class="main.activeView === 'map' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
+      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">map</span>
+      <span class="text-[10px] font-semibold">{{ 'nav.map' | t }}</span>
     </button>
-    <button data-mnav="studio" onclick="switchView('studio')" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all min-w-[56px]">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-      <span class="text-[10px] font-semibold">3D View</span>
+    <button type="button" ng-click="main.switchView('sell')"
+      ng-class="main.activeView === 'sell' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
+      class="flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">add_circle</span>
+      <span class="text-[10px] font-semibold">{{ 'nav.sell' | t }}</span>
     </button>
-    <button data-mnav="sell" onclick="switchView('sell')" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all min-w-[56px]">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-      <span class="text-[10px] font-semibold">Sell</span>
-    </button>
-    <button data-mnav="saved" onclick="switchView('saved')" class="mnav-btn relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all min-w-[56px]">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-      <span class="text-[10px] font-semibold">Saved</span>
-      <span id="mobile-saved-dot" class="absolute top-1 right-2.5 w-4 h-4 rounded-full bg-wada-accent text-white font-mono text-[9px] font-bold flex items-center justify-center">2</span>
+    <button type="button" ng-click="main.switchView('saved')"
+      ng-class="main.activeView === 'saved' ? 'bg-wada-ink text-white' : 'text-wada-muted'"
+      class="relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl min-w-[56px]">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">bookmark</span>
+      <span class="text-[10px] font-semibold">{{ 'nav.saved' | t }}</span>
     </button>
   </nav>
 
-  <!-- =======================================================================
-       PROPERTY DETAIL, EMI CALCULATOR & BUY OFFER MODAL
-       ======================================================================= -->
-  <div id="property-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-wada-surface w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-wada shadow-2xl animate-view">
-      
-      <!-- Modal Sticky Header -->
-      <div class="sticky top-0 z-20 glass-panel border-b border-wada px-5 py-4 flex items-center justify-between">
+  <!-- PROPERTY DETAIL MODAL (PHOTO FIRST, 3D SECONDARY TAB) -->
+  <div ng-if="main.modalProp" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-wada-surface w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-wada shadow-2xl">
+      <div class="sticky top-0 z-20 glass-panel border-b border-wada px-5 py-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="modal-badge" class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-wada-accent text-white font-bold">Villa</span>
-          <h3 id="modal-title" class="font-serif text-lg sm:text-xl font-bold text-wada-ink truncate">Property Title</h3>
+          <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-wada-accent text-white font-bold">{{ main.modalProp.typology }}</span>
+          <h3 class="font-serif text-lg sm:text-xl font-bold text-wada-ink truncate">{{ main.localize(main.modalProp, 'title') }}</h3>
         </div>
-        <button onclick="closePropertyModal()" aria-label="Close modal"
-          class="w-9 h-9 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center hover:bg-wada-ink hover:text-white transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <button type="button" ng-click="main.closeModal()" aria-label="Close property modal"
+          class="w-10 h-10 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center hover:bg-wada-ink hover:text-white">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <!-- Modal Content -->
-      <div class="p-5 sm:p-6 space-y-6">
-        <!-- Quick Visual Banner + Direct 3D / Map Jump -->
-        <div class="relative rounded-2xl overflow-hidden border border-wada bg-wada-tinted p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Media Tabs: Photo First (Default), 3D Model Optional Secondary Tab -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-wada-tinted">
+            <button type="button" ng-click="main.setModalTab('photo')"
+              ng-class="main.modalTab === 'photo' ? 'bg-wada-surface text-wada-ink shadow-sm' : 'text-wada-muted'"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">photo_camera</span>
+              <span>{{ 'modal.tabPhoto' | t }}</span>
+            </button>
+            <button type="button" ng-click="main.setModalTab('3d')"
+              ng-class="main.modalTab === '3d' ? 'bg-wada-surface text-wada-ink shadow-sm' : 'text-wada-muted'"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">view_in_ar</span>
+              <span>{{ 'modal.tab3d' | t }}</span>
+            </button>
+          </div>
+
+          <button type="button" ng-click="main.focusOnMap(main.modalProp)"
+            class="px-3.5 py-1.5 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">map</span>
+            <span>{{ 'card.viewMap' | t }}</span>
+          </button>
+        </div>
+
+        <!-- Primary Photo Stage -->
+        <div ng-show="main.modalTab === 'photo'" class="rounded-2xl overflow-hidden border border-wada bg-wada-tinted">
+          <img ng-src="{{ main.modalProp.primary_image_url }}" alt="{{ main.localize(main.modalProp, 'title') }}" class="w-full h-64 sm:h-72 object-cover" />
+        </div>
+
+        <!-- Optional Secondary 3D Stage -->
+        <div ng-show="main.modalTab === '3d'" class="relative rounded-2xl overflow-hidden border border-wada bg-wada-tinted h-64 sm:h-72">
+          <div id="modal-3d-mount" class="w-full h-full"></div>
+          <div class="absolute top-3 left-3 flex gap-2">
+            <button type="button" ng-click="main.toggle3DCutaway()" class="px-3 py-1.5 rounded-lg glass-panel border border-wada text-xs font-semibold text-wada-ink">Cutaway</button>
+            <button type="button" ng-click="main.toggle3DWireframe()" class="px-3 py-1.5 rounded-lg glass-panel border border-wada text-xs font-semibold text-wada-ink">Blueprint</button>
+          </div>
+        </div>
+
+        <!-- Key Price & Specs -->
+        <div class="rounded-2xl bg-wada-canvas border border-wada p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div id="modal-location" class="text-xs font-medium text-wada-muted flex items-center gap-1.5 mb-1"></div>
-            <div id="modal-price" class="font-mono text-2xl sm:text-3xl font-bold text-wada-ink"></div>
-            <div id="modal-specs" class="font-mono text-xs text-wada-muted mt-1"></div>
+            <div class="text-xs text-wada-muted flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">location_on</span>
+              <span>{{ main.localize(main.modalProp, 'location_name') }}</span>
+            </div>
+            <div class="font-mono text-2xl font-bold text-wada-ink mt-0.5">{{ main.formatPrice(main.modalProp.price_cr) }}</div>
           </div>
-          <div class="flex gap-2">
-            <button id="modal-3d-btn" class="px-4 py-2.5 rounded-xl bg-wada-ink text-white text-xs font-semibold hover:opacity-90 transition-all flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-              Open 3D
-            </button>
-            <button id="modal-map-btn" class="px-4 py-2.5 rounded-xl bg-wada-surface border border-wada text-wada-ink text-xs font-semibold hover:bg-wada-canvas transition-all">
-              View on Map
-            </button>
+          <div class="font-mono text-xs text-wada-muted">
+            {{ main.modalProp.acres }} {{ 'card.acres' | t }} · {{ main.modalProp.sqft }} {{ 'card.sqft' | t }}
+            <span ng-if="main.modalProp.beds > 0"> · {{ main.modalProp.beds }} {{ 'card.beds' | t }}</span>
           </div>
         </div>
 
-        <!-- Architectural Description -->
         <div>
-          <h4 class="font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1.5">Architectural Brief</h4>
-          <p id="modal-desc" class="text-sm text-wada-ink leading-relaxed"></p>
+          <h4 class="font-mono text-[11px] uppercase tracking-wider text-wada-muted mb-1">{{ 'modal.brief' | t }}</h4>
+          <p class="text-sm text-wada-ink leading-relaxed">{{ main.localize(main.modalProp, 'description') }}</p>
         </div>
 
-        <!-- Interactive Mortgage / EMI Calculator -->
+        <!-- EMI Calculator -->
         <div class="rounded-2xl bg-wada-canvas border border-wada p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[11px] uppercase tracking-wider font-bold text-wada-ink">Estimated Monthly Payment</span>
-            <span id="emi-output" class="font-mono text-base font-bold text-wada-accent">₹0 / mo</span>
+            <span class="font-mono text-[11px] uppercase font-bold text-wada-ink">{{ 'modal.emiTitle' | t }}</span>
+            <span class="font-mono text-base font-bold text-wada-accent">{{ main.calculateEmi() }}</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <div class="flex justify-between text-xs text-wada-muted mb-1">
-                <span>Down Payment</span>
-                <span id="emi-down-val" class="font-mono font-bold text-wada-ink">20%</span>
+                <span>{{ 'modal.downPayment' | t }}</span>
+                <span class="font-mono font-bold text-wada-ink">{{ main.emiDownPct }}%</span>
               </div>
-              <input id="emi-down" type="range" min="10" max="60" value="20" oninput="updateEMICalculator()" class="w-full" />
+              <input type="range" min="10" max="60" ng-model="main.emiDownPct" class="w-full" />
             </div>
             <div>
               <div class="flex justify-between text-xs text-wada-muted mb-1">
-                <span>Loan Tenure</span>
-                <span id="emi-years-val" class="font-mono font-bold text-wada-ink">20 yrs</span>
+                <span>{{ 'modal.tenure' | t }}</span>
+                <span class="font-mono font-bold text-wada-ink">{{ main.emiYears }} yrs</span>
               </div>
-              <input id="emi-years" type="range" min="5" max="30" value="20" oninput="updateEMICalculator()" class="w-full" />
+              <input type="range" min="5" max="30" ng-model="main.emiYears" class="w-full" />
             </div>
           </div>
         </div>
 
-        <!-- Buy / Make an Offer Form -->
-        <form id="offer-form" onsubmit="handleOfferSubmit(event)" class="rounded-2xl border border-wada p-4 sm:p-5 space-y-3.5 bg-wada-surface">
-          <h4 class="font-serif text-base font-bold text-wada-ink">Submit Purchase Offer or Book Site Visit</h4>
+        <!-- Offer / Site Visit Form -->
+        <form ng-submit="main.submitInquiry()" novalidate class="rounded-2xl border border-wada p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-serif text-base font-bold text-wada-ink">{{ 'modal.offerTitle' | t }}</h4>
+            <div class="inline-flex p-0.5 rounded-lg bg-wada-tinted text-xs font-semibold">
+              <button type="button" ng-click="main.inquiryMode = 'offer'"
+                ng-class="main.inquiryMode === 'offer' ? 'bg-wada-surface text-wada-ink' : 'text-wada-muted'"
+                class="px-2.5 py-1 rounded-md">Offer</button>
+              <button type="button" ng-click="main.inquiryMode = 'site_visit'"
+                ng-class="main.inquiryMode === 'site_visit' ? 'bg-wada-surface text-wada-ink' : 'text-wada-muted'"
+                class="px-2.5 py-1 rounded-md">Visit</button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input id="offer-name" required type="text" placeholder="Your Full Name"
-              class="px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
-            <input id="offer-amount" required type="number" step="0.05" placeholder="Offer Amount (₹ Cr)"
-              class="px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
+            <div>
+              <input type="text" ng-model="main.inquiryForm.buyerName" placeholder="Full Name"
+                class="w-full px-3.5 py-2 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+              <p ng-if="main.inquiryErrors.buyerName" class="text-xs text-red-700 mt-1">{{ main.inquiryErrors.buyerName }}</p>
+            </div>
+            <div ng-if="main.inquiryMode === 'offer'">
+              <input type="number" step="0.05" ng-model="main.inquiryForm.offerCr" placeholder="Offer (INR Cr)"
+                class="w-full px-3.5 py-2 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink" />
+              <p ng-if="main.inquiryErrors.offerCr" class="text-xs text-red-700 mt-1">{{ main.inquiryErrors.offerCr }}</p>
+            </div>
+            <div ng-if="main.inquiryMode === 'site_visit'">
+              <input type="date" ng-model="main.inquiryForm.visitDate"
+                class="w-full px-3.5 py-2 rounded-xl bg-wada-canvas border border-wada text-sm font-mono text-wada-ink" />
+              <p ng-if="main.inquiryErrors.visitDate" class="text-xs text-red-700 mt-1">{{ main.inquiryErrors.visitDate }}</p>
+            </div>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <button type="submit"
-              class="flex-1 py-3 px-4 rounded-xl bg-wada-accent text-white text-sm font-semibold active:scale-[0.98] transition-all shadow-sm">
-              Submit Official Offer
-            </button>
-            <button type="button" onclick="bookSiteVisit()"
-              class="py-3 px-4 rounded-xl bg-wada-tinted text-wada-ink text-sm font-semibold hover:bg-wada-warm/50 active:scale-[0.98] transition-all">
-              Schedule Private Tour
-            </button>
-          </div>
+
+          <textarea rows="2" ng-model="main.inquiryForm.message" placeholder="Notes or preferred timings..."
+            class="w-full px-3.5 py-2 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink"></textarea>
+
+          <button type="submit" ng-disabled="main.inquirySubmitting"
+            class="w-full py-3 rounded-xl bg-wada-accent text-white text-sm font-semibold disabled:opacity-60">
+            {{ main.inquirySubmitting ? '...' : (main.inquiryMode === 'offer' ? ('modal.offerSubmit' | t) : ('modal.visitSubmit' | t)) }}
+          </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- =======================================================================
-       CUSTOM ANIMATED TOAST NOTIFICATION (Replaces alert/confirm)
-       ======================================================================= -->
-  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- BRAND FILM MODAL (Integrates Uploaded Intro Video) -->
+  <div ng-if="main.showBrandFilm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-wada-surface rounded-3xl border border-wada max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="px-5 py-3 border-b border-wada flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <img src="assets/brand/saleacre-mark.webp" alt="SaleAcre" class="w-6 h-6 object-contain" />
+          <span class="font-serif font-bold text-wada-ink">SaleAcre Architectural Film</span>
+        </div>
+        <button type="button" ng-click="main.showBrandFilm = false" aria-label="Close brand film"
+          class="w-9 h-9 rounded-full bg-wada-tinted flex items-center justify-center text-wada-ink">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="bg-black">
+        <video src="assets/brand/saleacre-intro.mp4" controls playsinline preload="metadata" class="w-full max-h-[70vh] mx-auto"></video>
+      </div>
+    </div>
+  </div>
 
-  <!-- =======================================================================
-       APPLICATION LOGIC: DATA, 3D WEBGL ENGINE, LEAFLET MAP & UI CONTROLLERS
-       ======================================================================= -->
+  <!-- TOAST STACK -->
+  <div class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none">
+    <div ng-repeat="toast in main.toasts track by toast.id"
+      ng-class="toast.type === 'error' ? 'border-red-400 bg-red-50 text-red-900' : (toast.type === 'success' ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-wada bg-wada-surface text-wada-ink')"
+      class="pointer-events-auto rounded-2xl border px-4 py-3 shadow-lg text-xs font-medium flex items-center justify-between gap-2">
+      <span>{{ toast.message }}</span>
+      <button type="button" ng-click="main.dismissToast(toast.id)" aria-label="Dismiss" class="text-current opacity-60 hover:opacity-100">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER WITH BRAND LOGO & ATTRIBUTION -->
+  <footer class="border-t border-wada bg-wada-surface/80 py-6 mt-auto mb-16 lg:mb-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-wada-muted">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/brand/saleacre-logo.webp" alt="SaleAcre" class="h-8 object-contain" />
+        <span>· Curated Architectural Real Estate</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://carto.com/attributions/" target="_blank" rel="noopener" class="hover:underline">CARTO &amp; OpenStreetMap Attribution</a>
+        <a href="tests/SpecRunner.html" class="hover:underline font-mono">Jasmine Specs</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Libraries -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+
+  <!-- SaleAcre Modular AngularJS Application -->
+  <script src="src/config/app.config.js?v=2.0.0"></script>
+  <script src="src/i18n/translations.js?v=2.0.0"></script>
+  <script src="src/services/validation.service.js?v=2.0.0"></script>
+  <script src="src/services/cache.service.js?v=2.0.0"></script>
+  <script src="src/services/supabase.service.js?v=2.0.0"></script>
+  <script src="src/services/property.service.js?v=2.0.0"></script>
+  <script src="src/services/map.service.js?v=2.0.0"></script>
+  <script src="src/services/three.service.js?v=2.0.0"></script>
+  <script src="src/controllers/main.controller.js?v=2.0.0"></script>
+  <script src="src/controllers/explore.controller.js?v=2.0.0"></script>
+  <script src="src/controllers/map.controller.js?v=2.0.0"></script>
+  <script src="src/controllers/sell.controller.js?v=2.0.0"></script>
+  <script src="src/controllers/auth.controller.js?v=2.0.0"></script>
+  <script src="src/controllers/admin.controller.js?v=2.0.0"></script>
+  <script src="src/app.module.js?v=2.0.0"></script>
+
   <script>
-    /* =========================================================================
-       1. CURATED SANZO WADA PALETTES & PROPERTY DATASET
-       ========================================================================= */
-    const WADA_PALETTES = {
-      'wada-084': {
-        label: 'Wada No. 084 · 鉄色 × 焼赭',
-        ink: '#1C2E28',
-        accent: '#B64F27',
-        soft: '#B5CFC0',
-        warm: '#E8DAC0',
-        skyMorning: 0xECE7DC,
-        skySunset: 0xE5C2A3,
-        skyNight: 0x111E1B,
-        ground: 0xD6CEBD
-      },
-      'wada-167': {
-        label: 'Wada No. 167 · 縹色 × 瓶覗',
-        ink: '#0F3957',
-        accent: '#C84B28',
-        soft: '#A7D0DE',
-        warm: '#C7B494',
-        skyMorning: 0xE4EFF3,
-        skySunset: 0xE2C1A8,
-        skyNight: 0x0B1E2E,
-        ground: 0xCFD8DC
-      },
-      'wada-279': {
-        label: 'Wada No. 279 · 深縹 × 檜皮色',
-        ink: '#1B2D40',
-        accent: '#BA6922',
-        soft: '#E3A795',
-        warm: '#C9B596',
-        skyMorning: 0xF3EBE1,
-        skySunset: 0xDFB195,
-        skyNight: 0x121D29,
-        ground: 0xDCD0C0
-      }
-    };
-
-    // Initial curated properties across Maharashtra & Western/Central India
-    let properties = [
-      {
-        id: 'prop-1',
-        title: 'Kaze Cantilever Villa',
-        type: 'villa',
-        typeLabel: 'Modern Villa',
-        priceCr: 8.40,
-        acres: 1.8,
-        sqft: 5400,
-        beds: 5,
-        baths: 6,
-        location: 'Alibaug Coast, Maharashtra',
-        lat: 18.6414,
-        lng: 72.8722,
-        accent: '#B64F27',
-        featured: true,
-        desc: 'A cantilevered coastal residence blending brushed limestone, teak vertical louvers, and a heated horizon pool overlooking Arabian Sea breezes. Engineered for natural cross-ventilation and solar autonomy.'
-      },
-      {
-        id: 'prop-2',
-        title: 'Worli Horizon Penthouse',
-        type: 'tower',
-        typeLabel: 'Skyline Penthouse',
-        priceCr: 19.50,
-        acres: 0.4,
-        sqft: 6200,
-        beds: 4,
-        baths: 5,
-        location: 'Worli Sea Face, Mumbai',
-        lat: 19.0176,
-        lng: 72.8162,
-        accent: '#1C2E28',
-        featured: true,
-        desc: 'Triplex glass-and-bronze skyline tower residence featuring wrap-around sky decks, double-height gallery living, private elevator lobby, and panoramic sunset sea vistas.'
-      },
-      {
-        id: 'prop-3',
-        title: 'Wardha Banyan Acreage',
-        type: 'estate',
-        typeLabel: 'Acreage Estate',
-        priceCr: 3.25,
-        acres: 6.5,
-        sqft: 4100,
-        beds: 4,
-        baths: 4,
-        location: 'Sevagram Road, Wardha',
-        lat: 20.7453,
-        lng: 78.6022,
-        accent: '#BA6922',
-        featured: true,
-        desc: 'Serene 6.5-acre organic estate anchored by a contemporary courtyard pavilion, reflective lotus pond, mature mango orchard, and deep shaded verandas built from local basalt and lime plaster.'
-      },
-      {
-        id: 'prop-4',
-        title: 'Sahyadri Ridge Sanctuary',
-        type: 'villa',
-        typeLabel: 'Modern Villa',
-        priceCr: 6.10,
-        acres: 2.4,
-        sqft: 4850,
-        beds: 4,
-        baths: 5,
-        location: 'Koregaon Park Annexe, Pune',
-        lat: 18.5362,
-        lng: 73.8940,
-        accent: '#0F3957',
-        featured: false,
-        desc: 'Minimalist concrete and warm timber sanctuary sculpted into gentle hillside contours. Includes an indoor botanical atrium, sunken hearth lounge, and rain-harvesting reflecting terrace.'
-      },
-      {
-        id: 'prop-5',
-        title: 'Nagpur Atelier Hub',
-        type: 'commercial',
-        typeLabel: 'Commercial Hub',
-        priceCr: 11.80,
-        acres: 1.5,
-        sqft: 12400,
-        beds: 0,
-        baths: 8,
-        location: 'MIHAN Avenue, Nagpur',
-        lat: 21.0574,
-        lng: 79.0472,
-        accent: '#B64F27',
-        featured: false,
-        desc: 'LEED-Platinum terraced commercial studio and flagship office complex with terracotta sun-shading fins, central landscaped plaza, EV bays, and modular high-ceiling studio floors.'
-      },
-      {
-        id: 'prop-6',
-        title: 'Assagao Laterite Estate',
-        type: 'estate',
-        typeLabel: 'Acreage Estate',
-        priceCr: 9.75,
-        acres: 3.2,
-        sqft: 5900,
-        beds: 6,
-        baths: 6,
-        location: 'Assagao Valley, North Goa',
-        lat: 15.5956,
-        lng: 73.7751,
-        accent: '#B5CFC0',
-        featured: true,
-        desc: 'Tropical modernist courtyard compound crafted in hand-dressed laterite stone and deep slate accents. Features a 22-meter lap pool, guest casita, and lush tropical canopy.'
-      }
-    ];
-
-    // App State
-    let activeView = 'explore';
-    let activePalette = 'wada-084';
-    let currencyMode = 'INR'; // 'INR' or 'USD'
-    let activeCategory = 'all';
-    let activeMapCategory = 'all';
-    let savedIds = new Set(['prop-1', 'prop-3']);
-    let submittedOffers = [];
-    let current3DPropertyId = 'prop-1';
-    let currentModalPropertyId = null;
-
-    /* =========================================================================
-       2. HELPER FORMATTERS & TOAST UI
-       ========================================================================= */
-    function formatPrice(priceCr) {
-      if (currencyMode === 'INR') {
-        return `₹${priceCr.toFixed(2)} Cr`;
-      } else {
-        // Approx conversion: 1 Cr INR ≈ $0.118M USD
-        const millions = priceCr * 0.118;
-        return `$${millions.toFixed(2)}M`;
-      }
-    }
-
-    function showToast(title, message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const dotColor = type === 'success' ? 'bg-emerald-500' : 'bg-amber-500';
-      el.className = 'pointer-events-auto glass-panel border border-wada rounded-2xl p-3.5 shadow-xl flex items-start gap-3 animate-view';
-      el.innerHTML = `
-        <span class="w-2.5 h-2.5 rounded-full ${dotColor} mt-1.5 shrink-0"></span>
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-bold text-wada-ink">${title}</div>
-          <div class="text-xs text-wada-muted mt-0.5 leading-snug">${message}</div>
-        </div>
-      `;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-8px)';
-        el.style.transition = 'all 0.3s ease';
-        setTimeout(() => el.remove(), 320);
-      }, 3400);
-    }
-
-    /* =========================================================================
-       3. ARCHITECTURAL SVG ELEVATION GENERATOR (100% Reliable Card Artwork)
-       ========================================================================= */
-    function createArchitecturalArtwork(prop) {
-      const pal = WADA_PALETTES[activePalette];
-      const accent = prop.accent || pal.accent;
-      const ink = pal.ink;
-      const soft = pal.soft;
-      const warm = pal.warm;
-
-      if (prop.type === 'tower') {
-        return `
-          <svg viewBox="0 0 400 230" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
-            <rect width="400" height="230" fill="${warm}" fill-opacity="0.32"/>
-            <circle cx="318" cy="58" r="32" fill="${accent}" fill-opacity="0.22"/>
-            <path d="M0 195 Q120 175 240 192 T400 185 L400 230 L0 230 Z" fill="${soft}" fill-opacity="0.5"/>
-            <rect x="135" y="34" width="76" height="166" rx="4" fill="${ink}"/>
-            <rect x="211" y="64" width="44" height="136" rx="3" fill="${ink}" fill-opacity="0.82"/>
-            <rect x="98" y="96" width="37" height="104" rx="3" fill="${accent}"/>
-            <!-- Glass Curtain Grid -->
-            <g fill="#FFFFFF" fill-opacity="0.72">
-              <rect x="147" y="48" width="52" height="7" rx="1"/>
-              <rect x="147" y="64" width="52" height="7" rx="1"/>
-              <rect x="147" y="80" width="52" height="7" rx="1"/>
-              <rect x="147" y="96" width="52" height="7" rx="1"/>
-              <rect x="147" y="112" width="52" height="7" rx="1"/>
-              <rect x="147" y="128" width="52" height="7" rx="1"/>
-              <rect x="147" y="144" width="52" height="7" rx="1"/>
-              <rect x="219" y="78" width="28" height="6" rx="1"/>
-              <rect x="219" y="94" width="28" height="6" rx="1"/>
-              <rect x="219" y="110" width="28" height="6" rx="1"/>
-              <rect x="219" y="126" width="28" height="6" rx="1"/>
-            </g>
-            <rect x="168" y="18" width="10" height="16" fill="${accent}"/>
-            <line x1="30" y1="200" x2="370" y2="200" stroke="${ink}" stroke-width="2" stroke-opacity="0.3"/>
-          </svg>
-        `;
-      }
-
-      if (prop.type === 'estate') {
-        return `
-          <svg viewBox="0 0 400 230" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
-            <rect width="400" height="230" fill="${soft}" fill-opacity="0.35"/>
-            <circle cx="88" cy="60" r="28" fill="${accent}" fill-opacity="0.25"/>
-            <path d="M0 175 Q110 140 220 165 T400 155 L400 230 L0 230 Z" fill="${warm}" fill-opacity="0.55"/>
-            <!-- Sloped Courtyard Pavilion -->
-            <polygon points="82,118 200,72 318,118" fill="${ink}"/>
-            <rect x="102" y="118" width="196" height="64" rx="2" fill="#FFFFFF"/>
-            <rect x="114" y="126" width="76" height="44" rx="2" fill="${ink}" fill-opacity="0.88"/>
-            <rect x="204" y="126" width="80" height="44" rx="2" fill="${accent}" fill-opacity="0.85"/>
-            <!-- Reflective Pond -->
-            <ellipse cx="200" cy="202" rx="115" ry="12" fill="${ink}" fill-opacity="0.18"/>
-            <!-- Stylized Trees -->
-            <circle cx="62" cy="144" r="22" fill="${ink}" fill-opacity="0.78"/>
-            <rect x="60" y="164" width="4" height="20" fill="${ink}"/>
-            <circle cx="344" cy="138" r="26" fill="${ink}" fill-opacity="0.65"/>
-            <rect x="342" y="162" width="4" height="22" fill="${ink}"/>
-          </svg>
-        `;
-      }
-
-      if (prop.type === 'commercial') {
-        return `
-          <svg viewBox="0 0 400 230" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
-            <rect width="400" height="230" fill="${warm}" fill-opacity="0.28"/>
-            <rect x="58" y="76" width="284" height="114" rx="6" fill="${ink}"/>
-            <rect x="74" y="54" width="140" height="28" rx="4" fill="${accent}"/>
-            <!-- Terracotta Architectural Louvers -->
-            <g fill="#FFFFFF" fill-opacity="0.8">
-              <rect x="74" y="92" width="16" height="82" rx="2"/>
-              <rect x="100" y="92" width="16" height="82" rx="2"/>
-              <rect x="126" y="92" width="16" height="82" rx="2"/>
-              <rect x="152" y="92" width="16" height="82" rx="2"/>
-              <rect x="178" y="92" width="16" height="82" rx="2"/>
-              <rect x="204" y="92" width="16" height="82" rx="2"/>
-              <rect x="230" y="92" width="96" height="36" rx="2" fill="${soft}"/>
-              <rect x="230" y="138" width="96" height="36" rx="2" fill="${accent}" fill-opacity="0.85"/>
-            </g>
-            <line x1="32" y1="190" x2="368" y2="190" stroke="${ink}" stroke-width="2.5" stroke-opacity="0.35"/>
-          </svg>
-        `;
-      }
-
-      // Default: Modern Cantilever Villa
-      return `
-        <svg viewBox="0 0 400 230" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
-          <rect width="400" height="230" fill="${warm}" fill-opacity="0.36"/>
-          <circle cx="322" cy="54" r="30" fill="${accent}" fill-opacity="0.22"/>
-          <!-- Upper Cantilever Slab -->
-          <rect x="64" y="64" width="212" height="58" rx="4" fill="#FFFFFF" stroke="${ink}" stroke-width="2"/>
-          <rect x="78" y="76" width="112" height="34" rx="2" fill="${ink}" fill-opacity="0.86"/>
-          <rect x="202" y="76" width="60" height="34" rx="2" fill="${accent}"/>
-          <!-- Ground Volume -->
-          <rect x="126" y="122" width="206" height="62" rx="3" fill="${ink}"/>
-          <rect x="142" y="134" width="96" height="50" rx="2" fill="${soft}" fill-opacity="0.85"/>
-          <rect x="252" y="134" width="64" height="50" rx="2" fill="#FFFFFF" fill-opacity="0.85"/>
-          <!-- Horizon Pool -->
-          <rect x="44" y="184" width="168" height="14" rx="7" fill="${soft}"/>
-          <circle cx="352" cy="144" r="22" fill="${ink}" fill-opacity="0.72"/>
-          <rect x="350" y="164" width="4" height="22" fill="${ink}"/>
-        </svg>
-      `;
-    }
-
-    /* =========================================================================
-       4. REAL-TIME THREE.JS WEBGL 3D ARCHITECTURAL ENGINE
-       Single high-performance WebGLRenderer smoothly reparented across views!
-       ========================================================================= */
-    const engine3D = {
-      scene: null,
-      camera: null,
-      renderer: null,
-      buildingGroup: null,
-      storyGroups: [],
-      waterMesh: null,
-      trees: [],
-      windowMaterials: [],
-      ambientLight: null,
-      hemiLight: null,
-      sunLight: null,
-      interiorLights: [],
-      clock: null,
-
-      // Orbit Camera Spherical Coordinates (Smooth Damped)
-      targetTheta: 0.72,
-      currentTheta: 0.72,
-      targetPhi: 1.05,
-      currentPhi: 1.05,
-      targetRadius: 15.5,
-      currentRadius: 15.5,
-      lookAtTarget: null,
-
-      // Interactive Flags
-      isDragging: false,
-      lastPointerX: 0,
-      lastPointerY: 0,
-      pinchStartDist: 0,
-      autoRotate: true,
-      lightingMode: 'morning', // 'morning' | 'sunset' | 'night'
-      cutawayActive: false,
-      wireframeActive: false,
-      buildIntroProgress: 0,
-      currentMountId: 'hero-3d-mount',
-      initialized: false
-    };
-
-    function init3DEngine() {
-      try {
-        if (typeof THREE === 'undefined') {
-          console.warn('Three.js failed to load.');
-          return;
-        }
-        const mount = document.getElementById('hero-3d-mount');
-        if (!mount) return;
-
-        engine3D.scene = new THREE.Scene();
-        engine3D.clock = new THREE.Clock();
-        engine3D.lookAtTarget = new THREE.Vector3(0, 1.8, 0);
-
-        const width = mount.clientWidth || 600;
-        const height = mount.clientHeight || 400;
-
-        engine3D.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
-
-        engine3D.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-        engine3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        engine3D.renderer.setSize(width, height);
-        engine3D.renderer.shadowMap.enabled = true;
-        engine3D.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        engine3D.renderer.outputEncoding = THREE.sRGBEncoding;
-
-        mount.innerHTML = '';
-        mount.appendChild(engine3D.renderer.domElement);
-
-        // Lighting Setup
-        engine3D.hemiLight = new THREE.HemisphereLight(0xFFFDF8, 0x8A8273, 0.75);
-        engine3D.scene.add(engine3D.hemiLight);
-
-        engine3D.sunLight = new THREE.DirectionalLight(0xFFF6E6, 1.15);
-        engine3D.sunLight.position.set(14, 22, 12);
-        engine3D.sunLight.castShadow = true;
-        engine3D.sunLight.shadow.mapSize.width = 1024;
-        engine3D.sunLight.shadow.mapSize.height = 1024;
-        engine3D.sunLight.shadow.camera.near = 2;
-        engine3D.sunLight.shadow.camera.far = 55;
-        const d = 14;
-        engine3D.sunLight.shadow.camera.left = -d;
-        engine3D.sunLight.shadow.camera.right = d;
-        engine3D.sunLight.shadow.camera.top = d;
-        engine3D.sunLight.shadow.camera.bottom = -d;
-        engine3D.sunLight.shadow.bias = -0.0005;
-        engine3D.scene.add(engine3D.sunLight);
-
-        // Attach Pointer & Touch Orbit Events to Renderer Canvas
-        attach3DInteractionEvents(engine3D.renderer.domElement);
-
-        // Build First Property 3D Model
-        engine3D.initialized = true;
-        loadPropertyIn3D(current3DPropertyId);
-        applyLightingMode(engine3D.lightingMode);
-
-        // Resize Handler
-        window.addEventListener('resize', resize3DRenderer);
-
-        // Start Animation Loop
-        animate3D();
-      } catch (err) {
-        console.error('WebGL Initialization Error:', err);
-        const mount = document.getElementById('hero-3d-mount');
-        if (mount) {
-          mount.innerHTML = '<div class="flex items-center justify-center h-full text-xs font-mono text-wada-muted p-6 text-center">3D WebGL preview unavailable on this device context. Interactive Map & Listings remain fully active.</div>';
-        }
-      }
-    }
-
-    function attach3DInteractionEvents(canvas) {
-      // Mouse Orbit
-      canvas.addEventListener('mousedown', (e) => {
-        engine3D.isDragging = true;
-        engine3D.lastPointerX = e.clientX;
-        engine3D.lastPointerY = e.clientY;
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (!engine3D.isDragging) return;
-        const dx = e.clientX - engine3D.lastPointerX;
-        const dy = e.clientY - engine3D.lastPointerY;
-        engine3D.lastPointerX = e.clientX;
-        engine3D.lastPointerY = e.clientY;
-        engine3D.targetTheta -= dx * 0.008;
-        engine3D.targetPhi = Math.max(0.32, Math.min(1.42, engine3D.targetPhi - dy * 0.007));
-      });
-      window.addEventListener('mouseup', () => {
-        engine3D.isDragging = false;
-      });
-
-      // Mouse Wheel Zoom
-      canvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        engine3D.targetRadius = Math.max(8, Math.min(26, engine3D.targetRadius + e.deltaY * 0.01));
-      }, { passive: false });
-
-      // Touch Orbit & Two-Finger Pinch Zoom (Mobile-First)
-      canvas.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          engine3D.isDragging = true;
-          engine3D.lastPointerX = e.touches[0].clientX;
-          engine3D.lastPointerY = e.touches[0].clientY;
-        } else if (e.touches.length === 2) {
-          engine3D.isDragging = false;
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          engine3D.pinchStartDist = Math.hypot(dx, dy);
-        }
-      }, { passive: true });
-
-      canvas.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 1 && engine3D.isDragging) {
-          e.preventDefault();
-          const dx = e.touches[0].clientX - engine3D.lastPointerX;
-          const dy = e.touches[0].clientY - engine3D.lastPointerY;
-          engine3D.lastPointerX = e.touches[0].clientX;
-          engine3D.lastPointerY = e.touches[0].clientY;
-          engine3D.targetTheta -= dx * 0.01;
-          engine3D.targetPhi = Math.max(0.32, Math.min(1.42, engine3D.targetPhi - dy * 0.009));
-        } else if (e.touches.length === 2) {
-          e.preventDefault();
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          const dist = Math.hypot(dx, dy);
-          const delta = engine3D.pinchStartDist - dist;
-          engine3D.pinchStartDist = dist;
-          engine3D.targetRadius = Math.max(8, Math.min(26, engine3D.targetRadius + delta * 0.03));
-        }
-      }, { passive: false });
-
-      canvas.addEventListener('touchend', () => {
-        engine3D.isDragging = false;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js?v=2.0.0').catch(function () {});
       });
     }
-
-    function mount3DTo(containerId) {
-      if (!engine3D.initialized || !engine3D.renderer) return;
-      const target = document.getElementById(containerId);
-      if (!target) return;
-      engine3D.currentMountId = containerId;
-      target.appendChild(engine3D.renderer.domElement);
-      resize3DRenderer();
-    }
-
-    function resize3DRenderer() {
-      if (!engine3D.initialized || !engine3D.renderer) return;
-      const mount = document.getElementById(engine3D.currentMountId);
-      if (!mount) return;
-      const w = mount.clientWidth;
-      const h = mount.clientHeight;
-      if (w > 10 && h > 10) {
-        engine3D.camera.aspect = w / h;
-        engine3D.camera.updateProjectionMatrix();
-        engine3D.renderer.setSize(w, h);
-      }
-    }
-
-    /**
-     * Procedurally generates realistic architectural 3D buildings in Three.js
-     * tailored to each property's typology (Villa, Tower, Estate, Commercial)
-     * and Sanzo Wada pigment accent.
-     */
-    function buildArchitecturalScene(type, accentHex) {
-      if (!engine3D.scene) return;
-
-      // Clear previous building group cleanly
-      if (engine3D.buildingGroup) {
-        engine3D.scene.remove(engine3D.buildingGroup);
-      }
-
-      const pal = WADA_PALETTES[activePalette];
-      const group = new THREE.Group();
-      engine3D.buildingGroup = group;
-      engine3D.storyGroups = [];
-      engine3D.trees = [];
-      engine3D.windowMaterials = [];
-      engine3D.interiorLights = [];
-      engine3D.waterMesh = null;
-      engine3D.buildIntroProgress = 0;
-
-      // Shared Architectural Materials
-      const matPlaster = new THREE.MeshStandardMaterial({ color: 0xF5F1E8, roughness: 0.78, metalness: 0.04 });
-      const matConcrete = new THREE.MeshStandardMaterial({ color: 0xDCD5C7, roughness: 0.85, metalness: 0.05 });
-      const matSlate = new THREE.MeshStandardMaterial({ color: new THREE.Color(pal.ink), roughness: 0.55, metalness: 0.15 });
-      const matAccent = new THREE.MeshStandardMaterial({ color: new THREE.Color(accentHex || pal.accent), roughness: 0.62, metalness: 0.08 });
-      const matTimber = new THREE.MeshStandardMaterial({ color: 0x8F5B3C, roughness: 0.72, metalness: 0.05 });
-      const matGlass = new THREE.MeshPhysicalMaterial({
-        color: 0x9BC3CD,
-        roughness: 0.12,
-        metalness: 0.2,
-        transparent: true,
-        opacity: 0.74,
-        emissive: new THREE.Color(0x000000),
-        emissiveIntensity: 0
-      });
-      engine3D.windowMaterials.push(matGlass);
-
-      // Architectural Plinth / Landscaped Site Terrain
-      const basePlatform = new THREE.Mesh(
-        new THREE.CylinderGeometry(8.5, 9.0, 0.7, 48),
-        new THREE.MeshStandardMaterial({ color: pal.ground, roughness: 0.92 })
-      );
-      basePlatform.position.y = -0.35;
-      basePlatform.receiveShadow = true;
-      group.add(basePlatform);
-
-      // Subtle Courtyard Lawn Patch
-      const lawn = new THREE.Mesh(
-        new THREE.CylinderGeometry(7.9, 7.9, 0.08, 48),
-        new THREE.MeshStandardMaterial({ color: 0x8AA38D, roughness: 0.95 })
-      );
-      lawn.position.y = 0.04;
-      lawn.receiveShadow = true;
-      group.add(lawn);
-
-      // Helper to create stylized architectural trees
-      function addTree(x, z, scale = 1) {
-        const treeGroup = new THREE.Group();
-        const trunk = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.11 * scale, 0.16 * scale, 1.2 * scale, 8),
-          matTimber
-        );
-        trunk.position.y = 0.6 * scale;
-        trunk.castShadow = true;
-        treeGroup.add(trunk);
-
-        const foliageMat = new THREE.MeshStandardMaterial({ color: 0x456653, roughness: 0.85 });
-        const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85 * scale, 1), foliageMat);
-        crown1.position.set(0, 1.55 * scale, 0);
-        crown1.castShadow = true;
-        treeGroup.add(crown1);
-
-        const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.62 * scale, 1), new THREE.MeshStandardMaterial({ color: 0x5A7C67, roughness: 0.85 }));
-        crown2.position.set(0.35 * scale, 1.9 * scale, 0.2 * scale);
-        crown2.castShadow = true;
-        treeGroup.add(crown2);
-
-        treeGroup.position.set(x, 0.08, z);
-        treeGroup.userData.phase = Math.random() * Math.PI * 2;
-        group.add(treeGroup);
-        engine3D.trees.push(treeGroup);
-      }
-
-      // Helper to create animated reflecting pool
-      function addWaterPool(w, d, x, z) {
-        const rim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.22, d + 0.4), matConcrete);
-        rim.position.set(x, 0.11, z);
-        rim.receiveShadow = true;
-        group.add(rim);
-
-        const waterGeo = new THREE.PlaneGeometry(w, d, 14, 14);
-        waterGeo.rotateX(-Math.PI / 2);
-        const waterMat = new THREE.MeshStandardMaterial({
-          color: 0x5696A8,
-          roughness: 0.12,
-          metalness: 0.35,
-          transparent: true,
-          opacity: 0.88
-        });
-        const water = new THREE.Mesh(waterGeo, waterMat);
-        water.position.set(x, 0.23, z);
-        water.userData.origY = Array.from(waterGeo.attributes.position.array);
-        group.add(water);
-        engine3D.waterMesh = water;
-      }
-
-      // Helper to create box with shadows
-      function box(w, h, d, mat, x, y, z, parent) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        m.position.set(x, y, z);
-        m.castShadow = true;
-        m.receiveShadow = true;
-        parent.add(m);
-        return m;
-      }
-
-      // -----------------------------------------------------------------------
-      // TYPOLOGY 1: MODERN CANTILEVER VILLA
-      // -----------------------------------------------------------------------
-      if (type === 'villa') {
-        engine3D.lookAtTarget.set(0, 1.8, 0);
-
-        // Ground Story (Cutaway Layer 0)
-        const floor0 = new THREE.Group();
-        floor0.userData.baseY = 0;
-        floor0.userData.explodeOffset = 0;
-        box(7.4, 0.24, 5.4, matConcrete, 0, 0.16, -0.4, floor0); // Stone Deck
-        box(5.6, 2.2, 4.0, matPlaster, 0.4, 1.38, -0.8, floor0);   // Core Living Mass
-        box(3.8, 1.9, 0.16, matGlass, -0.2, 1.35, 1.22, floor0); // Floor-to-ceiling Front Glass
-        box(0.16, 1.9, 2.8, matGlass, 3.22, 1.35, -0.8, floor0); // Side Glass
-        box(1.6, 2.2, 1.4, matAccent, -2.1, 1.38, -1.6, floor0); // Accent Feature Wall
-        // Minimal interior furniture blocks (visible during floor cutaway!)
-        box(1.8, 0.45, 0.9, matSlate, 0.2, 0.5, -0.4, floor0);
-        box(1.1, 0.25, 0.7, matTimber, 0.2, 0.4, 0.5, floor0);
-        group.add(floor0);
-        engine3D.storyGroups.push(floor0);
-
-        // Upper Cantilevered Story (Cutaway Layer 1)
-        const floor1 = new THREE.Group();
-        floor1.userData.baseY = 2.48;
-        floor1.userData.explodeOffset = 2.0;
-        floor1.position.y = 2.48;
-        box(7.8, 0.26, 4.6, matConcrete, -0.6, 0.13, -0.2, floor1); // Dramatic Cantilever Slab
-        box(6.4, 2.1, 3.6, matSlate, -0.9, 1.3, -0.4, floor1);      // Master Suite Box
-        box(4.8, 1.65, 0.18, matGlass, -1.2, 1.3, 1.42, floor1);    // Panoramic Upper Glass
-        // Architectural Timber Louvers
-        for (let i = 0; i < 6; i++) {
-          box(0.12, 1.8, 0.35, matTimber, 1.4 + i * 0.28, 1.3, 1.48, floor1);
-        }
-        // Accent Framing Fin
-        box(0.24, 2.3, 4.2, matAccent, -4.15, 1.25, -0.2, floor1);
-        group.add(floor1);
-        engine3D.storyGroups.push(floor1);
-
-        // Roof Slab & Solar Pergola (Cutaway Layer 2)
-        const roof = new THREE.Group();
-        roof.userData.baseY = 4.82;
-        roof.userData.explodeOffset = 3.9;
-        roof.position.y = 4.82;
-        box(8.2, 0.24, 4.9, matPlaster, -0.6, 0.12, -0.2, roof);
-        box(3.4, 0.16, 2.6, matAccent, -2.0, 0.32, -0.5, roof);
-        // Rooftop Skylight
-        box(2.2, 0.18, 1.5, matGlass, 1.2, 0.28, -0.3, roof);
-        group.add(roof);
-        engine3D.storyGroups.push(roof);
-
-        // Horizon Infinity Pool & Trees
-        addWaterPool(5.2, 2.4, -0.5, 3.4);
-        addTree(-5.2, 1.8, 1.15);
-        addTree(5.0, -2.2, 1.3);
-        addTree(4.6, 2.9, 0.9);
-        addTree(-4.8, -3.6, 1.0);
-      }
-
-      // -----------------------------------------------------------------------
-      // TYPOLOGY 2: SKYLINE GLASS PENTHOUSE TOWER
-      // -----------------------------------------------------------------------
-      else if (type === 'tower') {
-        engine3D.lookAtTarget.set(0, 4.0, 0);
-
-        // Podium Lobby (Layer 0)
-        const podium = new THREE.Group();
-        podium.userData.baseY = 0;
-        podium.userData.explodeOffset = 0;
-        box(6.6, 1.4, 6.0, matConcrete, 0, 0.7, 0, podium);
-        box(5.8, 1.1, 6.1, matGlass, 0, 0.72, 0, podium);
-        box(2.2, 1.5, 1.0, matAccent, 0, 0.78, 3.1, podium); // Entry Canopy
-        group.add(podium);
-        engine3D.storyGroups.push(podium);
-
-        // Mid-Rise Tower Floors (Layer 1)
-        const midTower = new THREE.Group();
-        midTower.userData.baseY = 1.4;
-        midTower.userData.explodeOffset = 1.5;
-        midTower.position.y = 1.4;
-        for (let f = 0; f < 4; f++) {
-          const y = f * 1.15;
-          box(4.6, 0.16, 4.6, matPlaster, 0, y + 0.08, 0, midTower);
-          box(4.0, 0.98, 4.0, matGlass, 0, y + 0.65, 0, midTower);
-          // Corner Architectural Fins
-          box(0.28, 1.15, 0.28, matSlate, -2.1, y + 0.58, 2.1, midTower);
-          box(0.28, 1.15, 0.28, matSlate, 2.1, y + 0.58, 2.1, midTower);
-          box(0.28, 1.15, 0.28, matSlate, -2.1, y + 0.58, -2.1, midTower);
-          box(0.28, 1.15, 0.28, matSlate, 2.1, y + 0.58, -2.1, midTower);
-          // Alternating Terracotta Sky-Balcony Band
-          if (f % 2 === 1) {
-            box(5.0, 0.24, 1.1, matAccent, 0, y + 0.2, 2.2, midTower);
-          }
-        }
-        group.add(midTower);
-        engine3D.storyGroups.push(midTower);
-
-        // Crown Penthouse & Sky Garden (Layer 2)
-        const crown = new THREE.Group();
-        crown.userData.baseY = 6.0;
-        crown.userData.explodeOffset = 3.2;
-        crown.position.y = 6.0;
-        box(5.0, 0.22, 5.0, matConcrete, 0, 0.11, 0, crown);
-        box(3.4, 1.8, 3.4, matSlate, -0.3, 1.12, -0.2, crown);
-        box(3.55, 1.35, 3.55, matGlass, -0.3, 1.12, -0.2, crown);
-        box(4.2, 0.24, 4.2, matPlaster, -0.3, 2.12, -0.2, crown);
-        // Spire Accent
-        box(0.25, 1.4, 0.25, matAccent, -1.2, 2.8, -1.0, crown);
-        group.add(crown);
-        engine3D.storyGroups.push(crown);
-
-        addWaterPool(3.2, 1.8, 0, 4.6);
-        addTree(-4.8, 3.2, 1.0);
-        addTree(4.8, 3.2, 1.0);
-        addTree(-5.2, -3.0, 1.1);
-        addTree(5.2, -3.0, 1.1);
-      }
-
-      // -----------------------------------------------------------------------
-      // TYPOLOGY 3: COURTYARD ACREAGE ESTATE (Japanese-Indian Pavilion)
-      // -----------------------------------------------------------------------
-      else if (type === 'estate') {
-        engine3D.lookAtTarget.set(0, 1.5, 0);
-
-        // Ground Stone Pavilion Wing (Layer 0)
-        const wing = new THREE.Group();
-        wing.userData.baseY = 0;
-        wing.userData.explodeOffset = 0;
-        box(8.4, 0.3, 6.2, matConcrete, 0, 0.15, -0.6, wing);
-        // Main Hall
-        box(5.6, 2.2, 3.2, matPlaster, 0, 1.4, -1.8, wing);
-        box(4.6, 1.75, 0.18, matGlass, 0, 1.3, -0.18, wing);
-        // Left & Right Courtyard Cloisters
-        box(2.0, 2.0, 4.4, matAccent, -3.0, 1.3, 0.2, wing);
-        box(2.0, 2.0, 3.6, matSlate, 3.0, 1.3, -0.2, wing);
-        // Timber Columns along Veranda
-        for (let i = -2; i <= 2; i++) {
-          box(0.16, 2.2, 0.16, matTimber, i * 1.1, 1.4, 0.6, wing);
-        }
-        group.add(wing);
-        engine3D.storyGroups.push(wing);
-
-        // Sweeping Architectural Gabled Roof (Layer 1)
-        const pitchedRoof = new THREE.Group();
-        pitchedRoof.userData.baseY = 2.5;
-        pitchedRoof.userData.explodeOffset = 2.4;
-        pitchedRoof.position.y = 2.5;
-        const roofGeo = new THREE.ConeGeometry(5.2, 1.85, 4);
-        roofGeo.rotateY(Math.PI / 4);
-        const mainRoof = new THREE.Mesh(roofGeo, matSlate);
-        mainRoof.scale.set(1.25, 1, 0.82);
-        mainRoof.position.set(0, 0.92, -1.2);
-        mainRoof.castShadow = true;
-        pitchedRoof.add(mainRoof);
-
-        // Eave Trim
-        box(7.8, 0.18, 5.0, matTimber, 0, 0.05, -1.2, pitchedRoof);
-        group.add(pitchedRoof);
-        engine3D.storyGroups.push(pitchedRoof);
-
-        // Courtyard Koi / Lotus Reflecting Pond & Orchard Trees
-        addWaterPool(3.4, 2.6, 0, 2.2);
-        addTree(-5.4, 2.6, 1.35);
-        addTree(-5.6, -2.5, 1.15);
-        addTree(5.4, 2.2, 1.25);
-        addTree(5.2, -3.2, 1.4);
-        addTree(0.2, -5.2, 1.2);
-      }
-
-      // -----------------------------------------------------------------------
-      // TYPOLOGY 4: COMMERCIAL ARCHITECTURAL HUB
-      // -----------------------------------------------------------------------
-      else {
-        engine3D.lookAtTarget.set(0, 2.4, 0);
-
-        // Ground Retail & Atrium Plaza (Layer 0)
-        const base = new THREE.Group();
-        base.userData.baseY = 0;
-        base.userData.explodeOffset = 0;
-        box(8.8, 0.28, 6.2, matConcrete, 0, 0.14, 0, base);
-        box(7.6, 2.3, 4.8, matSlate, 0, 1.42, -0.3, base);
-        box(6.8, 2.0, 5.0, matGlass, 0, 1.42, -0.3, base);
-        group.add(base);
-        engine3D.storyGroups.push(base);
-
-        // Terraced Louvered Studio Levels (Layer 1)
-        const upper = new THREE.Group();
-        upper.userData.baseY = 2.6;
-        upper.userData.explodeOffset = 1.9;
-        upper.position.y = 2.6;
-        box(8.2, 0.25, 5.2, matPlaster, -0.2, 0.12, -0.2, upper);
-        box(7.2, 2.1, 4.2, matPlaster, -0.2, 1.3, -0.3, upper);
-        box(6.6, 1.75, 4.35, matGlass, -0.2, 1.3, -0.3, upper);
-        // Signature Terracotta Vertical Sun-Fins
-        for (let i = -3; i <= 3; i++) {
-          box(0.18, 2.15, 0.45, matAccent, i * 0.95 - 0.2, 1.3, 1.95, upper);
-        }
-        group.add(upper);
-        engine3D.storyGroups.push(upper);
-
-        // Rooftop Pavilion & Canopy (Layer 2)
-        const top = new THREE.Group();
-        top.userData.baseY = 4.95;
-        top.userData.explodeOffset = 3.6;
-        top.position.y = 4.95;
-        box(7.8, 0.22, 4.6, matSlate, -0.2, 0.11, -0.3, top);
-        box(3.4, 1.1, 2.4, matAccent, -1.6, 0.72, -0.4, top);
-        box(3.5, 0.85, 2.5, matGlass, -1.6, 0.72, -0.4, top);
-        group.add(top);
-        engine3D.storyGroups.push(top);
-
-        addWaterPool(4.2, 1.3, 1.2, 3.9);
-        addTree(-5.4, 3.0, 1.0);
-        addTree(5.4, 3.0, 1.0);
-        addTree(-5.2, -3.4, 1.2);
-      }
-
-      // Warm Interior Architectural Glow Lights (activated at Dusk/Night)
-      const intLight1 = new THREE.PointLight(0xFFB76B, 0, 14);
-      intLight1.position.set(0, 1.6, 0.5);
-      group.add(intLight1);
-      engine3D.interiorLights.push(intLight1);
-
-      const intLight2 = new THREE.PointLight(0xFFCB85, 0, 14);
-      intLight2.position.set(-1.2, 3.8, 0.2);
-      group.add(intLight2);
-      engine3D.interiorLights.push(intLight2);
-
-      // Apply current wireframe state if active
-      if (engine3D.wireframeActive) {
-        applyWireframeToGroup(group, true);
-      }
-
-      engine3D.scene.add(group);
-      applyLightingMode(engine3D.lightingMode);
-    }
-
-    function applyWireframeToGroup(group, isWire) {
-      group.traverse((child) => {
-        if (child.isMesh && child.material) {
-          child.material.wireframe = isWire;
-        }
-      });
-    }
-
-    function applyLightingMode(mode) {
-      engine3D.lightingMode = mode;
-      if (!engine3D.scene) return;
-      const pal = WADA_PALETTES[activePalette];
-
-      if (mode === 'morning') {
-        engine3D.scene.background = new THREE.Color(pal.skyMorning);
-        engine3D.scene.fog = new THREE.Fog(pal.skyMorning, 24, 58);
-        engine3D.hemiLight.color.setHex(0xFFFFFF);
-        engine3D.hemiLight.groundColor.setHex(0x8D8679);
-        engine3D.hemiLight.intensity = 0.78;
-        engine3D.sunLight.color.setHex(0xFFF6E6);
-        engine3D.sunLight.intensity = 1.15;
-        engine3D.sunLight.position.set(14, 22, 12);
-        engine3D.interiorLights.forEach(l => l.intensity = 0.0);
-        engine3D.windowMaterials.forEach(m => { m.emissive.setHex(0x000000); m.emissiveIntensity = 0; });
-      } else if (mode === 'sunset') {
-        engine3D.scene.background = new THREE.Color(pal.skySunset);
-        engine3D.scene.fog = new THREE.Fog(pal.skySunset, 22, 54);
-        engine3D.hemiLight.color.setHex(0xFFD1A9);
-        engine3D.hemiLight.groundColor.setHex(0x523B35);
-        engine3D.hemiLight.intensity = 0.65;
-        engine3D.sunLight.color.setHex(0xFF944D);
-        engine3D.sunLight.intensity = 1.25;
-        engine3D.sunLight.position.set(-18, 9, 14);
-        engine3D.interiorLights.forEach(l => l.intensity = 1.2);
-        engine3D.windowMaterials.forEach(m => { m.emissive.setHex(0xFFB35C); m.emissiveIntensity = 0.42; });
-      } else {
-        // Night Architectural Mode
-        engine3D.scene.background = new THREE.Color(pal.skyNight);
-        engine3D.scene.fog = new THREE.Fog(pal.skyNight, 20, 50);
-        engine3D.hemiLight.color.setHex(0x476885);
-        engine3D.hemiLight.groundColor.setHex(0x161E1C);
-        engine3D.hemiLight.intensity = 0.42;
-        engine3D.sunLight.color.setHex(0x8DB7DB);
-        engine3D.sunLight.intensity = 0.45;
-        engine3D.sunLight.position.set(-10, 18, -14);
-        engine3D.interiorLights.forEach(l => l.intensity = 2.6);
-        engine3D.windowMaterials.forEach(m => { m.emissive.setHex(0xFFCA7A); m.emissiveIntensity = 0.85; });
-      }
-
-      // Sync UI Badges
-      const icons = { morning: '☀️', sunset: '🌅', night: '🌙' };
-      const names = { morning: 'Morning', sunset: 'Dusk', night: 'Night' };
-      const iconEl = document.getElementById('hero-light-icon');
-      const textEl = document.getElementById('hero-light-text');
-      if (iconEl) iconEl.textContent = icons[mode];
-      if (textEl) textEl.textContent = names[mode];
-
-      document.querySelectorAll('.studio-light-btn').forEach(btn => {
-        const isActive = btn.dataset.light === mode;
-        btn.classList.toggle('bg-wada-ink', isActive);
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('bg-wada-surface', !isActive);
-        btn.classList.toggle('text-wada-ink', !isActive);
-      });
-    }
-
-    function setLightingMode(mode) { applyLightingMode(mode); }
-    function cycleLightingMode() {
-      const order = ['morning', 'sunset', 'night'];
-      const next = order[(order.indexOf(engine3D.lightingMode) + 1) % order.length];
-      applyLightingMode(next);
-    }
-
-    function toggleCutawayMode() {
-      engine3D.cutawayActive = !engine3D.cutawayActive;
-      const btn = document.getElementById('studio-cutaway-btn');
-      if (btn) {
-        btn.classList.toggle('bg-wada-accent', engine3D.cutawayActive);
-        btn.classList.toggle('text-white', engine3D.cutawayActive);
-      }
-      showToast(
-        engine3D.cutawayActive ? 'Architectural Cutaway Active' : 'Assembled View Restored',
-        engine3D.cutawayActive ? 'Floors elevated for structural interior inspection.' : 'Stories re-aligned cleanly.'
-      );
-    }
-
-    function toggleWireframeMode() {
-      engine3D.wireframeActive = !engine3D.wireframeActive;
-      if (engine3D.buildingGroup) {
-        applyWireframeToGroup(engine3D.buildingGroup, engine3D.wireframeActive);
-      }
-      const btn = document.getElementById('studio-wire-btn');
-      if (btn) {
-        btn.classList.toggle('bg-wada-ink', engine3D.wireframeActive);
-        btn.classList.toggle('text-white', engine3D.wireframeActive);
-      }
-    }
-
-    function toggleAutoRotate() {
-      engine3D.autoRotate = !engine3D.autoRotate;
-      const btn = document.getElementById('studio-rotate-btn');
-      if (btn) btn.textContent = `⟳ Auto-Orbit: ${engine3D.autoRotate ? 'ON' : 'OFF'}`;
-    }
-
-    function loadPropertyIn3D(propId) {
-      const prop = properties.find(p => p.id === propId) || properties[0];
-      if (!prop) return;
-      current3DPropertyId = prop.id;
-      buildArchitecturalScene(prop.type, prop.accent);
-
-      // Update Hero Overlay
-      document.getElementById('hero-3d-badge').textContent = prop.typeLabel;
-      document.getElementById('hero-3d-loc').textContent = prop.location;
-      document.getElementById('hero-3d-title').textContent = prop.title;
-      document.getElementById('hero-3d-price').textContent = formatPrice(prop.priceCr);
-      document.getElementById('hero-3d-area').textContent = `${prop.acres} Acres · ${prop.sqft.toLocaleString()} sq.ft`;
-
-      renderStudioCarousel();
-    }
-
-    function animate3D() {
-      requestAnimationFrame(animate3D);
-      if (!engine3D.initialized || !engine3D.renderer || !engine3D.scene) return;
-
-      const elapsed = engine3D.clock.getElapsedTime();
-
-      // Gentle Auto-Orbit when user isn't dragging
-      if (engine3D.autoRotate && !engine3D.isDragging) {
-        engine3D.targetTheta += 0.0028;
-      }
-
-      // Smooth Camera Damping
-      engine3D.currentTheta += (engine3D.targetTheta - engine3D.currentTheta) * 0.08;
-      engine3D.currentPhi += (engine3D.targetPhi - engine3D.currentPhi) * 0.08;
-      engine3D.currentRadius += (engine3D.targetRadius - engine3D.currentRadius) * 0.08;
-
-      const x = engine3D.currentRadius * Math.sin(engine3D.currentPhi) * Math.cos(engine3D.currentTheta);
-      const y = engine3D.currentRadius * Math.cos(engine3D.currentPhi) + 1.4;
-      const z = engine3D.currentRadius * Math.sin(engine3D.currentPhi) * Math.sin(engine3D.currentTheta);
-
-      engine3D.camera.position.set(x, Math.max(1.2, y), z);
-      engine3D.camera.lookAt(engine3D.lookAtTarget);
-
-      // Smooth Architectural Rise-Up & Floor Cutaway Animation
-      engine3D.buildIntroProgress = Math.min(1, engine3D.buildIntroProgress + 0.04);
-      const easeOut = 1 - Math.pow(1 - engine3D.buildIntroProgress, 3);
-
-      engine3D.storyGroups.forEach((story, idx) => {
-        const introDrop = (1 - easeOut) * (1.2 + idx * 0.9);
-        const targetY = story.userData.baseY + (engine3D.cutawayActive ? story.userData.explodeOffset : 0) + introDrop;
-        story.position.y += (targetY - story.position.y) * 0.1;
-      });
-
-      // Gentle Wind Sway on Architectural Trees
-      engine3D.trees.forEach((tree) => {
-        const p = tree.userData.phase;
-        tree.rotation.z = Math.sin(elapsed * 1.4 + p) * 0.025;
-        tree.rotation.x = Math.cos(elapsed * 1.1 + p) * 0.018;
-      });
-
-      // Living Water Ripple Animation
-      if (engine3D.waterMesh && engine3D.waterMesh.geometry) {
-        const pos = engine3D.waterMesh.geometry.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          const vx = pos.getX(i);
-          const vz = pos.getZ(i);
-          const wave = Math.sin(vx * 2.2 + elapsed * 2.4) * 0.028 + Math.cos(vz * 2.4 + elapsed * 2.0) * 0.022;
-          pos.setY(i, wave);
-        }
-        pos.needsUpdate = true;
-      }
-
-      engine3D.renderer.render(engine3D.scene, engine3D.camera);
-    }
-
-    /* =========================================================================
-       5. INTERACTIVE LEAFLET MAP INTEGRATION (Main Map + Seller Pin Picker)
-       ========================================================================= */
-    let mainMap = null;
-    let mapMarkers = [];
-    let sellPickerMap = null;
-    let sellMarker = null;
-
-    function initMainMap() {
-      try {
-        if (mainMap || typeof L === 'undefined') return;
-        mainMap = L.map('main-map', {
-          zoomControl: false,
-          attributionControl: true
-        }).setView([19.2, 75.8], 6);
-
-        L.control.zoom({ position: 'topright' }).addTo(mainMap);
-
-        // Clean Architectural CartoDB Positron Tiles (No API Key Required)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          subdomains: 'abcd',
-          maxZoom: 19
-        }).addTo(mainMap);
-
-        renderMapMarkers();
-      } catch (err) {
-        console.error('Leaflet Map Init Error:', err);
-      }
-    }
-
-    function renderMapMarkers() {
-      if (!mainMap) return;
-      mapMarkers.forEach(m => mainMap.removeLayer(m));
-      mapMarkers = [];
-
-      const filtered = activeMapCategory === 'all'
-        ? properties
-        : properties.filter(p => p.type === activeMapCategory);
-
-      filtered.forEach((prop) => {
-        const icon = L.divIcon({
-          className: 'custom-wada-div-icon',
-          html: `<div class="wada-map-pin" id="pin-${prop.id}">${formatPrice(prop.priceCr)}</div>`,
-          iconSize: [0, 0]
-        });
-
-        const marker = L.marker([prop.lat, prop.lng], { icon }).addTo(mainMap);
-        marker.on('click', () => selectMapProperty(prop.id));
-        mapMarkers.push(marker);
-      });
-    }
-
-    function filterMapMarkers(cat) {
-      activeMapCategory = cat;
-      updateFilterPills();
-      renderMapMarkers();
-      fitAllMapMarkers();
-    }
-
-    function fitAllMapMarkers() {
-      if (!mainMap || mapMarkers.length === 0) return;
-      const group = L.featureGroup(mapMarkers);
-      mainMap.fitBounds(group.getBounds().pad(0.22), { animate: true, duration: 0.6 });
-    }
-
-    function selectMapProperty(propId) {
-      const prop = properties.find(p => p.id === propId);
-      if (!prop || !mainMap) return;
-
-      document.querySelectorAll('.wada-map-pin').forEach(el => el.classList.remove('active'));
-      const pin = document.getElementById(`pin-${prop.id}`);
-      if (pin) pin.classList.add('active');
-
-      mainMap.flyTo([prop.lat, prop.lng], 11, { duration: 0.75 });
-
-      const card = document.getElementById('map-floating-card');
-      const content = document.getElementById('map-card-content');
-      content.innerHTML = `
-        <div class="flex items-start gap-3">
-          <div class="w-20 h-20 rounded-xl overflow-hidden border border-wada shrink-0 bg-wada-tinted">
-            ${createArchitecturalArtwork(prop)}
-          </div>
-          <div class="min-w-0 flex-1 pr-6">
-            <span class="font-mono text-[10px] uppercase font-bold text-wada-accent">${prop.typeLabel}</span>
-            <h4 class="font-serif text-base font-bold text-wada-ink truncate">${prop.title}</h4>
-            <p class="text-xs text-wada-muted truncate">${prop.location}</p>
-            <div class="font-mono text-sm font-bold text-wada-ink mt-1">${formatPrice(prop.priceCr)} <span class="text-[10px] font-normal text-wada-muted">· ${prop.acres} ac</span></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2 mt-3.5">
-          <button onclick="openIn3DStudio('${prop.id}')"
-            class="py-2 px-3 rounded-xl bg-wada-ink text-white text-xs font-semibold hover:opacity-90 transition-all">
-            Inspect 3D Model
-          </button>
-          <button onclick="openPropertyModal('${prop.id}')"
-            class="py-2 px-3 rounded-xl bg-wada-accent text-white text-xs font-semibold transition-all">
-            Details & Offer
-          </button>
-        </div>
-      `;
-      card.classList.remove('hidden');
-    }
-
-    function closeMapCard() {
-      document.getElementById('map-floating-card').classList.add('hidden');
-      document.querySelectorAll('.wada-map-pin').forEach(el => el.classList.remove('active'));
-    }
-
-    function focusPropertyOnMap(propId) {
-      switchView('map');
-      setTimeout(() => {
-        if (mainMap) {
-          mainMap.invalidateSize();
-          selectMapProperty(propId);
-        }
-      }, 180);
-    }
-
-    // Seller Location Picker Map
-    function initSellPickerMap() {
-      try {
-        if (sellPickerMap || typeof L === 'undefined') return;
-        const defaultCoords = [20.7453, 78.6022]; // Wardha, Maharashtra
-        sellPickerMap = L.map('sell-picker-map', { zoomControl: true }).setView(defaultCoords, 6);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OSM',
-          maxZoom: 18
-        }).addTo(sellPickerMap);
-
-        const pinIcon = L.divIcon({
-          className: 'custom-wada-div-icon',
-          html: `<div class="wada-map-pin active">📍 Pin</div>`,
-          iconSize: [0, 0]
-        });
-
-        sellMarker = L.marker(defaultCoords, { icon: pinIcon, draggable: true }).addTo(sellPickerMap);
-
-        const updateCoords = (latlng) => {
-          document.getElementById('sell-lat').value = latlng.lat.toFixed(4);
-          document.getElementById('sell-lng').value = latlng.lng.toFixed(4);
-          document.getElementById('sell-coords-display').textContent = `${latlng.lat.toFixed(4)}°N, ${latlng.lng.toFixed(4)}°E`;
-        };
-
-        sellPickerMap.on('click', (e) => {
-          sellMarker.setLatLng(e.latlng);
-          updateCoords(e.latlng);
-        });
-        sellMarker.on('dragend', () => updateCoords(sellMarker.getLatLng()));
-      } catch (err) {
-        console.error('Sell Picker Map Error:', err);
-      }
-    }
-
-    /* =========================================================================
-       6. UI RENDERERS & NAVIGATION CONTROLLERS
-       ========================================================================= */
-    function switchView(viewName) {
-      activeView = viewName;
-
-      // Toggle sections
-      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
-      const targetSec = document.getElementById(`view-${viewName}`);
-      if (targetSec) targetSec.classList.remove('hidden');
-
-      // Update Desktop Nav Styles
-      document.querySelectorAll('.nav-pill').forEach(btn => {
-        const isActive = btn.dataset.nav === viewName;
-        btn.classList.toggle('bg-wada-ink', isActive);
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('shadow-sm', isActive);
-        btn.classList.toggle('text-wada-ink', !isActive);
-      });
-
-      // Update Mobile Bottom Nav Styles
-      document.querySelectorAll('.mnav-btn').forEach(btn => {
-        const isActive = btn.dataset.mnav === viewName;
-        btn.classList.toggle('bg-wada-ink', isActive);
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('text-wada-muted', !isActive);
-      });
-
-      // Reparent Shared 3D WebGL Engine & Refresh Maps Smoothly
-      if (viewName === 'explore') {
-        mount3DTo('hero-3d-mount');
-        loadPropertyIn3D(current3DPropertyId);
-        renderPropertyGrid();
-      } else if (viewName === 'map') {
-        initMainMap();
-        setTimeout(() => {
-          if (mainMap) {
-            mainMap.invalidateSize();
-            renderMapMarkers();
-          }
-        }, 120);
-      } else if (viewName === 'studio') {
-        mount3DTo('studio-3d-mount');
-        loadPropertyIn3D(current3DPropertyId);
-      } else if (viewName === 'sell') {
-        mount3DTo('sell-3d-mount');
-        updateSell3DPreview();
-        initSellPickerMap();
-        setTimeout(() => {
-          if (sellPickerMap) sellPickerMap.invalidateSize();
-        }, 150);
-      } else if (viewName === 'saved') {
-        renderSavedView();
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openIn3DStudio(propId) {
-      current3DPropertyId = propId;
-      closePropertyModal();
-      switchView('studio');
-    }
-
-    function setCategoryFilter(cat) {
-      activeCategory = cat;
-      updateFilterPills();
-      renderPropertyGrid();
-    }
-
-    function updateFilterPills() {
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        const active = btn.dataset.cat === activeCategory;
-        btn.classList.toggle('bg-wada-ink', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('bg-wada-surface', !active);
-        btn.classList.toggle('text-wada-ink', !active);
-        btn.classList.toggle('border', !active);
-        btn.classList.toggle('border-wada', !active);
-      });
-      document.querySelectorAll('.map-cat-pill').forEach(btn => {
-        const active = btn.dataset.mapcat === activeMapCategory;
-        btn.classList.toggle('bg-wada-ink', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('bg-wada-surface', !active);
-        btn.classList.toggle('text-wada-ink', !active);
-        btn.classList.toggle('border', !active);
-        btn.classList.toggle('border-wada', !active);
-      });
-    }
-
-    function renderPropertyCardHTML(prop) {
-      const isSaved = savedIds.has(prop.id);
-      return `
-        <article class="property-card bg-wada-surface rounded-3xl overflow-hidden border border-wada flex flex-col">
-          <!-- Architectural Elevation Preview -->
-          <div class="relative h-48 bg-wada-tinted overflow-hidden cursor-pointer" onclick="openPropertyModal('${prop.id}')">
-            ${createArchitecturalArtwork(prop)}
-            <!-- Top Badges -->
-            <div class="absolute top-3 left-3 flex items-center gap-1.5">
-              <span class="font-mono text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-wada-ink text-white shadow-sm">${prop.typeLabel}</span>
-              <span class="font-mono text-[10px] font-bold px-2 py-1 rounded-full glass-panel text-wada-ink border border-wada">3D</span>
-            </div>
-            <!-- Favorite Heart -->
-            <button onclick="event.stopPropagation(); toggleSaveProperty('${prop.id}')" aria-label="Save property"
-              class="absolute top-3 right-3 w-9 h-9 rounded-full glass-panel border border-wada flex items-center justify-center transition-transform active:scale-90 shadow-sm">
-              <svg class="w-4 h-4 ${isSaved ? 'fill-[var(--accent-primary)] text-[var(--accent-primary)]' : 'text-wada-ink'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-              </svg>
-            </button>
-            <!-- Price Tag -->
-            <div class="absolute bottom-3 left-3 px-3 py-1 rounded-xl bg-wada-surface/95 backdrop-blur border border-wada font-mono text-sm font-bold text-wada-ink shadow-sm">
-              ${formatPrice(prop.priceCr)}
-            </div>
-          </div>
-
-          <!-- Details Body -->
-          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-            <div>
-              <div class="text-xs text-wada-muted flex items-center gap-1 mb-1">
-                <svg class="w-3.5 h-3.5 text-wada-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-                </svg>
-                <span class="truncate">${prop.location}</span>
-              </div>
-              <h3 onclick="openPropertyModal('${prop.id}')" class="font-serif text-lg font-bold text-wada-ink hover:text-wada-accent cursor-pointer transition-colors">
-                ${prop.title}
-              </h3>
-
-              <!-- Architectural Metrics -->
-              <div class="flex items-center gap-3 mt-3 pt-3 border-t border-wada font-mono text-[11px] text-wada-muted">
-                <span><strong class="text-wada-ink">${prop.acres}</strong> ac</span>
-                <span>·</span>
-                <span><strong class="text-wada-ink">${prop.sqft.toLocaleString()}</strong> sqft</span>
-                ${prop.beds > 0 ? `<span>·</span><span><strong class="text-wada-ink">${prop.beds}</strong> BD</span>` : ''}
-                <span>·</span>
-                <span><strong class="text-wada-ink">${prop.baths}</strong> BA</span>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="grid grid-cols-3 gap-2 mt-4">
-              <button onclick="openIn3DStudio('${prop.id}')"
-                class="py-2.5 px-2 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold hover:bg-wada-ink hover:text-white transition-all">
-                3D Tour
-              </button>
-              <button onclick="focusPropertyOnMap('${prop.id}')"
-                class="py-2.5 px-2 rounded-xl bg-wada-canvas border border-wada text-wada-ink text-xs font-semibold hover:bg-wada-tinted transition-all">
-                Map
-              </button>
-              <button onclick="openPropertyModal('${prop.id}')"
-                class="py-2.5 px-2 rounded-xl bg-wada-accent text-white text-xs font-semibold transition-all">
-                Buy
-              </button>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderPropertyGrid() {
-      const grid = document.getElementById('property-grid');
-      const query = (document.getElementById('explore-search')?.value || '').trim().toLowerCase();
-      const sort = document.getElementById('sort-select')?.value || 'featured';
-
-      let list = properties.filter(p => {
-        const matchCat = activeCategory === 'all' || p.type === activeCategory;
-        const matchQuery = !query ||
-          p.title.toLowerCase().includes(query) ||
-          p.location.toLowerCase().includes(query) ||
-          p.typeLabel.toLowerCase().includes(query);
-        return matchCat && matchQuery;
-      });
-
-      if (sort === 'price-asc') list.sort((a, b) => a.priceCr - b.priceCr);
-      else if (sort === 'price-desc') list.sort((a, b) => b.priceCr - a.priceCr);
-      else if (sort === 'area-desc') list.sort((a, b) => b.acres - a.acres);
-      else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-
-      document.getElementById('stat-listings').textContent = properties.length;
-
-      if (list.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-wada-surface rounded-3xl p-10 border border-wada text-center">
-            <p class="font-serif text-lg font-bold text-wada-ink">No matching spaces found</p>
-            <p class="text-xs text-wada-muted mt-1">Try adjusting your search or exploring all categories.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = list.map(renderPropertyCardHTML).join('');
-    }
-
-    function renderStudioCarousel() {
-      const el = document.getElementById('studio-carousel');
-      if (!el) return;
-      el.innerHTML = properties.map(prop => {
-        const isSelected = prop.id === current3DPropertyId;
-        return `
-          <button onclick="loadPropertyIn3D('${prop.id}')"
-            class="shrink-0 text-left px-3.5 py-2.5 rounded-2xl border transition-all flex items-center gap-2.5 ${
-              isSelected
-                ? 'bg-wada-ink text-white border-wada-ink shadow-md scale-[1.02]'
-                : 'glass-panel text-wada-ink border-wada hover:bg-white'
-            }">
-            <span class="w-3 h-3 rounded-full shrink-0" style="background:${prop.accent}"></span>
-            <div>
-              <div class="font-serif text-xs font-bold leading-tight">${prop.title}</div>
-              <div class="font-mono text-[10px] ${isSelected ? 'text-white/75' : 'text-wada-muted'}">${formatPrice(prop.priceCr)} · ${prop.acres} ac</div>
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    /* =========================================================================
-       7. PALETTE SWITCHER, CURRENCY, SAVED & OFFER WORKFLOWS
-       ========================================================================= */
-    function setWadaPalette(paletteKey) {
-      activePalette = paletteKey;
-      document.body.setAttribute('data-palette', paletteKey);
-      const pal = WADA_PALETTES[paletteKey];
-      document.getElementById('wada-palette-label').textContent = pal.label;
-
-      document.querySelectorAll('.palette-dot').forEach(dot => {
-        const isCurrent = dot.id === `pal-${paletteKey}`;
-        dot.classList.toggle('ring-2', isCurrent);
-        dot.classList.toggle('ring-offset-1', isCurrent);
-        dot.classList.toggle('ring-wada-ink', isCurrent);
-      });
-
-      // Refresh 3D lighting/ground, property artwork & map
-      if (engine3D.initialized) {
-        loadPropertyIn3D(current3DPropertyId);
-      }
-      renderPropertyGrid();
-      if (activeView === 'saved') renderSavedView();
-      showToast('Palette Updated', `Applied ${pal.label} from Sanzo Wada's collection.`);
-    }
-
-    function toggleCurrency() {
-      currencyMode = currencyMode === 'INR' ? 'USD' : 'INR';
-      document.getElementById('currency-btn').textContent = currencyMode === 'INR' ? '₹ INR' : '$ USD';
-      renderPropertyGrid();
-      renderStudioCarousel();
-      if (mainMap) renderMapMarkers();
-      loadPropertyIn3D(current3DPropertyId);
-      if (activeView === 'saved') renderSavedView();
-    }
-
-    function toggleSaveProperty(propId) {
-      if (savedIds.has(propId)) {
-        savedIds.delete(propId);
-        showToast('Removed', 'Property removed from your shortlist.', 'info');
-      } else {
-        savedIds.add(propId);
-        showToast('Shortlisted', 'Property saved to your portfolio.');
-      }
-      updateSavedCounters();
-      renderPropertyGrid();
-      if (activeView === 'saved') renderSavedView();
-    }
-
-    function updateSavedCounters() {
-      const count = savedIds.size;
-      document.getElementById('desktop-saved-count').textContent = count;
-      document.getElementById('mobile-saved-dot').textContent = count;
-    }
-
-    function renderSavedView() {
-      const savedList = properties.filter(p => savedIds.has(p.id));
-      document.getElementById('saved-section-badge').textContent = savedList.length;
-      document.getElementById('offers-section-badge').textContent = submittedOffers.length;
-
-      const grid = document.getElementById('saved-grid');
-      if (savedList.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-wada-surface rounded-3xl p-8 border border-wada text-center text-sm text-wada-muted">Tap the heart icon on any property to build your architectural shortlist.</div>`;
-      } else {
-        grid.innerHTML = savedList.map(renderPropertyCardHTML).join('');
-      }
-
-      const offersEl = document.getElementById('offers-list');
-      if (submittedOffers.length === 0) {
-        offersEl.innerHTML = `<div class="col-span-full bg-wada-surface rounded-3xl p-8 border border-wada text-center text-sm text-wada-muted">No active purchase offers or scheduled tours yet.</div>`;
-      } else {
-        offersEl.innerHTML = submittedOffers.map(o => `
-          <div class="bg-wada-surface rounded-2xl p-4 border border-wada flex items-center justify-between gap-3">
-            <div>
-              <span class="font-mono text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-wada-soft text-wada-ink">${o.kind}</span>
-              <div class="font-serif text-base font-bold text-wada-ink mt-1">${o.propertyTitle}</div>
-              <div class="text-xs text-wada-muted">${o.buyerName} · ${o.time}</div>
-            </div>
-            <div class="text-right">
-              <div class="font-mono text-sm font-bold text-wada-accent">${o.amountText}</div>
-              <div class="font-mono text-[10px] text-emerald-700 font-bold">Confirmed</div>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    /* =========================================================================
-       8. PROPERTY MODAL, EMI CALCULATOR & SELL FORM HANDLERS
-       ========================================================================= */
-    function openPropertyModal(propId) {
-      const prop = properties.find(p => p.id === propId);
-      if (!prop) return;
-      currentModalPropertyId = prop.id;
-
-      document.getElementById('modal-badge').textContent = prop.typeLabel;
-      document.getElementById('modal-title').textContent = prop.title;
-      document.getElementById('modal-location').innerHTML = `📍 ${prop.location} · <span class="font-mono">${prop.lat.toFixed(3)}°N, ${prop.lng.toFixed(3)}°E</span>`;
-      document.getElementById('modal-price').textContent = formatPrice(prop.priceCr);
-      document.getElementById('modal-specs').textContent = `${prop.acres} Acres · ${prop.sqft.toLocaleString()} sq.ft${prop.beds ? ` · ${prop.beds} Beds` : ''} · ${prop.baths} Baths`;
-      document.getElementById('modal-desc').textContent = prop.desc;
-      document.getElementById('offer-amount').value = prop.priceCr.toFixed(2);
-
-      document.getElementById('modal-3d-btn').onclick = () => openIn3DStudio(prop.id);
-      document.getElementById('modal-map-btn').onclick = () => {
-        closePropertyModal();
-        focusPropertyOnMap(prop.id);
-      };
-
-      updateEMICalculator();
-      document.getElementById('property-modal').classList.remove('hidden');
-    }
-
-    function closePropertyModal() {
-      document.getElementById('property-modal').classList.add('hidden');
-    }
-
-    function updateEMICalculator() {
-      const prop = properties.find(p => p.id === currentModalPropertyId);
-      if (!prop) return;
-
-      const downPct = Number(document.getElementById('emi-down').value);
-      const years = Number(document.getElementById('emi-years').value);
-      document.getElementById('emi-down-val').textContent = `${downPct}%`;
-      document.getElementById('emi-years-val').textContent = `${years} yrs`;
-
-      // Standard amortization formula at 8.5% p.a.
-      const principalINR = prop.priceCr * 10000000 * (1 - downPct / 100);
-      const r = 0.085 / 12;
-      const n = years * 12;
-      const emiINR = (principalINR * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-
-      if (currencyMode === 'INR') {
-        const lakhs = emiINR / 100000;
-        document.getElementById('emi-output').textContent = `₹${lakhs.toFixed(2)} L / mo`;
-      } else {
-        const usd = (emiINR / 84.5);
-        document.getElementById('emi-output').textContent = `$${Math.round(usd).toLocaleString()} / mo`;
-      }
-    }
-
-    function handleOfferSubmit(e) {
-      e.preventDefault();
-      const prop = properties.find(p => p.id === currentModalPropertyId);
-      if (!prop) return;
-      const buyerName = document.getElementById('offer-name').value.trim();
-      const offerCr = parseFloat(document.getElementById('offer-amount').value) || prop.priceCr;
-
-      submittedOffers.unshift({
-        kind: 'Purchase Offer',
-        propertyTitle: prop.title,
-        buyerName,
-        amountText: formatPrice(offerCr),
-        time: 'Just now'
-      });
-
-      document.getElementById('offer-form').reset();
-      closePropertyModal();
-      showToast('Offer Submitted', `Your offer of ${formatPrice(offerCr)} for ${prop.title} is registered.`);
-    }
-
-    function bookSiteVisit() {
-      const prop = properties.find(p => p.id === currentModalPropertyId);
-      if (!prop) return;
-      const buyerName = document.getElementById('offer-name').value.trim() || 'Private Client';
-      submittedOffers.unshift({
-        kind: 'Private Tour',
-        propertyTitle: prop.title,
-        buyerName,
-        amountText: 'Site Visit',
-        time: 'Just now'
-      });
-      closePropertyModal();
-      showToast('Private Tour Scheduled', `Our architectural advisor will host you at ${prop.title}.`);
-    }
-
-    // Sell View 3D Preview & Form Submission
-    function selectSellPigment(hex, btnEl) {
-      document.getElementById('sell-accent').value = hex;
-      document.querySelectorAll('.pigment-btn').forEach(b => {
-        b.classList.remove('ring-2', 'ring-offset-2', 'ring-wada-ink');
-      });
-      btnEl.classList.add('ring-2', 'ring-offset-2', 'ring-wada-ink');
-      updateSell3DPreview();
-    }
-
-    function updateSell3DPreview() {
-      const type = document.getElementById('sell-type')?.value || 'villa';
-      const accent = document.getElementById('sell-accent')?.value || '#B64F27';
-      if (engine3D.initialized) {
-        buildArchitecturalScene(type, accent);
-      }
-    }
-
-    function handleSellSubmit(e) {
-      e.preventDefault();
-      const typeMap = {
-        villa: 'Modern Villa',
-        tower: 'Skyline Penthouse',
-        estate: 'Acreage Estate',
-        commercial: 'Commercial Hub'
-      };
-      const typeVal = document.getElementById('sell-type').value;
-
-      const newProp = {
-        id: 'prop-' + Date.now(),
-        title: document.getElementById('sell-title').value.trim(),
-        type: typeVal,
-        typeLabel: typeMap[typeVal],
-        priceCr: parseFloat(document.getElementById('sell-price').value) || 4.5,
-        acres: parseFloat(document.getElementById('sell-acres').value) || 1.0,
-        sqft: parseInt(document.getElementById('sell-sqft').value, 10) || 3500,
-        beds: parseInt(document.getElementById('sell-beds').value, 10) || 0,
-        baths: parseInt(document.getElementById('sell-baths').value, 10) || 2,
-        location: document.getElementById('sell-location').value.trim(),
-        lat: parseFloat(document.getElementById('sell-lat').value) || 20.7453,
-        lng: parseFloat(document.getElementById('sell-lng').value) || 78.6022,
-        accent: document.getElementById('sell-accent').value || '#B64F27',
-        featured: true,
-        desc: document.getElementById('sell-desc').value.trim() || 'Newly listed architectural property verified with interactive 3D structure and live SaleAcre map coordinates.'
-      };
-
-      properties.unshift(newProp);
-      savedIds.add(newProp.id);
-      current3DPropertyId = newProp.id;
-      updateSavedCounters();
-      document.getElementById('sell-form').reset();
-
-      showToast('Property Published!', `${newProp.title} is now live in Explore, Map, and 3D Studio.`);
-      switchView('studio');
-    }
-
-    /* =========================================================================
-       9. BOOTSTRAP ON WINDOW LOAD (Guarantees Responsive Sizing & 3D Loop)
-       ========================================================================= */
-    window.onload = function () {
-      updateFilterPills();
-      updateSavedCounters();
-      renderPropertyGrid();
-      switchView('explore');
-      init3DEngine();
-    };
   </script>
 </body>
 </html>

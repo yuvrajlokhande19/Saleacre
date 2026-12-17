@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /supabase/
+Disallow: /.env
+
+Sitemap: https://yuvrajlokhande19.github.io/Saleacre/

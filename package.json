@@ -1,0 +1,15 @@
+{
+  "name": "saleacre",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SaleAcre — Architectural Real Estate, CARTO Spatial Map, Supabase & Android Platform",
+  "scripts": {
+    "test": "node tests/run-jasmine.js"
+  },
+  "devDependencies": {
+    "angular": "1.8.3",
+    "angular-mocks": "1.8.3",
+    "jasmine": "7.1.0",
+    "jsdom": "26.1.0"
+  }
+}
