@@ -94,9 +94,9 @@
           return $window.caches.keys().then(function (names) {
             return Promise.all(names.map(function (n) { return $window.caches.delete(n); }));
           }).then(function () {
-            if ($window.navigator && $window.navigator.serviceWorker && $window.navigator.serviceWorker.getRegistration) {
-              return $window.navigator.serviceWorker.getRegistration().then(function (reg) {
-                if (reg) return reg.update();
+            if ($window.navigator && $window.navigator.serviceWorker && $window.navigator.serviceWorker.getRegistrations) {
+              return $window.navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.update(); }));
               }).catch(function () {});
             }
           });

@@ -177,6 +177,8 @@ describe('SaleAcre AngularJS Application Suite', function () {
     it('always opens property modal with primary photo tab first instead of 3D', function () {
       ctrl.openModal({ id: '1', title: 'Kaze', price_cr: 8.4 });
       expect(ctrl.modalTab).toBe('photo');
+      expect(typeof ctrl.inquiryForm.offerCr).toBe('number');
+      expect(ctrl.inquiryForm.offerCr).toBe(8.4);
     });
 
     it('blocks non-admin users from switching to admin view', function () {

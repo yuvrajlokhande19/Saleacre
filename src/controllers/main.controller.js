@@ -238,7 +238,7 @@
           vm.inquiryForm = {
             buyerName: vm.profile ? vm.profile.full_name : '',
             buyerPhone: vm.profile ? (vm.profile.phone || '') : '',
-            offerCr: Number(prop.price_cr).toFixed(2),
+            offerCr: Number(Number(prop.price_cr).toFixed(2)),
             visitDate: '',
             message: ''
           };

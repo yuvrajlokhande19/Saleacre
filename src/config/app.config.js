@@ -8,7 +8,7 @@
    */
   var SALEACRE_CONFIG = {
     APP_NAME: 'SaleAcre',
-    CACHE_VERSION: 'saleacre-v2.0.1',
+    CACHE_VERSION: 'saleacre-v2.0.2',
     SUPABASE_URL: 'https://najlxmsqbesdbghghjzo.supabase.co',
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_chKzj3zeUN6BI3YORQ2zkg_4rZotmJM',
     TILE_PROXY_URL: 'https://najlxmsqbesdbghghjzo.supabase.co/functions/v1/carto-tile-proxy',
