@@ -23,6 +23,9 @@
         vm.authLoading = true;
 
         vm.properties = [];
+        vm.approvedCount = 0;
+        vm.featuredProp = null;
+        vm.savedPropsList = [];
         vm.propertiesLoading = true;
         vm.propertiesError = null;
         vm.brokers = [];
@@ -239,11 +242,21 @@
           }, 20);
         };
 
+        vm.recomputePropertyCaches = function () {
+          var approved = (vm.properties || []).filter(function (p) { return p.status === 'approved'; });
+          vm.approvedCount = approved.length;
+          vm.featuredProp = approved.length > 0 ? approved[0] : null;
+          vm.savedPropsList = (vm.properties || []).filter(function (p) {
+            return vm.favoriteIds.indexOf(p.id) !== -1;
+          });
+        };
+
         vm.loadProperties = function (forceRefresh) {
           vm.propertiesError = null;
           var cached = !forceRefresh ? PropertyService.getCachedProperties() : null;
           if (cached && cached.length > 0 && vm.properties.length === 0) {
             vm.properties = cached;
+            vm.recomputePropertyCaches();
             vm.propertiesLoading = false;
           } else {
             vm.propertiesLoading = vm.properties.length === 0;
@@ -252,6 +265,7 @@
           return PropertyService.fetchProperties({ force: !!forceRefresh })
             .then(function (result) {
               vm.properties = result.items;
+              vm.recomputePropertyCaches();
               vm.propertiesLoading = false;
               $scope.$broadcast('saleacre:propertiesUpdated', vm.properties);
             })
@@ -297,6 +311,7 @@
               ]).then(function (results) {
                 vm.favoriteIds = results[0] || [];
                 vm.inquiries = results[1] || [];
+                vm.recomputePropertyCaches();
                 if (vm.activeView === 'admin' && prof && prof.role === 'admin') {
                   $scope.$broadcast('saleacre:viewChanged', 'admin');
                 }
@@ -344,6 +359,7 @@
                 vm.favoriteIds = vm.favoriteIds.filter(function (id) { return id !== prop.id; });
                 vm.notify('Removed from portfolio.', 'info');
               }
+              vm.recomputePropertyCaches();
             })
             .catch(function (err) {
               vm.notify(err && err.message ? err.message : 'Unable to update saved list.', 'error');
@@ -351,7 +367,7 @@
         };
 
         vm.savedProperties = function () {
-          return vm.properties.filter(function (p) { return vm.isSaved(p.id); });
+          return vm.savedPropsList;
         };
 
         vm.propertyTitleById = function (propId) {

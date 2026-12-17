@@ -51,9 +51,17 @@
         }, 200);
       };
 
+      var memoKey = '';
+      var memoList = [];
+
       vm.filteredProperties = function (allProps) {
+        var source = allProps || [];
         var q = (vm.searchQuery || '').toLowerCase().trim();
-        var list = (allProps || []).filter(function (p) {
+        var nextKey = [source.length, source[0] && source[0].id, source[0] && source[0].status, vm.activeCategory, vm.sortBy, q].join('|');
+        if (nextKey === memoKey) {
+          return memoList;
+        }
+        var list = source.filter(function (p) {
           if (p.status !== 'approved') return false;
           var catMatch = vm.activeCategory === 'all' || p.typology === vm.activeCategory;
           if (!catMatch) return false;
@@ -77,7 +85,9 @@
         } else {
           list.sort(function (a, b) { return (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0); });
         }
-        return list;
+        memoKey = nextKey;
+        memoList = list;
+        return memoList;
       };
 
       vm.totalAcres = function (allProps) {

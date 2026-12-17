@@ -47,6 +47,7 @@
           .then(function (results) {
             vm.users = results[0] || [];
             vm.loadingUsers = false;
+            vm.metrics();
             $scope.$applyAsync();
           })
           .catch(function (err) {
@@ -54,6 +55,18 @@
             vm.usersError = err && err.message ? err.message : 'Could not load user directory.';
             $scope.$applyAsync();
           });
+      };
+
+      vm.summary = {
+        totalProperties: 0,
+        pendingCount: 0,
+        totalPropCr: 0,
+        totalBrokerVolumeCr: 0,
+        avgCommissionPct: 0,
+        avgRateSqft: 0,
+        verifiedBrokersCount: 0,
+        offersCount: 0,
+        offerSumCr: 0
       };
 
       vm.metrics = function () {
@@ -73,17 +86,16 @@
           : 0;
         var offerSumCr = inquiries.reduce(function (s, q) { return s + (Number(q.offer_cr) || 0); }, 0);
 
-        return {
-          totalProperties: props.length,
-          pendingCount: pendingCount,
-          totalPropCr: totalPropCr,
-          totalBrokerVolumeCr: totalBrokerVolumeCr,
-          avgCommissionPct: avgComm,
-          avgRateSqft: Math.round(avgRateSqft),
-          verifiedBrokersCount: brokers.filter(function (b) { return b.verified; }).length,
-          offersCount: inquiries.length,
-          offerSumCr: offerSumCr
-        };
+        vm.summary.totalProperties = props.length;
+        vm.summary.pendingCount = pendingCount;
+        vm.summary.totalPropCr = totalPropCr;
+        vm.summary.totalBrokerVolumeCr = totalBrokerVolumeCr;
+        vm.summary.avgCommissionPct = avgComm;
+        vm.summary.avgRateSqft = Math.round(avgRateSqft);
+        vm.summary.verifiedBrokersCount = brokers.filter(function (b) { return b.verified; }).length;
+        vm.summary.offersCount = inquiries.length;
+        vm.summary.offerSumCr = offerSumCr;
+        return vm.summary;
       };
 
       vm.ratePerSqft = function (prop) {

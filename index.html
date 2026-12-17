@@ -358,7 +358,7 @@
 
           <div class="grid grid-cols-3 gap-3 pt-5 mt-6 border-t border-wada">
             <div>
-              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ (main.properties | filter:{status:'approved'}).length }}</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ main.approvedCount }}</div>
               <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">{{ 'stats.listings' | t }}</div>
             </div>
             <div>
@@ -374,9 +374,9 @@
 
         <!-- Right Hero Showcase: Primary Architectural Photograph -->
         <div class="lg:col-span-6 relative rounded-3xl overflow-hidden border border-wada shadow-sm bg-wada-tinted min-h-[320px] sm:min-h-[420px] flex flex-col justify-between"
-          ng-repeat="feat in (main.properties | filter:{status:'approved'} | limitTo:1) track by feat.id">
-          <img ng-src="{{ feat.primary_image_url || 'assets/properties/villa_alibaug.webp' }}"
-            alt="{{ main.localize(feat, 'title') || 'SaleAcre Featured Estate' }}"
+          ng-if="main.featuredProp">
+          <img ng-src="{{ main.featuredProp.primary_image_url || 'assets/properties/villa_alibaug.webp' }}"
+            alt="{{ main.localize(main.featuredProp, 'title') || 'SaleAcre Featured Estate' }}"
             class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
 
@@ -385,7 +385,7 @@
               <span class="material-symbols-outlined text-sm text-wada-accent" aria-hidden="true">photo_camera</span>
               FEATURED RESIDENCE
             </span>
-            <button type="button" ng-click="main.openModal(feat, '3d')"
+            <button type="button" ng-click="main.openModal(main.featuredProp, '3d')"
               class="px-3 py-1.5 rounded-full glass-panel border border-wada text-xs font-semibold text-wada-ink hover:bg-white/20 transition-colors flex items-center gap-1">
               <span class="material-symbols-outlined text-sm" aria-hidden="true">view_in_ar</span>
               <span>3D</span>
@@ -396,17 +396,17 @@
             <div class="glass-panel border border-wada rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-wada-accent text-white font-bold">{{ feat.typology }}</span>
-                  <span class="text-xs text-wada-muted truncate">{{ main.localize(feat, 'location_name') }}</span>
+                  <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-wada-accent text-white font-bold">{{ main.featuredProp.typology }}</span>
+                  <span class="text-xs text-wada-muted truncate">{{ main.localize(main.featuredProp, 'location_name') }}</span>
                 </div>
-                <h2 class="font-serif text-lg font-bold text-wada-ink truncate mt-0.5">{{ main.localize(feat, 'title') }}</h2>
+                <h2 class="font-serif text-lg font-bold text-wada-ink truncate mt-0.5">{{ main.localize(main.featuredProp, 'title') }}</h2>
               </div>
               <div class="flex items-center justify-between sm:justify-end gap-3">
                 <div class="text-left sm:text-right">
-                  <div class="font-mono text-base font-bold text-wada-ink">{{ main.formatPrice(feat.price_cr) }}</div>
-                  <div class="font-mono text-[10px] text-wada-muted">{{ feat.acres }} {{ 'card.acres' | t }} · {{ feat.sqft }} {{ 'card.sqft' | t }}</div>
+                  <div class="font-mono text-base font-bold text-wada-ink">{{ main.formatPrice(main.featuredProp.price_cr) }}</div>
+                  <div class="font-mono text-[10px] text-wada-muted">{{ main.featuredProp.acres }} {{ 'card.acres' | t }} · {{ main.featuredProp.sqft }} {{ 'card.sqft' | t }}</div>
                 </div>
-                <button type="button" ng-click="main.openModal(feat, 'photo')"
+                <button type="button" ng-click="main.openModal(main.featuredProp, 'photo')"
                   class="px-4 py-2.5 rounded-xl bg-wada-ink text-xs font-semibold hover:opacity-90 whitespace-nowrap min-h-[40px]">
                   {{ 'card.inspect' | t }}
                 </button>
@@ -1068,27 +1068,27 @@
       </div>
 
       <!-- TAB 1: OVERVIEW & FINANCIALS -->
-      <div ng-show="admin.activeTab === 'overview'" ng-init="m = admin.metrics()" class="space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" ng-repeat="m in [admin.metrics()]">
+      <div ng-show="admin.activeTab === 'overview'" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-wada-surface rounded-2xl border border-wada p-4">
             <div class="font-mono text-[10px] uppercase text-wada-muted">Total Portfolio Value</div>
-            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(m.totalPropCr) }}</div>
-            <div class="text-xs text-wada-muted mt-0.5">{{ m.totalProperties }} Listings ({{ m.pendingCount }} pending)</div>
+            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(admin.summary.totalPropCr) }}</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ admin.summary.totalProperties }} Listings ({{ admin.summary.pendingCount }} pending)</div>
           </div>
           <div class="bg-wada-surface rounded-2xl border border-wada p-4">
             <div class="font-mono text-[10px] uppercase text-wada-muted">Broker Money Volume</div>
-            <div class="font-mono text-2xl font-bold text-wada-accent mt-1">{{ main.formatPrice(m.totalBrokerVolumeCr) }}</div>
-            <div class="text-xs text-wada-muted mt-0.5">{{ m.verifiedBrokersCount }} Verified Brokers</div>
+            <div class="font-mono text-2xl font-bold text-wada-accent mt-1">{{ main.formatPrice(admin.summary.totalBrokerVolumeCr) }}</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ admin.summary.verifiedBrokersCount }} Verified Brokers</div>
           </div>
           <div class="bg-wada-surface rounded-2xl border border-wada p-4">
             <div class="font-mono text-[10px] uppercase text-wada-muted">Avg Commission &amp; Sq.Ft Rate</div>
-            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ m.avgCommissionPct.toFixed(2) }}%</div>
-            <div class="text-xs text-wada-muted mt-0.5">{{ main.formatInrNumber(m.avgRateSqft) }} / sq.ft avg</div>
+            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ admin.summary.avgCommissionPct.toFixed(2) }}%</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ main.formatInrNumber(admin.summary.avgRateSqft) }} / sq.ft avg</div>
           </div>
           <div class="bg-wada-surface rounded-2xl border border-wada p-4">
             <div class="font-mono text-[10px] uppercase text-wada-muted">Active Offer Pipeline</div>
-            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(m.offerSumCr) }}</div>
-            <div class="text-xs text-wada-muted mt-0.5">{{ m.offersCount }} total inquiries &amp; visits</div>
+            <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(admin.summary.offerSumCr) }}</div>
+            <div class="text-xs text-wada-muted mt-0.5">{{ admin.summary.offersCount }} total inquiries &amp; visits</div>
           </div>
         </div>
       </div>
@@ -1599,26 +1599,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
   <!-- SaleAcre Modular AngularJS Application -->
-  <script src="src/config/app.config.js?v=2.1.0"></script>
-  <script src="src/i18n/translations.js?v=2.1.0"></script>
-  <script src="src/services/validation.service.js?v=2.1.0"></script>
-  <script src="src/services/cache.service.js?v=2.1.0"></script>
-  <script src="src/services/supabase.service.js?v=2.1.0"></script>
-  <script src="src/services/property.service.js?v=2.1.0"></script>
-  <script src="src/services/map.service.js?v=2.1.0"></script>
-  <script src="src/services/three.service.js?v=2.1.0"></script>
-  <script src="src/controllers/main.controller.js?v=2.1.0"></script>
-  <script src="src/controllers/explore.controller.js?v=2.1.0"></script>
-  <script src="src/controllers/map.controller.js?v=2.1.0"></script>
-  <script src="src/controllers/sell.controller.js?v=2.1.0"></script>
-  <script src="src/controllers/auth.controller.js?v=2.1.0"></script>
-  <script src="src/controllers/admin.controller.js?v=2.1.0"></script>
-  <script src="src/app.module.js?v=2.1.0"></script>
+  <script src="src/config/app.config.js?v=2.1.1"></script>
+  <script src="src/i18n/translations.js?v=2.1.1"></script>
+  <script src="src/services/validation.service.js?v=2.1.1"></script>
+  <script src="src/services/cache.service.js?v=2.1.1"></script>
+  <script src="src/services/supabase.service.js?v=2.1.1"></script>
+  <script src="src/services/property.service.js?v=2.1.1"></script>
+  <script src="src/services/map.service.js?v=2.1.1"></script>
+  <script src="src/services/three.service.js?v=2.1.1"></script>
+  <script src="src/controllers/main.controller.js?v=2.1.1"></script>
+  <script src="src/controllers/explore.controller.js?v=2.1.1"></script>
+  <script src="src/controllers/map.controller.js?v=2.1.1"></script>
+  <script src="src/controllers/sell.controller.js?v=2.1.1"></script>
+  <script src="src/controllers/auth.controller.js?v=2.1.1"></script>
+  <script src="src/controllers/admin.controller.js?v=2.1.1"></script>
+  <script src="src/app.module.js?v=2.1.1"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.1.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=2.1.1').catch(function () {});
       });
     }
   </script>
