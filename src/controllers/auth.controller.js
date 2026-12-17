@@ -76,7 +76,11 @@
                 var roleLabel = prof && prof.role ? prof.role.toUpperCase() : 'USER';
                 main.notify('Signed in as ' + roleLabel + '.', 'success');
                 if (prof && prof.role === 'admin') {
-                  main.switchView('admin');
+                  if (main.isAdminPortal) {
+                    main.switchView('admin');
+                  } else if (window.location) {
+                    window.location.href = './admin/';
+                  }
                 } else {
                   main.switchView('explore');
                 }

@@ -10,7 +10,9 @@
 
         var vm = this;
 
-        vm.activeView = 'explore';
+        var isAdminPortal = !!($window.location && $window.location.pathname && /\/admin(\/|$)/i.test($window.location.pathname));
+        vm.isAdminPortal = isAdminPortal;
+        vm.activeView = isAdminPortal ? 'admin' : 'explore';
         vm.activePalette = AppConfig.DEFAULT_PALETTE || 'wada-167';
         vm.themeMode = AppConfig.DEFAULT_THEME_MODE || 'system'; // 'system' | 'light' | 'dark'
         vm.resolvedDark = false;
@@ -230,6 +232,12 @@
         };
 
         vm.switchView = function (viewName) {
+          if (viewName === 'admin' && !vm.isAdminPortal) {
+            if ($window.location) {
+              $window.location.href = './admin/';
+            }
+            return;
+          }
           if (viewName === 'admin' && (!vm.profile || vm.profile.role !== 'admin')) {
             vm.notify('Administrator access required.', 'error');
             vm.activeView = 'auth';
@@ -312,7 +320,7 @@
                 vm.favoriteIds = results[0] || [];
                 vm.inquiries = results[1] || [];
                 vm.recomputePropertyCaches();
-                if (vm.activeView === 'admin' && prof && prof.role === 'admin') {
+                if (prof && prof.role === 'admin') {
                   $scope.$broadcast('saleacre:viewChanged', 'admin');
                 }
                 $scope.$applyAsync();

@@ -239,12 +239,11 @@
           <span>{{ 'nav.saved' | t }}</span>
           <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-wada-accent text-white">{{ main.favoriteIds.length }}</span>
         </button>
-        <button type="button" ng-if="main.profile && main.profile.role === 'admin'" ng-click="main.switchView('admin')"
-          ng-class="main.activeView === 'admin' ? 'bg-wada-accent text-white shadow-sm' : 'text-wada-accent hover:bg-wada-surface/70'"
-          class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all flex items-center gap-1">
+        <a href="./admin/" ng-if="main.profile && main.profile.role === 'admin'"
+          class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all flex items-center gap-1 text-wada-accent hover:bg-wada-surface/70">
           <span class="material-symbols-outlined text-base" aria-hidden="true">shield_person</span>
           <span>{{ 'nav.admin' | t }}</span>
-        </button>
+        </a>
       </nav>
 
       <!-- Utility Controls: Language, Currency, Settings, Auth -->
@@ -845,8 +844,8 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" ng-if="main.profile.role === 'admin'" ng-click="main.switchView('admin')"
-            class="px-4 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold">{{ 'nav.admin' | t }}</button>
+          <a href="./admin/" ng-if="main.profile.role === 'admin'"
+            class="px-4 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold">{{ 'nav.admin' | t }}</a>
           <button type="button" ng-click="main.switchView('settings')"
             class="px-4 py-2 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold">{{ 'nav.settings' | t }}</button>
         </div>
@@ -1579,6 +1578,7 @@
           <li><button type="button" ng-click="main.switchView('map')" class="hover:text-wada-ink">{{ 'nav.map' | t }}</button></li>
           <li><button type="button" ng-click="main.switchView('sell')" class="hover:text-wada-ink">{{ 'nav.sell' | t }}</button></li>
           <li><button type="button" ng-click="main.switchView('saved')" class="hover:text-wada-ink">{{ 'nav.saved' | t }}</button></li>
+          <li><a href="./admin/" class="hover:text-wada-ink">{{ 'nav.admin' | t }}</a></li>
           <li><button type="button" ng-click="main.switchView('settings')" class="hover:text-wada-ink">{{ 'nav.settings' | t }}</button></li>
         </ul>
       </div>
@@ -1599,26 +1599,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
   <!-- SaleAcre Modular AngularJS Application -->
-  <script src="src/config/app.config.js?v=2.1.1"></script>
-  <script src="src/i18n/translations.js?v=2.1.1"></script>
-  <script src="src/services/validation.service.js?v=2.1.1"></script>
-  <script src="src/services/cache.service.js?v=2.1.1"></script>
-  <script src="src/services/supabase.service.js?v=2.1.1"></script>
-  <script src="src/services/property.service.js?v=2.1.1"></script>
-  <script src="src/services/map.service.js?v=2.1.1"></script>
-  <script src="src/services/three.service.js?v=2.1.1"></script>
-  <script src="src/controllers/main.controller.js?v=2.1.1"></script>
-  <script src="src/controllers/explore.controller.js?v=2.1.1"></script>
-  <script src="src/controllers/map.controller.js?v=2.1.1"></script>
-  <script src="src/controllers/sell.controller.js?v=2.1.1"></script>
-  <script src="src/controllers/auth.controller.js?v=2.1.1"></script>
-  <script src="src/controllers/admin.controller.js?v=2.1.1"></script>
-  <script src="src/app.module.js?v=2.1.1"></script>
+  <script src="src/config/app.config.js?v=2.2.0"></script>
+  <script src="src/i18n/translations.js?v=2.2.0"></script>
+  <script src="src/services/validation.service.js?v=2.2.0"></script>
+  <script src="src/services/cache.service.js?v=2.2.0"></script>
+  <script src="src/services/supabase.service.js?v=2.2.0"></script>
+  <script src="src/services/property.service.js?v=2.2.0"></script>
+  <script src="src/services/map.service.js?v=2.2.0"></script>
+  <script src="src/services/three.service.js?v=2.2.0"></script>
+  <script src="src/controllers/main.controller.js?v=2.2.0"></script>
+  <script src="src/controllers/explore.controller.js?v=2.2.0"></script>
+  <script src="src/controllers/map.controller.js?v=2.2.0"></script>
+  <script src="src/controllers/sell.controller.js?v=2.2.0"></script>
+  <script src="src/controllers/auth.controller.js?v=2.2.0"></script>
+  <script src="src/controllers/admin.controller.js?v=2.2.0"></script>
+  <script src="src/app.module.js?v=2.2.0"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.1.1').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=2.2.0').catch(function () {});
       });
     }
   </script>

@@ -185,6 +185,7 @@ describe('SaleAcre AngularJS Application Suite', function () {
     });
 
     it('blocks non-admin users from switching to admin view', function () {
+      mainCtrl.isAdminPortal = true;
       mainCtrl.profile = { role: 'citizen' };
       mainCtrl.switchView('admin');
       expect(mainCtrl.activeView).toBe('auth');

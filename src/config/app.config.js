@@ -8,7 +8,7 @@
    */
   var SALEACRE_CONFIG = {
     APP_NAME: 'SaleAcre',
-    CACHE_VERSION: 'saleacre-v2.1.1',
+    CACHE_VERSION: 'saleacre-v2.2.0',
     DEFAULT_PALETTE: 'wada-167',
     DEFAULT_THEME_MODE: 'system',
     SUPABASE_URL: 'https://najlxmsqbesdbghghjzo.supabase.co',
