@@ -48,7 +48,13 @@
 
       vm.fitAll = function () {
         vm.selectedProp = null;
+        MapService.setActiveMarker(null);
         MapService.fitAllMarkers();
+      };
+
+      vm.clearSelectedProp = function () {
+        vm.selectedProp = null;
+        MapService.setActiveMarker(null);
       };
 
       vm.useMyLocation = function () {
@@ -106,6 +112,7 @@
           vm.initIfVisible();
           if (prop) {
             vm.selectedProp = prop;
+            MapService.setActiveMarker(prop.id);
             MapService.focusLocation(prop.lat, prop.lng, 12);
           }
         }, 120);

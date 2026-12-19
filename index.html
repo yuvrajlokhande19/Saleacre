@@ -194,26 +194,82 @@
       background: var(--bg-tinted) !important;
       z-index: 10;
     }
-    .wada-map-pin {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
-      border-radius: 9999px;
-      background: #0F3957;
-      color: #FFFFFF;
-      font-family: 'Space Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
-      white-space: nowrap;
-      transform: translate(-50%, -50%);
-      transition: transform 0.2s ease, background-color 0.2s ease;
+    /* Dynamic Small Dot Map Markers */
+    .saleacre-dot-icon {
+      background: transparent !important;
+      border: 0 !important;
     }
-    .wada-map-pin:hover, .wada-map-pin.active {
-      background: var(--accent-primary);
-      transform: translate(-50%, -58%) scale(1.1);
+    .saleacre-map-dot {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .saleacre-dot-core {
+      position: relative;
+      z-index: 2;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: var(--dot-color, #0F3957);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 57, 87, 0.38);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .saleacre-dot-pulse {
+      position: absolute;
+      z-index: 1;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: var(--dot-color, #0F3957);
+      opacity: 0.28;
+      transform: scale(1);
+      transition: transform 0.24s ease, opacity 0.24s ease;
+    }
+    .saleacre-map-dot:hover .saleacre-dot-core {
+      transform: scale(1.38);
+      box-shadow: 0 4px 12px rgba(15, 57, 87, 0.45);
+    }
+    .saleacre-map-dot:hover .saleacre-dot-pulse {
+      transform: scale(2.2);
+      opacity: 0.22;
+    }
+    .saleacre-map-dot.is-active .saleacre-dot-core {
+      width: 16px;
+      height: 16px;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 6px 16px rgba(15, 57, 87, 0.45);
+    }
+    @keyframes dotRipple {
+      0% { transform: scale(1); opacity: 0.45; }
+      100% { transform: scale(3.0); opacity: 0; }
+    }
+    .saleacre-map-dot.is-active .saleacre-dot-pulse {
+      animation: dotRipple 1.8s ease-out infinite;
+    }
+    .saleacre-dot-tooltip {
+      background: rgba(15, 57, 87, 0.94) !important;
+      color: #FFFFFF !important;
+      border: 0 !important;
+      border-radius: 10px !important;
+      padding: 6px 10px !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24) !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      font-size: 11px !important;
+      line-height: 1.3 !important;
+    }
+    .saleacre-dot-tooltip .saleacre-tip-meta {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: #A7D0DE;
+      margin-top: 2px;
+    }
+    .saleacre-dot-tooltip::before {
+      border-top-color: rgba(15, 57, 87, 0.94) !important;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -598,8 +654,16 @@
       <div class="relative rounded-3xl overflow-hidden border border-wada shadow-md bg-wada-tinted h-[56vh] min-h-[400px] lg:h-[64vh]">
         <div id="main-map" class="w-full h-full"></div>
 
+        <!-- Compact Dynamic Dot Legend -->
+        <div class="absolute top-3 left-3 z-[450] glass-panel border border-wada rounded-full px-3 py-1.5 shadow-sm flex items-center gap-3 text-[10px] font-semibold text-wada-ink">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#C84B28"></span>Villa</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#0F3957"></span>Penthouse</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#2A7D62"></span>Acreage</span>
+          <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#B07D2B"></span>Commercial</span>
+        </div>
+
         <div ng-if="mapCtrl.selectedProp" class="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-96 z-[500] glass-panel border border-wada rounded-2xl p-4 shadow-xl">
-          <button type="button" ng-click="mapCtrl.selectedProp = null" aria-label="Close preview"
+          <button type="button" ng-click="mapCtrl.clearSelectedProp()" aria-label="Close preview"
             class="absolute top-3 right-3 w-8 h-8 rounded-full bg-wada-tinted text-wada-ink flex items-center justify-center">
             <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
           </button>
@@ -1581,26 +1645,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
   <!-- SaleAcre Modular AngularJS Application -->
-  <script src="src/config/app.config.js?v=2.3.0"></script>
-  <script src="src/i18n/translations.js?v=2.3.0"></script>
-  <script src="src/services/validation.service.js?v=2.3.0"></script>
-  <script src="src/services/cache.service.js?v=2.3.0"></script>
-  <script src="src/services/supabase.service.js?v=2.3.0"></script>
-  <script src="src/services/property.service.js?v=2.3.0"></script>
-  <script src="src/services/map.service.js?v=2.3.0"></script>
-  <script src="src/services/three.service.js?v=2.3.0"></script>
-  <script src="src/controllers/main.controller.js?v=2.3.0"></script>
-  <script src="src/controllers/explore.controller.js?v=2.3.0"></script>
-  <script src="src/controllers/map.controller.js?v=2.3.0"></script>
-  <script src="src/controllers/sell.controller.js?v=2.3.0"></script>
-  <script src="src/controllers/auth.controller.js?v=2.3.0"></script>
-  <script src="src/controllers/admin.controller.js?v=2.3.0"></script>
-  <script src="src/app.module.js?v=2.3.0"></script>
+  <script src="src/config/app.config.js?v=2.4.0"></script>
+  <script src="src/i18n/translations.js?v=2.4.0"></script>
+  <script src="src/services/validation.service.js?v=2.4.0"></script>
+  <script src="src/services/cache.service.js?v=2.4.0"></script>
+  <script src="src/services/supabase.service.js?v=2.4.0"></script>
+  <script src="src/services/property.service.js?v=2.4.0"></script>
+  <script src="src/services/map.service.js?v=2.4.0"></script>
+  <script src="src/services/three.service.js?v=2.4.0"></script>
+  <script src="src/controllers/main.controller.js?v=2.4.0"></script>
+  <script src="src/controllers/explore.controller.js?v=2.4.0"></script>
+  <script src="src/controllers/map.controller.js?v=2.4.0"></script>
+  <script src="src/controllers/sell.controller.js?v=2.4.0"></script>
+  <script src="src/controllers/auth.controller.js?v=2.4.0"></script>
+  <script src="src/controllers/admin.controller.js?v=2.4.0"></script>
+  <script src="src/app.module.js?v=2.4.0"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.3.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=2.4.0').catch(function () {});
       });
     }
   </script>

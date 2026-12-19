@@ -1,20 +1,57 @@
 (function () {
   'use strict';
 
+  var TYPOLOGY_COLORS = {
+    villa: '#C84B28',
+    tower: '#0F3957',
+    estate: '#2A7D62',
+    commercial: '#B07D2B'
+  };
+
   angular.module('saleacre.map', ['saleacre.config', 'saleacre.cache'])
     .service('MapService', ['$window', '$http', '$q', 'AppConfig', 'CacheService', function ($window, $http, $q, AppConfig, CacheService) {
       var mainMap = null;
       var mainTileLayer = null;
       var mainMarkers = [];
+      var markerById = {};
+      var activeMarkerId = null;
+      var hasAutoFitted = false;
       var pickerMap = null;
       var pickerTileLayer = null;
       var pickerMarker = null;
 
       function buildTileUrl(style) {
         var cb = CacheService.getTileCacheToken();
-        var s = style || 'voyager';
+        var s = style || 'light_all';
         return AppConfig.TILE_PROXY_URL + '?style=' + encodeURIComponent(s) + '&z={z}&x={x}&y={y}&cb=' + encodeURIComponent(cb);
       }
+
+      function escapeText(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function createDotIcon(L, prop, isActive) {
+        var color = TYPOLOGY_COLORS[prop.typology] || '#0F3957';
+        var cls = 'saleacre-map-dot' + (isActive ? ' is-active' : '');
+        var html = '<div class="' + cls + '" style="--dot-color:' + color + '" id="dot-' + escapeText(prop.id) + '">' +
+          '<span class="saleacre-dot-pulse"></span>' +
+          '<span class="saleacre-dot-core"></span>' +
+          '</div>';
+        return L.divIcon({
+          className: 'saleacre-dot-icon',
+          html: html,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+      }
+
+      this.getTypologyColor = function (typology) {
+        return TYPOLOGY_COLORS[typology] || '#0F3957';
+      };
 
       this.searchLocations = function (query) {
         var q = String(query || '').trim();
@@ -68,42 +105,69 @@
         return mainMap;
       };
 
+      this.setActiveMarker = function (propId) {
+        var L = $window.L;
+        activeMarkerId = propId || null;
+        if (!L) return;
+        Object.keys(markerById).forEach(function (id) {
+          var entry = markerById[id];
+          if (entry && entry.marker && entry.prop) {
+            var active = id === activeMarkerId;
+            entry.marker.setIcon(createDotIcon(L, entry.prop, active));
+            entry.marker.setZIndexOffset(active ? 500 : 0);
+          }
+        });
+      };
+
       this.renderMainMarkers = function (properties, formatPriceFn, onSelect) {
+        var self = this;
         var L = $window.L;
         if (!mainMap || !L) return;
 
         mainMarkers.forEach(function (m) { mainMap.removeLayer(m); });
         mainMarkers = [];
+        markerById = {};
 
         (properties || []).forEach(function (prop) {
-          var pinEl = $window.document.createElement('div');
-          pinEl.className = 'wada-map-pin';
-          pinEl.id = 'pin-' + prop.id;
-          pinEl.textContent = formatPriceFn(prop.price_cr);
+          var isActive = prop.id === activeMarkerId;
+          var marker = L.marker([prop.lat, prop.lng], {
+            icon: createDotIcon(L, prop, isActive),
+            zIndexOffset: isActive ? 500 : 0
+          }).addTo(mainMap);
 
-          var icon = L.divIcon({
-            className: 'custom-wada-div-icon',
-            html: pinEl.outerHTML,
-            iconSize: [0, 0]
+          var tooltipHtml = '<strong>' + escapeText(prop.title) + '</strong>' +
+            '<span class="saleacre-tip-meta">' + escapeText(formatPriceFn(prop.price_cr)) + ' · ' + escapeText(prop.city || '') + '</span>';
+          marker.bindTooltip(tooltipHtml, {
+            direction: 'top',
+            offset: [0, -10],
+            opacity: 0.96,
+            className: 'saleacre-dot-tooltip'
           });
-          var marker = L.marker([prop.lat, prop.lng], { icon: icon }).addTo(mainMap);
+
           marker.on('click', function () {
+            self.setActiveMarker(prop.id);
             if (typeof onSelect === 'function') onSelect(prop);
           });
           mainMarkers.push(marker);
+          markerById[prop.id] = { marker: marker, prop: prop };
         });
+
+        if (!hasAutoFitted && mainMarkers.length > 0) {
+          hasAutoFitted = true;
+          this.fitAllMarkers();
+        }
       };
 
       this.focusLocation = function (lat, lng, zoom) {
         if (!mainMap) return;
-        mainMap.flyTo([lat, lng], zoom || 12, { duration: 0.75 });
+        mainMap.flyTo([lat, lng], zoom || 12, { duration: 0.7 });
       };
 
       this.fitAllMarkers = function () {
         var L = $window.L;
         if (!mainMap || !L || mainMarkers.length === 0) return;
         var grp = L.featureGroup(mainMarkers);
-        mainMap.fitBounds(grp.getBounds().pad(0.22), { animate: true, duration: 0.6 });
+        mainMap.fitBounds(grp.getBounds().pad(0.24), { animate: true, duration: 0.55, maxZoom: 12 });
       };
 
       this.invalidateMainMap = function () {
@@ -138,9 +202,10 @@
         }).addTo(pickerMap);
 
         var pinIcon = L.divIcon({
-          className: 'custom-wada-div-icon',
-          html: '<div class="wada-map-pin active"><span class="material-symbols-outlined" style="font-size:14px">location_on</span> Pin</div>',
-          iconSize: [0, 0]
+          className: 'saleacre-dot-icon',
+          html: '<div class="saleacre-map-dot is-active" style="--dot-color:#C84B28"><span class="saleacre-dot-pulse"></span><span class="saleacre-dot-core"></span></div>',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
         });
 
         pickerMarker = L.marker(startCoords, { icon: pinIcon, draggable: true }).addTo(pickerMap);
