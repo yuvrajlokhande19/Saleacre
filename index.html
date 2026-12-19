@@ -126,7 +126,11 @@
       color: var(--ink-primary);
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
       overflow-x: hidden;
-      transition: background-color 0.28s ease, color 0.28s ease;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+    button, a, select, input, textarea {
+      touch-action: manipulation;
     }
     [ng-cloak] { display: none !important; }
     .material-symbols-outlined {
@@ -153,8 +157,16 @@
     .border-wada { border-color: var(--border-subtle); }
     .glass-panel {
       background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transform: translateZ(0);
+    }
+    @keyframes viewReveal {
+      from { opacity: 0.72; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    main > section:not(.ng-hide) {
+      animation: viewReveal 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     [data-theme="dark"] .bg-wada-ink {
       background-color: #183249;
@@ -168,7 +180,10 @@
       color: var(--ink-primary);
     }
     .property-card {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      content-visibility: auto;
+      contain-intrinsic-size: 360px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      will-change: transform;
     }
     .property-card:hover {
       transform: translateY(-4px);
@@ -212,13 +227,14 @@
 
   <!-- TOP NAVIGATION HEADER -->
   <header class="sticky top-0 z-40 glass-panel border-b border-wada">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Brand Identity (BG-Removed Logo) -->
-      <button type="button" ng-click="main.switchView('explore')" class="flex items-center gap-2.5 group focus:outline-none min-h-[44px]">
-        <img src="assets/brand/saleacre-mark.webp" alt="SaleAcre emblem" class="w-9 h-9 object-contain transition-transform duration-300 group-hover:scale-105" />
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
+      <!-- Brand Identity (Compact on phone to prevent collision) -->
+      <button type="button" ng-click="main.switchView('explore')" class="flex items-center gap-2 sm:gap-2.5 group focus:outline-none min-h-[44px] shrink-0">
+        <img src="assets/brand/saleacre-mark.webp" alt="SaleAcre emblem" decoding="async" fetchpriority="high"
+          class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105" />
         <div class="text-left leading-none">
-          <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-wada-ink">SaleAcre</span>
-          <span class="block font-mono text-[9px] uppercase tracking-[0.2em] text-wada-muted mt-0.5">{{ 'brand.tagline' | t }}</span>
+          <span class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-wada-ink whitespace-nowrap">SaleAcre</span>
+          <span class="hidden sm:block font-mono text-[9px] uppercase tracking-[0.2em] text-wada-muted mt-0.5 whitespace-nowrap">{{ 'brand.tagline' | t }}</span>
         </div>
       </button>
 
@@ -226,67 +242,68 @@
       <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-wada-tinted/75 border border-wada">
         <button type="button" ng-click="main.switchView('explore')"
           ng-class="main.activeView === 'explore' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
-          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.explore' | t }}</button>
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap">{{ 'nav.explore' | t }}</button>
         <button type="button" ng-click="main.switchView('map')"
           ng-class="main.activeView === 'map' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
-          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.map' | t }}</button>
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap">{{ 'nav.map' | t }}</button>
         <button type="button" ng-click="main.switchView('sell')"
           ng-class="main.activeView === 'sell' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
-          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all">{{ 'nav.sell' | t }}</button>
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap">{{ 'nav.sell' | t }}</button>
         <button type="button" ng-click="main.switchView('saved')"
           ng-class="main.activeView === 'saved' ? 'bg-wada-ink shadow-sm' : 'text-wada-ink hover:bg-wada-surface/70'"
-          class="px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1.5">
+          class="px-4 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
           <span>{{ 'nav.saved' | t }}</span>
           <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-wada-accent text-white">{{ main.favoriteIds.length }}</span>
         </button>
         <a href="./admin/" ng-if="main.profile && main.profile.role === 'admin'"
-          class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all flex items-center gap-1 text-wada-accent hover:bg-wada-surface/70">
+          class="px-4 py-1.5 rounded-full text-sm font-semibold transition-colors flex items-center gap-1 text-wada-accent hover:bg-wada-surface/70 whitespace-nowrap">
           <span class="material-symbols-outlined text-base" aria-hidden="true">shield_person</span>
           <span>{{ 'nav.admin' | t }}</span>
         </a>
       </nav>
 
       <!-- Utility Controls: Language, Currency, Settings, Auth -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
         <!-- Language Switcher (English / Marathi) -->
-        <div class="flex items-center rounded-full bg-wada-surface border border-wada p-0.5 text-xs font-semibold">
+        <div class="flex items-center rounded-full bg-wada-surface border border-wada p-0.5 text-[11px] sm:text-xs font-semibold shrink-0">
           <button type="button" ng-click="main.setLang('en')"
             ng-class="main.lang === 'en' ? 'bg-wada-ink' : 'text-wada-ink'"
-            class="px-2 py-1 rounded-full transition-colors min-h-[30px]">EN</button>
+            class="px-2 py-1 rounded-full transition-colors min-h-[30px] whitespace-nowrap">EN</button>
           <button type="button" ng-click="main.setLang('mr')"
             ng-class="main.lang === 'mr' ? 'bg-wada-ink' : 'text-wada-ink'"
-            class="px-2 py-1 rounded-full transition-colors min-h-[30px]">मराठी</button>
+            class="px-2 py-1 rounded-full transition-colors min-h-[30px] whitespace-nowrap">मराठी</button>
         </div>
 
         <!-- Currency Toggle -->
         <button type="button" ng-click="main.toggleCurrency()"
-          class="hidden sm:inline-flex px-2.5 py-1.5 rounded-full text-xs font-mono font-bold bg-wada-surface border border-wada text-wada-ink hover:bg-wada-tinted transition-colors">
+          class="hidden sm:inline-flex px-2.5 py-1.5 rounded-full text-xs font-mono font-bold bg-wada-surface border border-wada text-wada-ink hover:bg-wada-tinted transition-colors whitespace-nowrap">
           {{ main.currencyMode === 'INR' ? '₹ INR' : '$ USD' }}
         </button>
 
-        <!-- Profile & App Settings Button (Replaces Header Reload Button) -->
+        <!-- Profile & App Settings Button (hidden on phone below lg where bottom nav has Settings, shown on sm+ or compact) -->
         <button type="button" ng-click="main.switchView('settings')" title="{{ 'nav.settings' | t }}" aria-label="{{ 'nav.settings' | t }}"
           ng-class="main.activeView === 'settings' ? 'bg-wada-ink' : 'bg-wada-surface text-wada-ink hover:bg-wada-tinted'"
-          class="w-9 h-9 rounded-full border border-wada flex items-center justify-center transition-colors">
+          class="hidden sm:flex w-9 h-9 rounded-full border border-wada items-center justify-center transition-colors shrink-0">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">settings</span>
         </button>
 
         <!-- Unified Auth Button -->
-        <button type="button" ng-if="!main.session" ng-click="main.switchView('auth')"
-          class="px-3.5 py-2 rounded-full bg-wada-accent text-white text-xs font-semibold shadow-sm min-h-[36px] flex items-center gap-1.5">
+        <button type="button" ng-if="!main.session" ng-click="main.switchView('auth')" aria-label="{{ 'nav.signin' | t }}"
+          class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-wada-accent text-white text-xs font-semibold shadow-sm min-h-[36px] flex items-center gap-1.5 whitespace-nowrap shrink-0">
           <span class="material-symbols-outlined text-base" aria-hidden="true">login</span>
-          <span>{{ 'nav.signin' | t }}</span>
+          <span class="hidden min-[380px]:inline">{{ 'nav.signin' | t }}</span>
         </button>
 
-        <div ng-if="main.session" class="flex items-center gap-1.5">
+        <div ng-if="main.session" class="flex items-center gap-1.5 shrink-0">
           <button type="button" ng-click="main.switchView(main.profile && main.profile.role === 'admin' ? 'admin' : 'saved')"
-            class="px-3 py-1.5 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink flex items-center gap-1.5">
+            aria-label="Account profile"
+            class="w-9 h-9 sm:w-auto sm:px-3 sm:py-1.5 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink flex items-center justify-center gap-1.5 shrink-0">
             <span class="material-symbols-outlined text-base text-wada-accent" aria-hidden="true">verified_user</span>
             <span class="hidden sm:inline max-w-[110px] truncate">{{ main.profile.full_name || main.session.user.email }}</span>
-            <span class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-wada-tinted text-wada-ink">{{ ('role.' + (main.profile.role || 'citizen')) | t }}</span>
+            <span class="hidden sm:inline font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-wada-tinted text-wada-ink">{{ ('role.' + (main.profile.role || 'citizen')) | t }}</span>
           </button>
           <button type="button" ng-click="main.signOut()" title="{{ 'nav.signout' | t }}" aria-label="{{ 'nav.signout' | t }}"
-            class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center hover:bg-wada-tinted">
+            class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center hover:bg-wada-tinted shrink-0">
             <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
           </button>
         </div>
@@ -320,12 +337,12 @@
             <!-- Dynamic Property & Place Search -->
             <div class="relative mb-4">
               <span class="material-symbols-outlined text-xl text-wada-muted absolute left-3.5 top-3.5 pointer-events-none" aria-hidden="true">search</span>
-              <input type="search" ng-model="explore.searchQuery" ng-change="explore.onSearchChange()"
+              <input id="explore-search" type="search" ng-model="explore.searchQuery" ng-model-options="{ debounce: 180 }" ng-change="explore.onSearchChange()"
                 placeholder="{{ 'hero.searchPlaceholder' | t }}"
                 class="w-full pl-11 pr-4 py-3 rounded-2xl bg-wada-canvas border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
 
               <div ng-if="explore.placeSuggestions.length > 0" class="mt-2 rounded-2xl bg-wada-surface border border-wada shadow-lg overflow-hidden divide-y divide-black/5">
-                <button type="button" ng-repeat="place in explore.placeSuggestions" ng-click="explore.jumpToPlaceOnMap(place, main)"
+                <button type="button" ng-repeat="place in explore.placeSuggestions track by $index" ng-click="explore.jumpToPlaceOnMap(place, main)"
                   class="w-full text-left px-4 py-2.5 text-xs hover:bg-wada-tinted flex items-center justify-between gap-2 transition-colors">
                   <span class="flex items-center gap-2 min-w-0">
                     <span class="material-symbols-outlined text-base text-wada-accent shrink-0" aria-hidden="true">location_on</span>
@@ -361,11 +378,11 @@
               <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">{{ 'stats.listings' | t }}</div>
             </div>
             <div>
-              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ explore.uniqueCitiesCount(main.properties) }}</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-ink">{{ main.stats.cities }}</div>
               <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">{{ 'stats.cities' | t }}</div>
             </div>
             <div>
-              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-accent">{{ explore.totalAcres(main.properties) }}</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-wada-accent">{{ main.stats.acres }}</div>
               <div class="font-mono text-[10px] uppercase tracking-wider text-wada-muted">{{ 'stats.acres' | t }}</div>
             </div>
           </div>
@@ -376,6 +393,7 @@
           ng-if="main.featuredProp">
           <img ng-src="{{ main.featuredProp.primary_image_url || 'assets/properties/villa_alibaug.webp' }}"
             alt="{{ main.localize(main.featuredProp, 'title') || 'SaleAcre Featured Estate' }}"
+            decoding="async" fetchpriority="high"
             class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
 
@@ -471,8 +489,8 @@
         <article ng-repeat="prop in explore.filteredProperties(main.properties) track by prop.id"
           class="property-card bg-wada-surface rounded-3xl overflow-hidden border border-wada shadow-sm flex flex-col">
           <div class="relative aspect-[16/10] bg-wada-tinted overflow-hidden cursor-pointer" ng-click="main.openModal(prop, 'photo')">
-            <img ng-src="{{ prop.primary_image_url }}" alt="{{ main.localize(prop, 'title') }}" loading="lazy"
-              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+            <img ng-src="{{ prop.primary_image_url }}" alt="{{ main.localize(prop, 'title') }}" loading="lazy" decoding="async"
+              class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full glass-panel border border-wada font-mono text-[10px] uppercase font-bold text-wada-ink">
               {{ prop.typology }}
             </span>
@@ -1541,7 +1559,7 @@
         </button>
       </div>
       <div class="bg-black">
-        <video src="assets/brand/saleacre-intro.mp4" controls playsinline preload="metadata" class="w-full max-h-[70vh] mx-auto"></video>
+        <video ng-attr-src="{{ main.showBrandFilm ? 'assets/brand/saleacre-intro.mp4' : undefined }}" controls playsinline preload="none" class="w-full max-h-[70vh] mx-auto"></video>
       </div>
     </div>
   </div>
@@ -1599,26 +1617,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
   <!-- SaleAcre Modular AngularJS Application -->
-  <script src="src/config/app.config.js?v=2.2.0"></script>
-  <script src="src/i18n/translations.js?v=2.2.0"></script>
-  <script src="src/services/validation.service.js?v=2.2.0"></script>
-  <script src="src/services/cache.service.js?v=2.2.0"></script>
-  <script src="src/services/supabase.service.js?v=2.2.0"></script>
-  <script src="src/services/property.service.js?v=2.2.0"></script>
-  <script src="src/services/map.service.js?v=2.2.0"></script>
-  <script src="src/services/three.service.js?v=2.2.0"></script>
-  <script src="src/controllers/main.controller.js?v=2.2.0"></script>
-  <script src="src/controllers/explore.controller.js?v=2.2.0"></script>
-  <script src="src/controllers/map.controller.js?v=2.2.0"></script>
-  <script src="src/controllers/sell.controller.js?v=2.2.0"></script>
-  <script src="src/controllers/auth.controller.js?v=2.2.0"></script>
-  <script src="src/controllers/admin.controller.js?v=2.2.0"></script>
-  <script src="src/app.module.js?v=2.2.0"></script>
+  <script src="src/config/app.config.js?v=2.2.1"></script>
+  <script src="src/i18n/translations.js?v=2.2.1"></script>
+  <script src="src/services/validation.service.js?v=2.2.1"></script>
+  <script src="src/services/cache.service.js?v=2.2.1"></script>
+  <script src="src/services/supabase.service.js?v=2.2.1"></script>
+  <script src="src/services/property.service.js?v=2.2.1"></script>
+  <script src="src/services/map.service.js?v=2.2.1"></script>
+  <script src="src/services/three.service.js?v=2.2.1"></script>
+  <script src="src/controllers/main.controller.js?v=2.2.1"></script>
+  <script src="src/controllers/explore.controller.js?v=2.2.1"></script>
+  <script src="src/controllers/map.controller.js?v=2.2.1"></script>
+  <script src="src/controllers/sell.controller.js?v=2.2.1"></script>
+  <script src="src/controllers/auth.controller.js?v=2.2.1"></script>
+  <script src="src/controllers/admin.controller.js?v=2.2.1"></script>
+  <script src="src/app.module.js?v=2.2.1"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.2.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=2.2.1').catch(function () {});
       });
     }
   </script>

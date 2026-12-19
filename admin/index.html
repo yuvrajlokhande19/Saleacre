@@ -82,7 +82,9 @@
       color: var(--ink-primary);
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
+    button, a, select, input, textarea { touch-action: manipulation; }
     [ng-cloak] { display: none !important; }
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
     .bg-wada-canvas { background-color: var(--bg-canvas); }
@@ -103,35 +105,35 @@
 
   <!-- ADMIN HEADER -->
   <header class="sticky top-0 z-40 glass-panel border-b border-wada">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="../index.html" class="flex items-center gap-2.5 group">
-          <img src="../assets/brand/saleacre-mark.webp" alt="SaleAcre emblem" class="w-9 h-9 object-contain" />
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="../index.html" class="flex items-center gap-2 sm:gap-2.5 group min-h-[44px]">
+          <img src="../assets/brand/saleacre-mark.webp" alt="SaleAcre emblem" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain" />
           <div class="leading-none">
-            <span class="font-serif text-xl font-bold text-wada-ink">SaleAcre</span>
-            <span class="block font-mono text-[9px] uppercase tracking-[0.2em] text-wada-accent mt-0.5">Admin Portal · /admin</span>
+            <span class="font-serif text-lg sm:text-xl font-bold text-wada-ink whitespace-nowrap">SaleAcre</span>
+            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-[0.2em] text-wada-accent mt-0.5 whitespace-nowrap">Admin Portal · /admin</span>
           </div>
         </a>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div class="flex items-center rounded-full bg-wada-surface border border-wada p-0.5 text-xs font-semibold">
-          <button type="button" ng-click="main.setLang('en')" ng-class="main.lang === 'en' ? 'bg-wada-ink' : 'text-wada-ink'" class="px-2 py-1 rounded-full">EN</button>
-          <button type="button" ng-click="main.setLang('mr')" ng-class="main.lang === 'mr' ? 'bg-wada-ink' : 'text-wada-ink'" class="px-2 py-1 rounded-full">मराठी</button>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center rounded-full bg-wada-surface border border-wada p-0.5 text-[11px] sm:text-xs font-semibold shrink-0">
+          <button type="button" ng-click="main.setLang('en')" ng-class="main.lang === 'en' ? 'bg-wada-ink' : 'text-wada-ink'" class="px-2 py-1 rounded-full whitespace-nowrap">EN</button>
+          <button type="button" ng-click="main.setLang('mr')" ng-class="main.lang === 'mr' ? 'bg-wada-ink' : 'text-wada-ink'" class="px-2 py-1 rounded-full whitespace-nowrap">मराठी</button>
         </div>
 
         <button type="button" ng-click="main.setThemeMode(main.resolvedDark ? 'light' : 'dark')" aria-label="Toggle Dark Mode"
-          class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center">
+          class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ main.resolvedDark ? 'light_mode' : 'dark_mode' }}</span>
         </button>
 
-        <a href="../index.html" class="px-3.5 py-2 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted flex items-center gap-1.5">
+        <a href="../index.html" aria-label="Marketplace" class="px-2.5 sm:px-3.5 py-2 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted flex items-center gap-1.5 shrink-0">
           <span class="material-symbols-outlined text-base" aria-hidden="true">storefront</span>
           <span class="hidden sm:inline">Marketplace</span>
         </a>
 
         <button type="button" ng-if="main.session" ng-click="main.signOut()" aria-label="Sign Out"
-          class="px-3 py-2 rounded-full bg-wada-accent text-white text-xs font-semibold flex items-center gap-1">
+          class="px-2.5 sm:px-3 py-2 rounded-full bg-wada-accent text-white text-xs font-semibold flex items-center gap-1 shrink-0">
           <span class="material-symbols-outlined text-base" aria-hidden="true">logout</span>
           <span class="hidden sm:inline">{{ 'nav.signout' | t }}</span>
         </button>
@@ -439,20 +441,20 @@
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 
-  <script src="../src/config/app.config.js?v=2.2.0"></script>
-  <script src="../src/i18n/translations.js?v=2.2.0"></script>
-  <script src="../src/services/validation.service.js?v=2.2.0"></script>
-  <script src="../src/services/cache.service.js?v=2.2.0"></script>
-  <script src="../src/services/supabase.service.js?v=2.2.0"></script>
-  <script src="../src/services/property.service.js?v=2.2.0"></script>
-  <script src="../src/services/map.service.js?v=2.2.0"></script>
-  <script src="../src/services/three.service.js?v=2.2.0"></script>
-  <script src="../src/controllers/main.controller.js?v=2.2.0"></script>
-  <script src="../src/controllers/explore.controller.js?v=2.2.0"></script>
-  <script src="../src/controllers/map.controller.js?v=2.2.0"></script>
-  <script src="../src/controllers/sell.controller.js?v=2.2.0"></script>
-  <script src="../src/controllers/auth.controller.js?v=2.2.0"></script>
-  <script src="../src/controllers/admin.controller.js?v=2.2.0"></script>
-  <script src="../src/app.module.js?v=2.2.0"></script>
+  <script src="../src/config/app.config.js?v=2.2.1"></script>
+  <script src="../src/i18n/translations.js?v=2.2.1"></script>
+  <script src="../src/services/validation.service.js?v=2.2.1"></script>
+  <script src="../src/services/cache.service.js?v=2.2.1"></script>
+  <script src="../src/services/supabase.service.js?v=2.2.1"></script>
+  <script src="../src/services/property.service.js?v=2.2.1"></script>
+  <script src="../src/services/map.service.js?v=2.2.1"></script>
+  <script src="../src/services/three.service.js?v=2.2.1"></script>
+  <script src="../src/controllers/main.controller.js?v=2.2.1"></script>
+  <script src="../src/controllers/explore.controller.js?v=2.2.1"></script>
+  <script src="../src/controllers/map.controller.js?v=2.2.1"></script>
+  <script src="../src/controllers/sell.controller.js?v=2.2.1"></script>
+  <script src="../src/controllers/auth.controller.js?v=2.2.1"></script>
+  <script src="../src/controllers/admin.controller.js?v=2.2.1"></script>
+  <script src="../src/app.module.js?v=2.2.1"></script>
 </body>
 </html>

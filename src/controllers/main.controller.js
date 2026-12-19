@@ -26,6 +26,7 @@
 
         vm.properties = [];
         vm.approvedCount = 0;
+        vm.stats = { cities: 0, acres: '0.0' };
         vm.featuredProp = null;
         vm.savedPropsList = [];
         vm.propertiesLoading = true;
@@ -245,14 +246,24 @@
           }
           vm.activeView = viewName;
           $scope.$broadcast('saleacre:viewChanged', viewName);
-          $timeout(function () {
-            $window.scrollTo({ top: 0, behavior: 'smooth' });
-          }, 20);
+          if ($window.scrollY > 24) {
+            $window.scrollTo(0, 0);
+          }
         };
 
         vm.recomputePropertyCaches = function () {
           var approved = (vm.properties || []).filter(function (p) { return p.status === 'approved'; });
+          var citySet = {};
+          var acresSum = 0;
+          approved.forEach(function (p) {
+            if (p.city) citySet[p.city] = true;
+            acresSum += (Number(p.acres) || 0);
+          });
           vm.approvedCount = approved.length;
+          vm.stats = {
+            cities: Object.keys(citySet).length,
+            acres: acresSum.toFixed(1)
+          };
           vm.featuredProp = approved.length > 0 ? approved[0] : null;
           vm.savedPropsList = (vm.properties || []).filter(function (p) {
             return vm.favoriteIds.indexOf(p.id) !== -1;

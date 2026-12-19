@@ -46,12 +46,21 @@
         var el = $window.document.getElementById(containerId);
         if (!el) return null;
 
-        mainMap = L.map(el, { zoomControl: false, attributionControl: true }).setView([19.2, 75.8], 6);
+        mainMap = L.map(el, {
+          zoomControl: false,
+          attributionControl: true,
+          preferCanvas: true,
+          fadeAnimation: true,
+          zoomAnimation: true
+        }).setView([19.2, 75.8], 6);
         L.control.zoom({ position: 'topright' }).addTo(mainMap);
 
         mainTileLayer = L.tileLayer(buildTileUrl(tileStyle), {
           attribution: AppConfig.CARTO_ATTRIBUTION,
           maxZoom: 19,
+          updateWhenZooming: false,
+          updateWhenIdle: true,
+          keepBuffer: 4,
           crossOrigin: 'anonymous'
         }).addTo(mainMap);
 
@@ -114,10 +123,17 @@
         if (!el) return null;
 
         var startCoords = [initialLat || 20.7453, initialLng || 78.6022];
-        pickerMap = L.map(el, { zoomControl: true, attributionControl: true }).setView(startCoords, 6);
+        pickerMap = L.map(el, {
+          zoomControl: true,
+          attributionControl: true,
+          preferCanvas: true
+        }).setView(startCoords, 6);
         pickerTileLayer = L.tileLayer(buildTileUrl(tileStyle), {
           attribution: AppConfig.CARTO_ATTRIBUTION,
           maxZoom: 19,
+          updateWhenZooming: false,
+          updateWhenIdle: true,
+          keepBuffer: 3,
           crossOrigin: 'anonymous'
         }).addTo(pickerMap);
 
