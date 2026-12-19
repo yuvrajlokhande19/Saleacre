@@ -2,8 +2,9 @@
   'use strict';
 
   angular.module('saleacre.controllers')
-    .controller('AdminCtrl', ['$scope', 'SupabaseService', 'PropertyService', function ($scope, SupabaseService, PropertyService) {
+    .controller('AdminCtrl', ['$scope', '$window', '$timeout', 'SupabaseService', 'PropertyService', function ($scope, $window, $timeout, SupabaseService, PropertyService) {
       var vm = this;
+      var charts = {};
 
       vm.activeTab = 'overview'; // 'overview' | 'properties' | 'brokers' | 'offers'
       vm.users = [];
@@ -32,6 +33,128 @@
 
       vm.setTab = function (tab) {
         vm.activeTab = tab;
+        if (tab === 'overview') {
+          $timeout(function () { vm.renderAnalyticsCharts(); }, 80);
+        }
+      };
+
+      vm.renderAnalyticsCharts = function () {
+        var Chart = $window.Chart;
+        var doc = $window.document;
+        if (!Chart || !doc) return;
+        var main = getMainCtrl();
+        var props = (main && main.properties) || [];
+        var brokers = (main && main.brokers) || [];
+        var isDark = !!(main && main.resolvedDark);
+        var textColor = isDark ? '#DCE8F0' : '#0F3957';
+        var gridColor = isDark ? 'rgba(167,208,222,0.12)' : 'rgba(15,57,87,0.08)';
+
+        function destroyChart(key) {
+          if (charts[key] && typeof charts[key].destroy === 'function') {
+            charts[key].destroy();
+            charts[key] = null;
+          }
+        }
+
+        // 1. Portfolio Value by Typology (Doughnut)
+        var typeEl = doc.getElementById('chart-typology');
+        if (typeEl) {
+          destroyChart('typology');
+          var typeTotals = { villa: 0, tower: 0, estate: 0, commercial: 0 };
+          props.forEach(function (p) {
+            var k = p.typology || 'villa';
+            typeTotals[k] = (typeTotals[k] || 0) + (Number(p.price_cr) || 0);
+          });
+          charts.typology = new Chart(typeEl.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Villas', 'Penthouses', 'Acreage', 'Commercial'],
+              datasets: [{
+                data: [typeTotals.villa, typeTotals.tower, typeTotals.estate, typeTotals.commercial],
+                backgroundColor: ['#0F3957', '#C84B28', '#5BA1B8', '#C7B494'],
+                borderWidth: 2,
+                borderColor: isDark ? '#112436' : '#FFFFFF',
+                hoverOffset: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '64%',
+              plugins: {
+                legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12, font: { family: 'Plus Jakarta Sans', size: 11 } } }
+              }
+            }
+          });
+        }
+
+        // 2. Broker Deal Volume (Bar)
+        var brokerEl = doc.getElementById('chart-brokers');
+        if (brokerEl && brokers.length > 0) {
+          destroyChart('brokers');
+          charts.brokers = new Chart(brokerEl.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: brokers.map(function (b) { return (b.full_name || '').split(' ')[0]; }),
+              datasets: [{
+                label: 'Deal Volume (₹ Cr)',
+                data: brokers.map(function (b) { return Number(b.total_volume_cr) || 0; }),
+                backgroundColor: ['#0F3957', '#C84B28', '#5BA1B8', '#C7B494'],
+                borderRadius: 12,
+                borderSkipped: false
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: textColor }, grid: { display: false } },
+                y: { ticks: { color: textColor }, grid: { color: gridColor } }
+              }
+            }
+          });
+        }
+
+        // 3. City Rate / Sq.Ft Benchmark (Horizontal Bar)
+        var cityEl = doc.getElementById('chart-city-rates');
+        if (cityEl && props.length > 0) {
+          destroyChart('cityRates');
+          var cityMap = {};
+          props.forEach(function (p) {
+            var c = p.city || 'Other';
+            var rate = vm.ratePerSqft(p);
+            if (!cityMap[c]) cityMap[c] = { sum: 0, count: 0 };
+            cityMap[c].sum += rate;
+            cityMap[c].count += 1;
+          });
+          var cities = Object.keys(cityMap);
+          var avgRates = cities.map(function (c) { return Math.round(cityMap[c].sum / cityMap[c].count); });
+          charts.cityRates = new Chart(cityEl.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: cities,
+              datasets: [{
+                label: 'Avg Rate (₹/sq.ft)',
+                data: avgRates,
+                backgroundColor: 'rgba(15, 57, 87, 0.82)',
+                hoverBackgroundColor: '#C84B28',
+                borderRadius: 10,
+                borderSkipped: false
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { ticks: { color: textColor }, grid: { display: false } }
+              }
+            }
+          });
+        }
       };
 
       vm.loadAdminData = function () {
@@ -48,6 +171,7 @@
             vm.users = results[0] || [];
             vm.loadingUsers = false;
             vm.metrics();
+            $timeout(function () { vm.renderAnalyticsCharts(); }, 120);
             $scope.$applyAsync();
           })
           .catch(function (err) {

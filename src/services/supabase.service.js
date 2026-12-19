@@ -183,21 +183,81 @@
         });
       };
 
+      this.compressImageForUpload = function (file) {
+        var deferred = $q.defer();
+        if (!file) {
+          deferred.resolve(null);
+          return deferred.promise;
+        }
+        // If already small WebP/JPEG/PNG under 1.2MB, upload directly for speed
+        if (file.size <= 1200 * 1024 && ['image/webp', 'image/jpeg', 'image/png'].indexOf(file.type) !== -1) {
+          deferred.resolve(file);
+          return deferred.promise;
+        }
+        var img = new $window.Image();
+        var reader = new $window.FileReader();
+        reader.onerror = function () { deferred.resolve(file); };
+        reader.onload = function (ev) {
+          img.onerror = function () { deferred.resolve(file); };
+          img.onload = function () {
+            try {
+              var maxDim = 1440;
+              var w = img.width;
+              var h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              var canvas = $window.document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              canvas.toBlob(function (blob) {
+                if (blob && blob.size > 0) {
+                  deferred.resolve(blob);
+                } else {
+                  deferred.resolve(file);
+                }
+              }, 'image/webp', 0.82);
+            } catch (err) {
+              deferred.resolve(file);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        return deferred.promise;
+      };
+
       this.uploadPropertyImage = function (file, userId) {
+        var self = this;
         var c = this.getClient();
         if (!c || !userId || !file) return $q.reject(new Error('Missing file or user session.'));
-        var ext = file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
-        var filePath = userId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-        return $q.when(
-          c.storage.from('property-images').upload(filePath, file, {
-            cacheControl: '3600',
-            upsert: false,
-            contentType: file.type
-          })
-        ).then(function (res) {
-          if (res.error) throw res.error;
-          var pub = c.storage.from('property-images').getPublicUrl(filePath);
-          return pub.data.publicUrl;
+
+        return self.compressImageForUpload(file).then(function (readyFile) {
+          var mime = (readyFile && readyFile.type) || file.type || 'image/webp';
+          if (['image/webp', 'image/jpeg', 'image/png'].indexOf(mime) === -1) {
+            mime = 'image/webp';
+          }
+          var ext = mime === 'image/png' ? 'png' : (mime === 'image/jpeg' ? 'jpg' : 'webp');
+          var filePath = userId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+          return $q.when(
+            c.storage.from('property-images').upload(filePath, readyFile, {
+              cacheControl: '3600',
+              upsert: true,
+              contentType: mime
+            })
+          ).then(function (res) {
+            if (res.error) throw res.error;
+            var pub = c.storage.from('property-images').getPublicUrl(filePath);
+            return pub.data.publicUrl;
+          });
         });
       };
     }]);

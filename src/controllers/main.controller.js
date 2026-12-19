@@ -14,7 +14,7 @@
         vm.isAdminPortal = isAdminPortal;
         vm.activeView = isAdminPortal ? 'admin' : 'explore';
         vm.activePalette = AppConfig.DEFAULT_PALETTE || 'wada-167';
-        vm.themeMode = AppConfig.DEFAULT_THEME_MODE || 'system'; // 'system' | 'light' | 'dark'
+        vm.themeMode = AppConfig.DEFAULT_THEME_MODE || 'light'; // 'light' (white default) | 'dark' | 'system'
         vm.resolvedDark = false;
         vm.currencyMode = 'INR';
         vm.lang = I18nService.getLang();
@@ -332,6 +332,7 @@
                 vm.inquiries = results[1] || [];
                 vm.recomputePropertyCaches();
                 if (prof && prof.role === 'admin') {
+                  vm.loadBrokers();
                   $scope.$broadcast('saleacre:viewChanged', 'admin');
                 }
                 $scope.$applyAsync();
@@ -515,7 +516,7 @@
           vm.loadUserContext(session);
         });
         vm.loadProperties(false);
-        vm.loadBrokers();
+        // Broker records are admin-only; loaded inside loadUserContext / AdminCtrl
       }
     ]);
 })();

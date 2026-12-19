@@ -4,10 +4,10 @@ describe('SaleAcre AngularJS Application Suite', function () {
   beforeEach(module('saleacreApp'));
 
   describe('Security & AppConfig', function () {
-    it('uses Vandar Blue & Ecru (wada-167) as default and hides private keys', inject(function (AppConfig) {
+    it('uses Vandar Blue & Ecru (wada-167) with light white default and hides private keys', inject(function (AppConfig) {
       var serialized = JSON.stringify(AppConfig);
       expect(AppConfig.DEFAULT_PALETTE).toBe('wada-167');
-      expect(AppConfig.DEFAULT_THEME_MODE).toBe('system');
+      expect(AppConfig.DEFAULT_THEME_MODE).toBe('light');
       expect(serialized).not.toContain('service_role');
       expect(serialized).not.toContain('cb1_');
       expect(AppConfig.TILE_PROXY_URL).toContain('/functions/v1/carto-tile-proxy');

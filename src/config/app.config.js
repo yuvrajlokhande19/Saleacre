@@ -3,14 +3,15 @@
 
   /**
    * Public runtime configuration for SaleAcre.
-   * Default palette: wada-167 (Vandar Blue & Ecru).
+   * Default theme mode: 'light' (pure white #FFFFFF default background).
+   * Default palette: wada-167 (Vandar Blue & Ecru accents).
    * Private keys (CARTO_API_KEY, service_role) remain exclusively in Supabase Secrets.
    */
   var SALEACRE_CONFIG = {
     APP_NAME: 'SaleAcre',
-    CACHE_VERSION: 'saleacre-v2.2.1',
+    CACHE_VERSION: 'saleacre-v2.3.0',
     DEFAULT_PALETTE: 'wada-167',
-    DEFAULT_THEME_MODE: 'system',
+    DEFAULT_THEME_MODE: 'light',
     SUPABASE_URL: 'https://najlxmsqbesdbghghjzo.supabase.co',
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_chKzj3zeUN6BI3YORQ2zkg_4rZotmJM',
     TILE_PROXY_URL: 'https://najlxmsqbesdbghghjzo.supabase.co/functions/v1/carto-tile-proxy',
@@ -27,10 +28,10 @@
         soft: '#A7D0DE',
         warm: '#C7B494',
         tileStyle: 'light_all',
-        skyMorning: 0xE4EFF3,
+        skyMorning: 0xFFFFFF,
         skySunset: 0xE2C1A8,
         skyNight: 0x0B1E2E,
-        ground: 0xCBD9DF
+        ground: 0xEBF1F4
       },
       'wada-084': {
         id: 'wada-084',
@@ -41,7 +42,7 @@
         soft: '#B5CFC0',
         warm: '#D9C49B',
         tileStyle: 'voyager',
-        skyMorning: 0xECE7DC,
+        skyMorning: 0xF7F4EE,
         skySunset: 0xE5C2A3,
         skyNight: 0x111E1B,
         ground: 0xD6CEBD
@@ -55,7 +56,7 @@
         soft: '#E3A795',
         warm: '#C9B596',
         tileStyle: 'voyager',
-        skyMorning: 0xF3EBE1,
+        skyMorning: 0xFAF6F1,
         skySunset: 0xE4BBA2,
         skyNight: 0x101B27,
         ground: 0xDDD0C0

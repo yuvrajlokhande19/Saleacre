@@ -40,9 +40,9 @@
         if (!check.valid) {
           return $q.reject({ validationErrors: check.errors, message: 'Please correct the highlighted form errors.' });
         }
-        var imgCheck = ValidationService.validateImageFile(imageFile);
-        if (!imgCheck.valid) {
-          return $q.reject({ validationErrors: imgCheck.errors, message: imgCheck.errors.image });
+        // Allow larger phone images to pass through client-side WebP compression in SupabaseService
+        if (imageFile && imageFile.type && ['image/webp', 'image/jpeg', 'image/png'].indexOf(imageFile.type) === -1) {
+          return $q.reject({ validationErrors: { image: 'Only WebP, JPEG, or PNG images are supported.' }, message: 'Only WebP, JPEG, or PNG images are supported.' });
         }
 
         var c = SupabaseService.getClient();

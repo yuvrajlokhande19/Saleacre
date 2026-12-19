@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>SaleAcre Admin — Governance &amp; Financial Control Center</title>
+  <title>SaleAcre Admin — Analytics, Brokers &amp; Governance</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0F3957" />
 
@@ -33,50 +33,32 @@
   </script>
 
   <style>
+    /* Default Pure White Canvas + Vandar Blue & Ecru Glassmorphism */
     :root, [data-palette="wada-167"] {
-      --bg-canvas: #F4F7F8;
-      --bg-surface: #FFFFFF;
-      --bg-tinted: #E4EDF0;
+      --bg-canvas: #FFFFFF;
+      --bg-surface: rgba(255, 255, 255, 0.72);
+      --bg-tinted: rgba(228, 237, 240, 0.62);
       --ink-primary: #0F3957;
-      --ink-secondary: #4D6575;
+      --ink-secondary: #486173;
       --accent-primary: #C84B28;
       --accent-primary-hover: #A53B1D;
-      --border-subtle: rgba(15, 57, 87, 0.14);
-      --glass-bg: rgba(244, 247, 248, 0.92);
-    }
-    [data-palette="wada-084"] {
-      --bg-canvas: #F7F4EE;
-      --bg-surface: #FFFFFF;
-      --bg-tinted: #EFE8D9;
-      --ink-primary: #1C2E28;
-      --ink-secondary: #5A645F;
-      --accent-primary: #B64F27;
-      --accent-primary-hover: #963E1C;
-      --border-subtle: rgba(28, 46, 40, 0.12);
-      --glass-bg: rgba(247, 244, 238, 0.92);
-    }
-    [data-palette="wada-279"] {
-      --bg-canvas: #FAF6F1;
-      --bg-surface: #FFFFFF;
-      --bg-tinted: #F1E5D8;
-      --ink-primary: #1B2D40;
-      --ink-secondary: #5C636B;
-      --accent-primary: #BA6922;
-      --accent-primary-hover: #995317;
-      --border-subtle: rgba(27, 45, 64, 0.12);
-      --glass-bg: rgba(250, 246, 241, 0.92);
+      --border-subtle: rgba(15, 57, 87, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-shadow: 0 18px 45px -18px rgba(15, 57, 87, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     [data-theme="dark"] {
-      --bg-canvas: #0A1824;
-      --bg-surface: #112436;
-      --bg-tinted: #183249;
+      --bg-canvas: #081520;
+      --bg-surface: rgba(17, 36, 54, 0.68);
+      --bg-tinted: rgba(24, 50, 73, 0.65);
       --ink-primary: #EFF5F8;
       --ink-secondary: #B4C8D6;
       --accent-primary: #E56B45;
       --accent-primary-hover: #C84B28;
       --border-subtle: rgba(167, 208, 222, 0.18);
-      --glass-bg: rgba(10, 24, 36, 0.92);
+      --glass-border: rgba(167, 208, 222, 0.22);
+      --glass-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
+
     html, body {
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
@@ -87,53 +69,121 @@
     button, a, select, input, textarea { touch-action: manipulation; }
     [ng-cloak] { display: none !important; }
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
-    .bg-wada-canvas { background-color: var(--bg-canvas); }
-    .bg-wada-surface { background-color: var(--bg-surface); }
-    .bg-wada-tinted { background-color: var(--bg-tinted); }
-    .bg-wada-ink { background-color: var(--ink-primary); color: var(--bg-canvas); }
-    .bg-wada-accent { background-color: var(--accent-primary); }
+
+    /* WebGL Background Stage */
+    #admin-webgl-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+    .glass-header {
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid var(--border-subtle);
+      transform: translateZ(0);
+    }
+
+    /* Tactile Bubble Pill Buttons */
+    .bubble-btn {
+      border-radius: 9999px;
+      padding: 0.55rem 1.05rem;
+      font-weight: 600;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, background-color 0.2s ease;
+      box-shadow: 0 6px 18px -6px rgba(15, 57, 87, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .bubble-btn:hover { transform: translateY(-2px) scale(1.02); }
+    .bubble-btn:active { transform: translateY(0) scale(0.96); }
+    .bubble-primary {
+      background: linear-gradient(135deg, #0F3957 0%, #1F5B82 100%);
+      color: #FFFFFF;
+    }
+    .bubble-accent {
+      background: linear-gradient(135deg, #C84B28 0%, #E06B46 100%);
+      color: #FFFFFF;
+    }
+    .bubble-glass {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+    }
+    .bubble-ok {
+      background: linear-gradient(135deg, #136F4A 0%, #1E9464 100%);
+      color: #FFFFFF;
+    }
+    .bubble-warn {
+      background: linear-gradient(135deg, #B45309 0%, #D97706 100%);
+      color: #FFFFFF;
+    }
+    .bubble-danger {
+      background: linear-gradient(135deg, #991B1B 0%, #DC2626 100%);
+      color: #FFFFFF;
+    }
+
     .text-wada-ink { color: var(--ink-primary); }
     .text-wada-muted { color: var(--ink-secondary); }
     .text-wada-accent { color: var(--accent-primary); }
     .border-wada { border-color: var(--border-subtle); }
-    .glass-panel { background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-    [data-theme="dark"] .bg-wada-ink { background-color: #183249; color: #EFF5F8; border: 1px solid rgba(167, 208, 222, 0.25); }
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { background-color: var(--bg-canvas); color: var(--ink-primary); }
+    .bg-wada-tinted { background-color: var(--bg-tinted); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
+      background-color: rgba(8, 21, 32, 0.72);
+      color: var(--ink-primary);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col" data-palette="wada-167" data-theme="light" ng-controller="MainCtrl as main" ng-cloak>
+<body class="min-h-screen flex flex-col relative" data-palette="wada-167" data-theme="light" ng-controller="MainCtrl as main" ng-cloak>
+
+  <!-- Live Three.js WebGL Ambient Glass Background -->
+  <div id="admin-webgl-bg" aria-hidden="true"></div>
 
   <!-- ADMIN HEADER -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-wada">
+  <header class="sticky top-0 z-40 glass-header">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
-      <div class="flex items-center gap-2 shrink-0">
-        <a href="../index.html" class="flex items-center gap-2 sm:gap-2.5 group min-h-[44px]">
-          <img src="../assets/brand/saleacre-mark.webp" alt="SaleAcre emblem" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain" />
-          <div class="leading-none">
-            <span class="font-serif text-lg sm:text-xl font-bold text-wada-ink whitespace-nowrap">SaleAcre</span>
-            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-[0.2em] text-wada-accent mt-0.5 whitespace-nowrap">Admin Portal · /admin</span>
-          </div>
-        </a>
-      </div>
+      <a href="../index.html" class="flex items-center gap-2 sm:gap-2.5 shrink-0 min-h-[44px]">
+        <img src="../assets/brand/saleacre-mark.webp" alt="SaleAcre emblem" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain" />
+        <div class="leading-none">
+          <span class="font-serif text-lg sm:text-xl font-bold text-wada-ink whitespace-nowrap">SaleAcre</span>
+          <span class="hidden sm:block font-mono text-[9px] uppercase tracking-[0.2em] text-wada-accent mt-0.5 whitespace-nowrap">Admin Portal · /admin</span>
+        </div>
+      </a>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="flex items-center rounded-full bg-wada-surface border border-wada p-0.5 text-[11px] sm:text-xs font-semibold shrink-0">
-          <button type="button" ng-click="main.setLang('en')" ng-class="main.lang === 'en' ? 'bg-wada-ink' : 'text-wada-ink'" class="px-2 py-1 rounded-full whitespace-nowrap">EN</button>
-          <button type="button" ng-click="main.setLang('mr')" ng-class="main.lang === 'mr' ? 'bg-wada-ink' : 'text-wada-ink'" class="px-2 py-1 rounded-full whitespace-nowrap">मराठी</button>
+        <div class="flex items-center rounded-full glass-card p-0.5 text-[11px] sm:text-xs font-semibold shrink-0">
+          <button type="button" ng-click="main.setLang('en')" ng-class="main.lang === 'en' ? 'bubble-primary !py-1 !px-2.5' : 'text-wada-ink px-2 py-1 rounded-full'" class="whitespace-nowrap">EN</button>
+          <button type="button" ng-click="main.setLang('mr')" ng-class="main.lang === 'mr' ? 'bubble-primary !py-1 !px-2.5' : 'text-wada-ink px-2 py-1 rounded-full'" class="whitespace-nowrap">मराठी</button>
         </div>
 
         <button type="button" ng-click="main.setThemeMode(main.resolvedDark ? 'light' : 'dark')" aria-label="Toggle Dark Mode"
-          class="w-9 h-9 rounded-full bg-wada-surface border border-wada text-wada-ink flex items-center justify-center shrink-0">
+          class="bubble-btn bubble-glass !p-2 w-9 h-9 shrink-0">
           <span class="material-symbols-outlined text-lg" aria-hidden="true">{{ main.resolvedDark ? 'light_mode' : 'dark_mode' }}</span>
         </button>
 
-        <a href="../index.html" aria-label="Marketplace" class="px-2.5 sm:px-3.5 py-2 rounded-full bg-wada-surface border border-wada text-xs font-semibold text-wada-ink hover:bg-wada-tinted flex items-center gap-1.5 shrink-0">
+        <a href="../index.html" aria-label="Marketplace" class="bubble-btn bubble-glass !px-2.5 sm:!px-3.5 shrink-0">
           <span class="material-symbols-outlined text-base" aria-hidden="true">storefront</span>
           <span class="hidden sm:inline">Marketplace</span>
         </a>
 
         <button type="button" ng-if="main.session" ng-click="main.signOut()" aria-label="Sign Out"
-          class="px-2.5 sm:px-3 py-2 rounded-full bg-wada-accent text-white text-xs font-semibold flex items-center gap-1 shrink-0">
+          class="bubble-btn bubble-accent !px-2.5 sm:!px-3.5 shrink-0">
           <span class="material-symbols-outlined text-base" aria-hidden="true">logout</span>
           <span class="hidden sm:inline">{{ 'nav.signout' | t }}</span>
         </button>
@@ -141,133 +191,180 @@
     </div>
   </header>
 
-  <main class="flex-1 w-full py-8">
+  <main class="relative z-10 flex-1 w-full py-6 sm:py-8">
 
     <!-- LOADING AUTH -->
-    <section ng-if="main.authLoading" class="max-w-md mx-auto px-4 py-16 text-center space-y-3">
-      <div class="font-mono text-xs uppercase text-wada-muted">Verifying Administrator Session...</div>
+    <section ng-if="main.authLoading" class="max-w-md mx-auto px-4 py-16 text-center">
+      <div class="glass-card rounded-3xl p-8 font-mono text-xs uppercase text-wada-muted">
+        Verifying Administrator Session...
+      </div>
     </section>
 
-    <!-- NON-ADMIN SIGNED-IN GUARD -->
+    <!-- NON-ADMIN GUARD -->
     <section ng-if="!main.authLoading && main.session && (!main.profile || main.profile.role !== 'admin')" class="max-w-md mx-auto px-4">
-      <div class="bg-wada-surface rounded-3xl border border-wada p-8 text-center space-y-4 shadow-md">
+      <div class="glass-card rounded-3xl p-8 text-center space-y-4">
         <span class="material-symbols-outlined text-4xl text-wada-accent" aria-hidden="true">gpp_maybe</span>
         <h1 class="font-serif text-xl font-bold text-wada-ink">Administrator Access Required</h1>
         <p class="text-xs text-wada-muted">
-          You are currently signed in as <strong>{{ main.session.user.email }}</strong> ({{ main.profile.role || 'citizen' }}). Sign out to sign in with an administrator account.
+          Signed in as <strong>{{ main.session.user.email }}</strong> ({{ main.profile.role || 'citizen' }}). Switch to an admin account to view brokers, users, and analytics.
         </p>
-        <div class="flex gap-2 justify-center">
-          <button type="button" ng-click="main.signOut()" class="px-4 py-2.5 rounded-xl bg-wada-accent text-white text-xs font-semibold">Sign Out &amp; Switch Account</button>
-          <a href="../index.html" class="px-4 py-2.5 rounded-xl bg-wada-tinted text-wada-ink text-xs font-semibold">Back to Site</a>
+        <div class="flex flex-wrap gap-2 justify-center">
+          <button type="button" ng-click="main.signOut()" class="bubble-btn bubble-accent">Sign Out &amp; Switch</button>
+          <a href="../index.html" class="bubble-btn bubble-glass">Back to Site</a>
         </div>
       </div>
     </section>
 
-    <!-- DEDICATED ADMIN SIGN-IN SCREEN -->
-    <section ng-if="!main.authLoading && !main.session" ng-controller="AuthCtrl as auth" class="max-w-md mx-auto px-4 pt-4">
-      <div class="bg-wada-surface rounded-3xl border border-wada shadow-md p-6 sm:p-8 space-y-5">
+    <!-- DEDICATED ADMIN SIGN-IN -->
+    <section ng-if="!main.authLoading && !main.session" ng-controller="AuthCtrl as auth" class="max-w-md mx-auto px-4 pt-6">
+      <div class="glass-card rounded-[32px] p-6 sm:p-8 space-y-5">
         <div class="flex items-center gap-3">
-          <img src="../assets/brand/saleacre-mark.webp" alt="SaleAcre" class="w-10 h-10 object-contain" />
+          <img src="../assets/brand/saleacre-mark.webp" alt="SaleAcre" class="w-11 h-11 object-contain" />
           <div>
-            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">Restricted Portal</span>
-            <h1 class="font-serif text-2xl font-bold text-wada-ink">SaleAcre Admin Sign In</h1>
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">Private Console</span>
+            <h1 class="font-serif text-2xl font-bold text-wada-ink">Admin Sign In</h1>
           </div>
         </div>
-        <p class="text-xs text-wada-muted">Sign in with your verified administrator credentials to manage listings, partner brokers, rates, commissions, and user roles.</p>
+        <p class="text-xs text-wada-muted">Access live WebGL analytics, broker &amp; user records, commissions, and property moderation.</p>
 
-        <div ng-if="auth.serverError" class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">{{ auth.serverError }}</div>
+        <div ng-if="auth.serverError" class="p-3 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">{{ auth.serverError }}</div>
 
         <form ng-submit="auth.submit()" novalidate class="space-y-4">
           <div>
             <label class="block font-mono text-[11px] uppercase text-wada-muted mb-1">{{ 'auth.email' | t }}</label>
             <input type="email" ng-model="auth.form.email" autocomplete="email" required placeholder="admin@example.com"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+              class="w-full px-4 py-2.5 rounded-2xl bg-white/80 border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[#0F3957]/30" />
             <p ng-if="auth.errors.email" class="text-xs text-red-700 mt-1">{{ auth.errors.email }}</p>
           </div>
           <div>
             <label class="block font-mono text-[11px] uppercase text-wada-muted mb-1">{{ 'auth.password' | t }}</label>
             <input type="password" ng-model="auth.form.password" autocomplete="current-password" required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-wada-canvas border border-wada text-sm text-wada-ink" />
+              class="w-full px-4 py-2.5 rounded-2xl bg-white/80 border border-wada text-sm text-wada-ink focus:outline-none focus:ring-2 focus:ring-[#0F3957]/30" />
             <p ng-if="auth.errors.password" class="text-xs text-red-700 mt-1">{{ auth.errors.password }}</p>
           </div>
-          <button type="submit" ng-disabled="auth.submitting"
-            class="w-full py-3 rounded-xl bg-wada-accent text-white font-semibold text-sm shadow-sm disabled:opacity-60">
-            {{ auth.submitting ? '...' : 'Sign In to Admin Center' }}
+          <button type="submit" ng-disabled="auth.submitting" class="bubble-btn bubble-accent w-full !py-3 !text-sm disabled:opacity-60">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">lock_open</span>
+            <span>{{ auth.submitting ? 'Signing in...' : 'Enter Admin Center' }}</span>
           </button>
         </form>
-
-        <div class="border-t border-wada pt-3 flex items-center justify-between text-xs text-wada-muted">
-          <span>Protected by Supabase RLS</span>
-          <a href="../index.html" class="text-wada-ink font-semibold hover:underline">Return to Marketplace</a>
-        </div>
       </div>
     </section>
 
-    <!-- FULL ADMIN CONTROL CENTER -->
+    <!-- FULL GLASSMORPHISM ADMIN CONTROL CENTER -->
     <section ng-if="!main.authLoading && main.profile && main.profile.role === 'admin'" ng-controller="AdminCtrl as admin" ng-init="admin.loadAdminData()"
       class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+
+      <!-- Top Title Row -->
+      <div class="glass-card rounded-[28px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-wada-accent font-bold">{{ 'admin.kicker' | t }}</span>
-          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">{{ 'admin.title' | t }}</h1>
-          <p class="text-xs text-wada-muted mt-0.5">Signed in as {{ main.profile.full_name }} ({{ main.profile.email }})</p>
+          <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-wada-accent font-bold">Executive Analytics &amp; Records</span>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink mt-0.5">{{ 'admin.title' | t }}</h1>
+          <p class="text-xs text-wada-muted mt-0.5">{{ main.profile.full_name }} · {{ main.profile.email }}</p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" ng-click="admin.loadAdminData()" class="px-4 py-2 rounded-xl bg-wada-surface border border-wada text-xs font-semibold text-wada-ink flex items-center gap-1.5">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" ng-click="admin.loadAdminData()" class="bubble-btn bubble-glass">
             <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
-            <span>Refresh Data</span>
+            <span>Sync Live</span>
           </button>
-          <a href="../index.html" class="px-4 py-2 rounded-xl bg-wada-accent text-white text-xs font-semibold flex items-center gap-1.5">
+          <a href="../index.html" class="bubble-btn bubble-primary">
             <span class="material-symbols-outlined text-base" aria-hidden="true">open_in_new</span>
-            <span>View Live Site</span>
+            <span>Live Site</span>
           </a>
         </div>
       </div>
 
-      <!-- Admin Sub-Tabs -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button type="button" ng-click="admin.setTab('overview')" ng-class="admin.activeTab === 'overview' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
-          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabOverview' | t }}</button>
-        <button type="button" ng-click="admin.setTab('properties')" ng-class="admin.activeTab === 'properties' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
-          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabProperties' | t }}</button>
-        <button type="button" ng-click="admin.setTab('brokers')" ng-class="admin.activeTab === 'brokers' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
-          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabBrokers' | t }}</button>
-        <button type="button" ng-click="admin.setTab('offers')" ng-class="admin.activeTab === 'offers' ? 'bg-wada-ink' : 'bg-wada-surface border border-wada text-wada-ink'"
-          class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap">{{ 'admin.tabOffersUsers' | t }}</button>
+      <!-- Bubble Navigation Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <button type="button" ng-click="admin.setTab('overview')"
+          ng-class="admin.activeTab === 'overview' ? 'bubble-primary' : 'bubble-glass'" class="bubble-btn">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">analytics</span>
+          <span>Analytics</span>
+        </button>
+        <button type="button" ng-click="admin.setTab('properties')"
+          ng-class="admin.activeTab === 'properties' ? 'bubble-primary' : 'bubble-glass'" class="bubble-btn">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">home_work</span>
+          <span>Properties &amp; Rates</span>
+        </button>
+        <button type="button" ng-click="admin.setTab('brokers')"
+          ng-class="admin.activeTab === 'brokers' ? 'bubble-primary' : 'bubble-glass'" class="bubble-btn">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">badge</span>
+          <span>Brokers (Admin Only)</span>
+        </button>
+        <button type="button" ng-click="admin.setTab('offers')"
+          ng-class="admin.activeTab === 'offers' ? 'bubble-primary' : 'bubble-glass'" class="bubble-btn">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">group</span>
+          <span>Users &amp; Offers</span>
+        </button>
       </div>
 
-      <!-- TAB 1: OVERVIEW & FINANCIALS -->
-      <div ng-show="admin.activeTab === 'overview'" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-wada-surface rounded-2xl border border-wada p-4">
-          <div class="font-mono text-[10px] uppercase text-wada-muted">Total Portfolio Value</div>
-          <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(admin.summary.totalPropCr) }}</div>
-          <div class="text-xs text-wada-muted mt-0.5">{{ admin.summary.totalProperties }} Listings ({{ admin.summary.pendingCount }} pending)</div>
+      <!-- TAB 1: ANALYTICS, GRAPHICS & KPIs -->
+      <div ng-show="admin.activeTab === 'overview'" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-3xl p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase text-wada-muted">Portfolio Value</span>
+              <span class="material-symbols-outlined text-xl text-wada-accent" aria-hidden="true">account_balance</span>
+            </div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-wada-ink mt-2">{{ main.formatPrice(admin.summary.totalPropCr) }}</div>
+            <div class="text-xs text-wada-muted mt-1">{{ admin.summary.totalProperties }} listings · {{ admin.summary.pendingCount }} pending</div>
+          </div>
+          <div class="glass-card rounded-3xl p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase text-wada-muted">Broker Volume</span>
+              <span class="material-symbols-outlined text-xl text-[#0F3957]" aria-hidden="true">payments</span>
+            </div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-wada-accent mt-2">{{ main.formatPrice(admin.summary.totalBrokerVolumeCr) }}</div>
+            <div class="text-xs text-wada-muted mt-1">{{ admin.summary.verifiedBrokersCount }} verified brokers</div>
+          </div>
+          <div class="glass-card rounded-3xl p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase text-wada-muted">Avg Commission</span>
+              <span class="material-symbols-outlined text-xl text-[#5BA1B8]" aria-hidden="true">percent</span>
+            </div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-wada-ink mt-2">{{ admin.summary.avgCommissionPct.toFixed(2) }}%</div>
+            <div class="text-xs text-wada-muted mt-1">{{ main.formatInrNumber(admin.summary.avgRateSqft) }} / sq.ft avg</div>
+          </div>
+          <div class="glass-card rounded-3xl p-5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase text-wada-muted">Offer Pipeline</span>
+              <span class="material-symbols-outlined text-xl text-[#C7B494]" aria-hidden="true">trending_up</span>
+            </div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-wada-ink mt-2">{{ main.formatPrice(admin.summary.offerSumCr) }}</div>
+            <div class="text-xs text-wada-muted mt-1">{{ admin.summary.offersCount }} inquiries &amp; visits</div>
+          </div>
         </div>
-        <div class="bg-wada-surface rounded-2xl border border-wada p-4">
-          <div class="font-mono text-[10px] uppercase text-wada-muted">Broker Money Volume</div>
-          <div class="font-mono text-2xl font-bold text-wada-accent mt-1">{{ main.formatPrice(admin.summary.totalBrokerVolumeCr) }}</div>
-          <div class="text-xs text-wada-muted mt-0.5">{{ admin.summary.verifiedBrokersCount }} Verified Brokers</div>
-        </div>
-        <div class="bg-wada-surface rounded-2xl border border-wada p-4">
-          <div class="font-mono text-[10px] uppercase text-wada-muted">Avg Commission &amp; Sq.Ft Rate</div>
-          <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ admin.summary.avgCommissionPct.toFixed(2) }}%</div>
-          <div class="text-xs text-wada-muted mt-0.5">{{ main.formatInrNumber(admin.summary.avgRateSqft) }} / sq.ft avg</div>
-        </div>
-        <div class="bg-wada-surface rounded-2xl border border-wada p-4">
-          <div class="font-mono text-[10px] uppercase text-wada-muted">Active Offer Pipeline</div>
-          <div class="font-mono text-2xl font-bold text-wada-ink mt-1">{{ main.formatPrice(admin.summary.offerSumCr) }}</div>
-          <div class="text-xs text-wada-muted mt-0.5">{{ admin.summary.offersCount }} total inquiries &amp; visits</div>
+
+        <!-- Visual Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="glass-card rounded-3xl p-5 flex flex-col">
+            <h2 class="font-serif text-base font-bold text-wada-ink mb-3">Portfolio Value by Type</h2>
+            <div class="relative h-60 flex-1">
+              <canvas id="chart-typology"></canvas>
+            </div>
+          </div>
+          <div class="glass-card rounded-3xl p-5 flex flex-col">
+            <h2 class="font-serif text-base font-bold text-wada-ink mb-3">Broker Deal Volume (₹ Cr)</h2>
+            <div class="relative h-60 flex-1">
+              <canvas id="chart-brokers"></canvas>
+            </div>
+          </div>
+          <div class="glass-card rounded-3xl p-5 flex flex-col">
+            <h2 class="font-serif text-base font-bold text-wada-ink mb-3">City Avg Rate (₹ / Sq.Ft)</h2>
+            <div class="relative h-60 flex-1">
+              <canvas id="chart-city-rates"></canvas>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- TAB 2: PROPERTIES & RATES -->
-      <div ng-show="admin.activeTab === 'properties'" class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+      <div ng-show="admin.activeTab === 'properties'" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <h2 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.pendingListings' | t }}</h2>
         <div class="divide-y divide-black/10">
           <div ng-repeat="p in main.properties track by p.id" class="py-4 space-y-3">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <img ng-src="{{ p.primary_image_url.indexOf('http') === 0 ? p.primary_image_url : ('../' + p.primary_image_url) }}" alt="{{ p.title }}" class="w-20 h-14 rounded-xl object-cover shrink-0" />
+                <img ng-src="{{ p.primary_image_url.indexOf('http') === 0 ? p.primary_image_url : ('../' + p.primary_image_url) }}" alt="{{ p.title }}" class="w-20 h-14 rounded-2xl object-cover shrink-0 shadow-sm" />
                 <div class="min-w-0">
                   <div class="font-serif text-base font-bold text-wada-ink truncate">{{ p.title }}</div>
                   <div class="font-mono text-[11px] text-wada-muted">
@@ -275,43 +372,43 @@
                   </div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'approved')"
-                  class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">{{ 'admin.approve' | t }}</button>
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'rejected')"
-                  class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-semibold">{{ 'admin.reject' | t }}</button>
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'sold')"
-                  class="px-3 py-1.5 rounded-lg bg-wada-tinted text-wada-ink text-xs font-semibold">Mark Sold</button>
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.toggleFeatured(p)"
-                  class="px-3 py-1.5 rounded-lg bg-wada-tinted text-wada-ink text-xs font-semibold">{{ p.is_featured ? 'Unfeature' : 'Feature' }}</button>
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.removeProperty(p)"
-                  class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold">Delete</button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'approved')" class="bubble-btn bubble-ok">{{ 'admin.approve' | t }}</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'rejected')" class="bubble-btn bubble-warn">{{ 'admin.reject' | t }}</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'sold')" class="bubble-btn bubble-glass">Sold</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.toggleFeatured(p)" class="bubble-btn bubble-glass">{{ p.is_featured ? 'Unfeature' : 'Feature' }}</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.removeProperty(p)" class="bubble-btn bubble-danger">Delete</button>
               </div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-wada-canvas rounded-xl p-3 border border-wada">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-wada-tinted rounded-2xl p-3">
               <div>
                 <label class="block font-mono text-[10px] text-wada-muted">Price (₹ Cr)</label>
-                <input type="number" step="0.05" ng-model="p.price_cr" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                <input type="number" step="0.05" ng-model="p.price_cr" class="w-full px-3 py-1.5 rounded-xl border border-wada bg-white/80 text-xs font-mono" />
               </div>
               <div>
                 <label class="block font-mono text-[10px] text-wada-muted">Acres</label>
-                <input type="number" step="0.1" ng-model="p.acres" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                <input type="number" step="0.1" ng-model="p.acres" class="w-full px-3 py-1.5 rounded-xl border border-wada bg-white/80 text-xs font-mono" />
               </div>
               <div>
-                <label class="block font-mono text-[10px] text-wada-muted">Built-Up (Sq.Ft)</label>
-                <input type="number" step="50" ng-model="p.sqft" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                <label class="block font-mono text-[10px] text-wada-muted">Sq.Ft</label>
+                <input type="number" step="50" ng-model="p.sqft" class="w-full px-3 py-1.5 rounded-xl border border-wada bg-white/80 text-xs font-mono" />
               </div>
-              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.savePropertyRates(p)"
-                class="py-1.5 px-3 rounded-lg bg-wada-ink text-xs font-semibold">Save Rates</button>
+              <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.savePropertyRates(p)" class="bubble-btn bubble-primary">Save Rates</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: BROKERS & FINANCIALS -->
+      <!-- TAB 3: BROKER RECORDS (ADMIN ONLY) -->
       <div ng-show="admin.activeTab === 'brokers'" class="space-y-6">
-        <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
-          <h2 class="font-serif text-lg font-bold text-wada-ink">Verified Brokers, Commissions &amp; Deal Volume</h2>
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-wada-ink">Broker Records, Commissions &amp; Deal Volume</h2>
+              <p class="text-xs text-wada-muted">Private admin-only ledger protected by Supabase RLS.</p>
+            </div>
+            <span class="font-mono text-[10px] uppercase px-3 py-1 rounded-full bg-wada-tinted text-wada-ink font-bold">Admin Only</span>
+          </div>
           <div class="divide-y divide-black/10">
             <div ng-repeat="b in main.brokers track by b.id" class="py-4 space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -323,51 +420,51 @@
                   <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-wada-ink">
                     <input type="checkbox" ng-model="b.verified" class="rounded" /> Verified
                   </label>
-                  <button type="button" ng-click="admin.deleteBroker(b)" class="px-2.5 py-1 rounded-lg bg-red-700 text-white text-xs font-semibold">Remove</button>
+                  <button type="button" ng-click="admin.deleteBroker(b)" class="bubble-btn bubble-danger !py-1.5">Remove</button>
                 </div>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-wada-canvas rounded-xl p-3 border border-wada">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-wada-tinted rounded-2xl p-3">
                 <div>
                   <label class="block font-mono text-[10px] text-wada-muted">Commission (%)</label>
-                  <input type="number" step="0.05" ng-model="b.commission_rate_pct" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                  <input type="number" step="0.05" ng-model="b.commission_rate_pct" class="w-full px-3 py-1.5 rounded-xl border border-wada bg-white/80 text-xs font-mono" />
                 </div>
                 <div>
                   <label class="block font-mono text-[10px] text-wada-muted">Rate / Sq.Ft (₹)</label>
-                  <input type="number" step="100" ng-model="b.avg_rate_sqft" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                  <input type="number" step="100" ng-model="b.avg_rate_sqft" class="w-full px-3 py-1.5 rounded-xl border border-wada bg-white/80 text-xs font-mono" />
                 </div>
                 <div>
                   <label class="block font-mono text-[10px] text-wada-muted">Money Handled (₹ Cr)</label>
-                  <input type="number" step="0.5" ng-model="b.total_volume_cr" class="w-full px-2.5 py-1.5 rounded-lg border border-wada text-xs font-mono" />
+                  <input type="number" step="0.5" ng-model="b.total_volume_cr" class="w-full px-3 py-1.5 rounded-xl border border-wada bg-white/80 text-xs font-mono" />
                 </div>
-                <button type="button" ng-disabled="admin.busyId === b.id" ng-click="admin.saveBrokerRates(b)"
-                  class="py-1.5 px-3 rounded-lg bg-wada-accent text-white text-xs font-semibold">Save Broker</button>
+                <button type="button" ng-disabled="admin.busyId === b.id" ng-click="admin.saveBrokerRates(b)" class="bubble-btn bubble-accent">Save Broker</button>
               </div>
             </div>
           </div>
         </div>
 
-        <form ng-submit="admin.createBrokerProfile()" class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
-          <h2 class="font-serif text-lg font-bold text-wada-ink">Add New Broker Partner Profile</h2>
+        <form ng-submit="admin.createBrokerProfile()" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="font-serif text-lg font-bold text-wada-ink">Add Broker Record</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input type="text" required ng-model="admin.newBroker.full_name" placeholder="Broker Full Name" class="px-3 py-2 rounded-xl border border-wada text-xs" />
-            <input type="text" required ng-model="admin.newBroker.agency_name" placeholder="Agency Name" class="px-3 py-2 rounded-xl border border-wada text-xs" />
-            <input type="text" required ng-model="admin.newBroker.rera_license" placeholder="RERA License ID" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
-            <input type="text" ng-model="admin.newBroker.city" placeholder="City / Region" class="px-3 py-2 rounded-xl border border-wada text-xs" />
-            <input type="number" step="0.05" ng-model="admin.newBroker.commission_rate_pct" placeholder="Commission %" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
-            <input type="number" step="100" ng-model="admin.newBroker.avg_rate_sqft" placeholder="Avg Rate/Sq.Ft ₹" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
-            <input type="number" step="0.5" ng-model="admin.newBroker.total_volume_cr" placeholder="Deal Volume ₹ Cr" class="px-3 py-2 rounded-xl border border-wada text-xs font-mono" />
-            <input type="text" ng-model="admin.newBroker.specialtiesText" placeholder="Specialties (comma-separated)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-wada text-xs" />
-            <textarea rows="2" ng-model="admin.newBroker.bio" placeholder="Broker profile bio &amp; capabilities..." class="sm:col-span-3 px-3 py-2 rounded-xl border border-wada text-xs"></textarea>
+            <input type="text" required ng-model="admin.newBroker.full_name" placeholder="Broker Full Name" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs" />
+            <input type="text" required ng-model="admin.newBroker.agency_name" placeholder="Agency Name" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs" />
+            <input type="text" required ng-model="admin.newBroker.rera_license" placeholder="RERA License ID" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs font-mono" />
+            <input type="text" ng-model="admin.newBroker.city" placeholder="City / Region" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs" />
+            <input type="number" step="0.05" ng-model="admin.newBroker.commission_rate_pct" placeholder="Commission %" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs font-mono" />
+            <input type="number" step="100" ng-model="admin.newBroker.avg_rate_sqft" placeholder="Avg Rate/Sq.Ft ₹" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs font-mono" />
+            <input type="number" step="0.5" ng-model="admin.newBroker.total_volume_cr" placeholder="Deal Volume ₹ Cr" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs font-mono" />
+            <input type="text" ng-model="admin.newBroker.specialtiesText" placeholder="Specialties (comma-separated)" class="sm:col-span-2 px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs" />
+            <textarea rows="2" ng-model="admin.newBroker.bio" placeholder="Broker notes &amp; capabilities..." class="sm:col-span-3 px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs"></textarea>
           </div>
-          <button type="submit" ng-disabled="admin.brokerSaving" class="px-5 py-2.5 rounded-xl bg-wada-ink text-xs font-semibold">
-            {{ admin.brokerSaving ? '...' : 'Add Broker Profile' }}
+          <button type="submit" ng-disabled="admin.brokerSaving" class="bubble-btn bubble-primary">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">person_add</span>
+            <span>{{ admin.brokerSaving ? 'Saving...' : 'Add Broker Record' }}</span>
           </button>
         </form>
       </div>
 
-      <!-- TAB 4: OFFERS & USERS -->
+      <!-- TAB 4: USERS & OFFERS (ADMIN ONLY) -->
       <div ng-show="admin.activeTab === 'offers'" class="space-y-6">
-        <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
           <h2 class="font-serif text-lg font-bold text-wada-ink">All Platform Offers &amp; Site Visits</h2>
           <div ng-if="main.inquiries.length === 0" class="text-xs text-wada-muted">No inquiries or offers submitted yet.</div>
           <div class="divide-y divide-black/10">
@@ -382,15 +479,15 @@
                 </div>
               </div>
               <div class="flex gap-1.5">
-                <button type="button" ng-click="admin.setInquiryStatus(inq, 'reviewing')" class="px-2.5 py-1 rounded-lg bg-wada-tinted text-xs font-semibold">Review</button>
-                <button type="button" ng-click="admin.setInquiryStatus(inq, 'accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Accept</button>
-                <button type="button" ng-click="admin.setInquiryStatus(inq, 'declined')" class="px-2.5 py-1 rounded-lg bg-red-700 text-white text-xs font-semibold">Decline</button>
+                <button type="button" ng-click="admin.setInquiryStatus(inq, 'reviewing')" class="bubble-btn bubble-glass !py-1.5">Review</button>
+                <button type="button" ng-click="admin.setInquiryStatus(inq, 'accepted')" class="bubble-btn bubble-ok !py-1.5">Accept</button>
+                <button type="button" ng-click="admin.setInquiryStatus(inq, 'declined')" class="bubble-btn bubble-danger !py-1.5">Decline</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="bg-wada-surface rounded-3xl border border-wada p-5 space-y-4">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
           <h2 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.users' | t }}</h2>
           <div ng-if="admin.loadingUsers" class="text-sm text-wada-muted">Loading users...</div>
           <div ng-if="admin.usersError" class="text-sm text-red-700">{{ admin.usersError }}</div>
@@ -402,11 +499,10 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" ng-if="u.role === 'broker'" ng-click="admin.verifyBroker(u)"
-                  ng-class="u.broker_verified ? 'bg-emerald-700 text-white' : 'bg-wada-tinted text-wada-ink'"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+                  ng-class="u.broker_verified ? 'bubble-ok' : 'bubble-glass'" class="bubble-btn !py-1.5">
                   {{ u.broker_verified ? 'Verified Broker' : ('admin.verifyBroker' | t) }}
                 </button>
-                <select ng-model="u.role" ng-change="admin.changeUserRole(u, u.role)" class="px-2.5 py-1.5 rounded-lg bg-wada-canvas border border-wada text-xs font-semibold">
+                <select ng-model="u.role" ng-change="admin.changeUserRole(u, u.role)" class="px-3 py-1.5 rounded-full bg-white/80 border border-wada text-xs font-semibold">
                   <option value="citizen">Citizen</option>
                   <option value="broker">Broker</option>
                   <option value="admin">Admin</option>
@@ -422,39 +518,117 @@
   <!-- TOAST STACK -->
   <div class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none">
     <div ng-repeat="toast in main.toasts track by toast.id"
-      ng-class="toast.type === 'error' ? 'border-red-400 bg-red-50 text-red-900' : (toast.type === 'success' ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-wada bg-wada-surface text-wada-ink')"
-      class="pointer-events-auto rounded-2xl border px-4 py-3 shadow-lg text-xs font-medium flex items-center justify-between gap-2">
+      ng-class="toast.type === 'error' ? 'border-red-400 bg-red-50 text-red-900' : (toast.type === 'success' ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-wada bg-white/90 text-wada-ink')"
+      class="pointer-events-auto rounded-full border px-4 py-2.5 shadow-lg text-xs font-semibold flex items-center justify-between gap-2 backdrop-blur-md">
       <span>{{ toast.message }}</span>
-      <button type="button" ng-click="main.dismissToast(toast.id)" aria-label="Dismiss" class="text-current opacity-60 hover:opacity-100">
+      <button type="button" ng-click="main.dismissToast(toast.id)" aria-label="Dismiss" class="opacity-60 hover:opacity-100">
         <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
       </button>
     </div>
   </div>
 
-  <footer class="border-t border-wada bg-wada-surface/90 py-6 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-wada-muted">
+  <footer class="relative z-10 border-t border-wada glass-header py-5 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-wada-muted">
       <span>{{ 'footer.quote' | t }}</span>
       <span class="font-mono font-semibold text-wada-ink">{{ 'footer.developedBy' | t }}</span>
     </div>
   </footer>
 
+  <!-- Libraries -->
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 
-  <script src="../src/config/app.config.js?v=2.2.1"></script>
-  <script src="../src/i18n/translations.js?v=2.2.1"></script>
-  <script src="../src/services/validation.service.js?v=2.2.1"></script>
-  <script src="../src/services/cache.service.js?v=2.2.1"></script>
-  <script src="../src/services/supabase.service.js?v=2.2.1"></script>
-  <script src="../src/services/property.service.js?v=2.2.1"></script>
-  <script src="../src/services/map.service.js?v=2.2.1"></script>
-  <script src="../src/services/three.service.js?v=2.2.1"></script>
-  <script src="../src/controllers/main.controller.js?v=2.2.1"></script>
-  <script src="../src/controllers/explore.controller.js?v=2.2.1"></script>
-  <script src="../src/controllers/map.controller.js?v=2.2.1"></script>
-  <script src="../src/controllers/sell.controller.js?v=2.2.1"></script>
-  <script src="../src/controllers/auth.controller.js?v=2.2.1"></script>
-  <script src="../src/controllers/admin.controller.js?v=2.2.1"></script>
-  <script src="../src/app.module.js?v=2.2.1"></script>
+  <!-- Lightweight WebGL Glass Orbs & Architectural Mesh Background -->
+  <script>
+    (function () {
+      if (typeof THREE === 'undefined') return;
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var container = document.getElementById('admin-webgl-bg');
+      if (!container) return;
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 16;
+
+      var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      var light1 = new THREE.DirectionalLight(0xA7D0DE, 1.1);
+      light1.position.set(10, 12, 10);
+      scene.add(light1);
+      var light2 = new THREE.DirectionalLight(0xC84B28, 0.7);
+      light2.position.set(-10, -8, 8);
+      scene.add(light2);
+
+      var orbConfigs = [
+        { r: 3.2, color: 0xA7D0DE, pos: [-7, 3.5, -2], speed: 0.35 },
+        { r: 2.5, color: 0xC84B28, pos: [7.5, 2.2, -3], speed: 0.42 },
+        { r: 3.8, color: 0xC7B494, pos: [1.5, -5, -4], speed: 0.28 },
+        { r: 1.9, color: 0x0F3957, pos: [-5.5, -4, -1], speed: 0.5 }
+      ];
+      var orbs = orbConfigs.map(function (c) {
+        var mesh = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(c.r, 2),
+          new THREE.MeshPhongMaterial({ color: c.color, transparent: true, opacity: 0.18, shininess: 90, flatShading: false })
+        );
+        mesh.position.set(c.pos[0], c.pos[1], c.pos[2]);
+        mesh.userData = c;
+        scene.add(mesh);
+        return mesh;
+      });
+
+      var wireGeo = new THREE.PlaneGeometry(36, 22, 18, 12);
+      var wireMat = new THREE.MeshBasicMaterial({ color: 0x0F3957, wireframe: true, transparent: true, opacity: 0.05 });
+      var wireMesh = new THREE.Mesh(wireGeo, wireMat);
+      wireMesh.position.z = -7;
+      wireMesh.rotation.x = -0.35;
+      scene.add(wireMesh);
+
+      var t = 0;
+      var running = true;
+      document.addEventListener('visibilitychange', function () { running = !document.hidden; });
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!running) return;
+        if (!prefersReduced) {
+          t += 0.008;
+          orbs.forEach(function (o, i) {
+            o.position.y = o.userData.pos[1] + Math.sin(t * o.userData.speed * 2 + i) * 0.85;
+            o.rotation.y += 0.0025;
+            o.rotation.x += 0.0012;
+          });
+        }
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+
+  <script src="../src/config/app.config.js?v=2.3.0"></script>
+  <script src="../src/i18n/translations.js?v=2.3.0"></script>
+  <script src="../src/services/validation.service.js?v=2.3.0"></script>
+  <script src="../src/services/cache.service.js?v=2.3.0"></script>
+  <script src="../src/services/supabase.service.js?v=2.3.0"></script>
+  <script src="../src/services/property.service.js?v=2.3.0"></script>
+  <script src="../src/services/map.service.js?v=2.3.0"></script>
+  <script src="../src/services/three.service.js?v=2.3.0"></script>
+  <script src="../src/controllers/main.controller.js?v=2.3.0"></script>
+  <script src="../src/controllers/explore.controller.js?v=2.3.0"></script>
+  <script src="../src/controllers/map.controller.js?v=2.3.0"></script>
+  <script src="../src/controllers/sell.controller.js?v=2.3.0"></script>
+  <script src="../src/controllers/auth.controller.js?v=2.3.0"></script>
+  <script src="../src/controllers/admin.controller.js?v=2.3.0"></script>
+  <script src="../src/app.module.js?v=2.3.0"></script>
 </body>
 </html>

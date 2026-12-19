@@ -43,7 +43,9 @@
         ];
 
         vm.selectedFile = null;
+        vm.selectedFileName = '';
         vm.previewDataUrl = null;
+        vm.uploadStatus = '';
         vm.errors = {};
         vm.submitting = false;
 
@@ -113,15 +115,17 @@
         vm.onImageSelected = function (files) {
           var file = files && files[0];
           if (!file) return;
-          var check = ValidationService.validateImageFile(file);
-          if (!check.valid) {
-            vm.errors.image = check.errors.image;
+          if (file.type && ['image/webp', 'image/jpeg', 'image/png'].indexOf(file.type) === -1) {
+            vm.errors.image = 'Please choose a WebP, JPEG, or PNG photo.';
             vm.selectedFile = null;
+            vm.selectedFileName = '';
             $scope.$applyAsync();
             return;
           }
           delete vm.errors.image;
           vm.selectedFile = file;
+          vm.selectedFileName = file.name + ' (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)';
+          vm.uploadStatus = file.size > 1200 * 1024 ? 'Will auto-compress to WebP on upload' : 'Ready to upload';
           var reader = new $window.FileReader();
           reader.onload = function (e) {
             $scope.$applyAsync(function () {
@@ -129,6 +133,14 @@
             });
           };
           reader.readAsDataURL(file);
+        };
+
+        vm.clearPhoto = function () {
+          vm.selectedFile = null;
+          vm.selectedFileName = '';
+          vm.previewDataUrl = null;
+          vm.uploadStatus = '';
+          delete vm.errors.image;
         };
 
         vm.submitListing = function () {
@@ -144,17 +156,26 @@
           var check = ValidationService.validateProperty(vm.form);
           if (!check.valid) {
             vm.errors = check.errors;
-            main.notify('Please fix the highlighted validation errors.', 'error');
+            main.notify('Please fix the highlighted fields above.', 'error');
             return;
           }
 
           vm.submitting = true;
+          vm.uploadStatus = vm.selectedFile ? 'Uploading photo...' : 'Publishing listing...';
           PropertyService.createProperty(vm.form, main.session.user.id, vm.selectedFile)
             .then(function (created) {
               vm.submitting = false;
+              vm.uploadStatus = '';
               vm.selectedFile = null;
+              vm.selectedFileName = '';
               vm.previewDataUrl = null;
+              vm.form.title = '';
+              vm.form.titleMr = '';
+              vm.form.description = '';
               main.properties.unshift(created);
+              if (typeof main.recomputePropertyCaches === 'function') {
+                main.recomputePropertyCaches();
+              }
               var msg = created.status === 'approved'
                 ? 'Listing published live to Explore & Map!'
                 : 'Listing submitted! Pending administrator approval.';
@@ -163,6 +184,7 @@
             })
             .catch(function (err) {
               vm.submitting = false;
+              vm.uploadStatus = '';
               vm.errors = err && err.validationErrors ? err.validationErrors : {};
               main.notify(err && err.message ? err.message : 'Unable to save property.', 'error');
             });

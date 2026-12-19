@@ -16,7 +16,10 @@
       restrict: 'A',
       link: function (scope, element, attrs) {
         element.on('change', function (e) {
-          scope.$eval(attrs.fileChange, { $files: e.target.files });
+          var files = e.target.files;
+          scope.$applyAsync(function () {
+            scope.$eval(attrs.fileChange, { $files: files });
+          });
         });
       }
     };

@@ -3,7 +3,7 @@
   "short_name": "SaleAcre",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F4F7F8",
+  "background_color": "#FFFFFF",
   "theme_color": "#0F3957",
   "icons": [
     {
