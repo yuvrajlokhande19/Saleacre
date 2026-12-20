@@ -98,11 +98,11 @@
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
     }
 
-    /* Interactive Hero Stage (Inspired by No. 4 Banksia Ln) */
+    /* Interactive Hero Stage — Exact No. 4 Banksia Ln Spec */
     .sa-hero {
       position: relative;
-      min-height: 100svh;
-      max-height: 920px;
+      height: 100svh;
+      min-height: 560px;
       background-color: #1D1916;
       color: #FFFFFF;
       overflow: hidden;
@@ -115,11 +115,7 @@
       background-size: cover;
       background-position: center;
       background-image: url('assets/properties/estate_wardha.webp');
-      animation: heroDrift 22s ease-in-out infinite alternate;
-    }
-    @keyframes heroDrift {
-      0% { transform: scale(1) translate3d(0, 0, 0); }
-      100% { transform: scale(1.07) translate3d(-1.5%, -1%, 0); }
+      transition: background-image 0.35s ease;
     }
     .sa-hero-video {
       position: absolute;
@@ -136,9 +132,17 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(90deg, rgba(29, 25, 22, 0.86) 0%, rgba(29, 25, 22, 0.52) 52%, rgba(29, 25, 22, 0.16) 100%),
-        linear-gradient(0deg, rgba(29, 25, 22, 0.90) 0%, rgba(29, 25, 22, 0.25) 48%, rgba(29, 25, 22, 0.42) 100%);
-      transition: opacity 0.4s ease;
+        linear-gradient(90deg, rgba(29, 25, 22, 0.84) 0%, rgba(29, 25, 22, 0.48) 50%, rgba(29, 25, 22, 0.14) 100%),
+        linear-gradient(0deg, rgba(29, 25, 22, 0.88) 0%, rgba(29, 25, 22, 0.22) 48%, rgba(29, 25, 22, 0.36) 100%);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .sa-hero-copy {
+      position: absolute;
+      z-index: 5;
+      left: max(4vw, 16px);
+      bottom: clamp(36px, 10vh, 120px);
+      max-width: min(980px, 92vw);
+      transition: opacity 0.45s ease, transform 0.45s ease;
     }
     .sa-hero.playing .sa-hero-shade,
     .sa-hero.playing .sa-hero-copy {
@@ -146,25 +150,60 @@
       transform: translateY(12px);
       pointer-events: none;
     }
-    .sa-hero-copy {
-      position: relative;
-      z-index: 5;
-      width: 100%;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-    }
+    .sa-hero .hero-post { display: none; }
+    .sa-hero.done .hero-pre { display: none; }
+    .sa-hero.done .hero-post { display: block; animation: fadeUp 0.45s ease both; }
+    .sa-hero .hero-skip { display: none; }
+    .sa-hero.playing .hero-skip { display: inline-flex; }
     .sa-hero-title {
       font-family: 'Big Shoulders Display', Impact, sans-serif;
       font-weight: 900;
       text-transform: uppercase;
       line-height: 0.9;
-      font-size: clamp(50px, min(8.2vw, 13vh), 124px);
+      font-size: clamp(52px, min(8.5vw, 15vh), 132px);
       letter-spacing: -0.01em;
     }
+    .sa-build-btn {
+      font-family: 'Big Shoulders Display', Impact, sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background-color: var(--brick);
+      color: #FFFFFF;
+      border-radius: 9999px;
+      padding: 10px 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .sa-build-btn:hover { background-color: var(--brick-hover); }
+    .sa-build-btn:active { transform: scale(0.97); }
+    .sa-sound-btn {
+      font-family: 'Martian Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(29, 25, 22, 0.42);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .sa-sound-btn[aria-pressed="true"] {
+      border-color: #FFFFFF;
+      background: rgba(29, 25, 22, 0.72);
+    }
     @media (max-width: 600px) {
-      .sa-hero { min-height: 90svh; }
       .sa-hero-shade {
-        background: linear-gradient(0deg, rgba(29, 25, 22, 0.94) 0%, rgba(29, 25, 22, 0.55) 56%, rgba(29, 25, 22, 0.36) 100%);
+        background: linear-gradient(0deg, rgba(29, 25, 22, 0.94) 0%, rgba(29, 25, 22, 0.56) 58%, rgba(29, 25, 22, 0.34) 100%);
       }
+      .sa-hero-copy { bottom: 32px; right: 16px; }
     }
 
     /* Simple Reliable Animations */
@@ -345,25 +384,50 @@
     <!-- ==================== 1. EXPLORE / HOME VIEW ==================== -->
     <div ng-show="main.activeView === 'explore'" ng-controller="ExploreCtrl as exp">
 
-      <!-- INTERACTIVE HERO SECTION (Wardha Build-It + Smart Search Bar) -->
+      <!-- INTERACTIVE HERO SECTION (Exact Pre / Play / Post Spec + Search Bar in Post State) -->
       <section id="sa-hero" class="sa-hero">
-        <div class="sa-hero-bg" aria-hidden="true"></div>
-        <video id="hero-video" class="sa-hero-video" src="assets/brand/saleacre-intro.mp4" playsinline preload="none" muted></video>
+        <div id="hero-bg" class="sa-hero-bg" aria-hidden="true"></div>
+        <video id="hero-fwd" class="sa-hero-video" src="assets/brand/saleacre-intro.mp4" playsinline preload="auto"></video>
+        <video id="hero-rev" class="sa-hero-video" playsinline preload="auto" muted></video>
         <div class="sa-hero-shade" aria-hidden="true"></div>
 
-        <div class="sa-hero-copy max-w-7xl mx-auto px-4 sm:px-6 pb-10 sm:pb-16 pt-24">
-          <div class="max-w-3xl space-y-5">
-            <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#E9C9A4]">
-              Wardha District · Civil Lines · Sawangi · Hinganghat · Arvi · Deoli · Seloo
+        <div class="sa-hero-copy space-y-5">
+          <!-- PRE STATE -->
+          <div class="hero-pre space-y-5">
+            <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-[#E9C9A4]">
+              No. 4 Banksia Ln · Cottesloe WA · Lot cleared
             </div>
             <h1 class="sa-hero-title">
-              {{ 'hero.titleLead' | t }}<br />{{ 'hero.titleAccent' | t }}
+              Twelve homes.<br />None of them<br />here yet.
             </h1>
-            <p class="text-sm sm:text-base text-[#F5F2EC]/90 max-w-xl leading-relaxed">
-              {{ 'hero.subtitle' | t }}
+            <p class="text-[16px] leading-[1.55] text-[#F5F2EC]/90 max-w-xl">
+              A corner lot of red dirt today. Press build, turn your sound up, and watch it go up in twelve seconds.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" id="hero-build-btn" onclick="window.saleacreBuildHero()" class="sa-build-btn">
+                <span class="material-symbols-outlined text-xl" aria-hidden="true">volume_up</span>
+                <span>Build it</span>
+              </button>
+              <button type="button" id="hero-sound-btn" onclick="window.saleacreToggleSound()" aria-pressed="true" class="sa-sound-btn">
+                <span class="material-symbols-outlined text-sm" id="hero-sound-icon" aria-hidden="true">volume_up</span>
+                <span id="hero-sound-label">Sound on</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- POST STATE (After Building Finishes + Smart Search Bar) -->
+          <div class="hero-post space-y-5">
+            <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-[#E9C9A4]">
+              No. 4 Banksia Ln · Cottesloe WA · Month 14
+            </div>
+            <h1 class="sa-hero-title">
+              Twelve homes.<br />All of them<br />here.
+            </h1>
+            <p class="text-[16px] leading-[1.55] text-[#F5F2EC]/90 max-w-xl">
+              Four floors of limestone, render and blackbutt on a leafy corner. Built loud, lives quiet.
             </p>
 
-            <!-- Smart Search Bar inside Hero -->
+            <!-- Smart Search Bar shown after the building finishes -->
             <div class="relative max-w-2xl pt-1">
               <div class="flex flex-col sm:flex-row gap-2 bg-[#F5F2EC] p-1.5 rounded-2xl sm:rounded-full shadow-2xl">
                 <div class="flex items-center flex-1 px-3 py-1.5 gap-2">
@@ -383,41 +447,31 @@
                   <span>{{ 'hero.ctaMap' | t }}</span>
                 </button>
               </div>
-              <!-- Spelling hint -->
               <div ng-if="exp.correctedHint" class="mt-2 text-xs text-[#E9C9A4] font-medium">
                 Showing smart results matching: <strong>{{ exp.correctedHint }}</strong>
               </div>
-              <!-- Place autocomplete -->
               <div ng-if="exp.placeSuggestions.length > 0" class="mt-2 bg-white text-[#1D1916] rounded-2xl shadow-xl border border-[#1D1916]/10 overflow-hidden z-20 relative">
                 <button type="button" ng-repeat="pl in exp.placeSuggestions track by $index" ng-click="exp.jumpToPlaceOnMap(pl, main)"
                   class="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F5F2EC] flex items-center justify-between gap-2 border-b last:border-b-0 border-[#1D1916]/10">
                   <span class="truncate">{{ pl.display_name }}</span>
-                  <span class="font-mono text-[10px] uppercase text-[#B23C27] shrink-0">View Map</span>
+                  <span class="font-mono text-[11px] uppercase text-[#B23C27] shrink-0">View Map</span>
                 </button>
               </div>
             </div>
 
-            <!-- Action Row (Build-It / Play Preview + Quick Tags) -->
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button type="button" onclick="window.saleacrePlayHero()" class="sa-btn-brick px-5 py-2.5 font-display text-lg font-extrabold tracking-wide uppercase flex items-center gap-2">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
-                <span>{{ 'hero.watchFilm' | t }}</span>
-              </button>
-              <button type="button" ng-click="exp.applyQuickSearch('cheap plot near wardha')" class="px-3.5 py-2 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-xs font-medium transition">
-                Plots in Wardha
-              </button>
-              <button type="button" ng-click="exp.applyQuickSearch('farm near nagpur')" class="px-3.5 py-2 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-xs font-medium transition">
-                Farms near Nagpur
-              </button>
-              <button type="button" ng-click="exp.applyQuickSearch('2 bhk flat')" class="px-3.5 py-2 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-xs font-medium transition">
-                2 BHK Flats
+              <a href="#listings" class="px-5 py-2.5 rounded-full bg-[#F5F2EC] text-[#1D1916] text-sm font-semibold hover:bg-white transition">
+                See the homes
+              </a>
+              <button type="button" onclick="window.saleacreStripHero()" class="px-5 py-2.5 rounded-full border border-white/40 text-white text-sm font-semibold hover:bg-white/15 transition">
+                Strip it back
               </button>
             </div>
           </div>
         </div>
 
-        <button type="button" id="hero-skip-btn" onclick="window.saleacreStopHero()"
-          class="hidden absolute bottom-6 right-6 z-20 px-4 py-2 rounded-full bg-black/60 text-white text-xs font-semibold border border-white/30 hover:bg-black/80">
+        <button type="button" id="hero-skip-btn" onclick="window.saleacreSkipHero()"
+          class="hero-skip absolute bottom-6 right-6 z-20 items-center px-4 py-2 rounded-full bg-black/60 text-white text-xs font-semibold border border-white/35 hover:bg-black/80">
           Skip
         </button>
       </section>
@@ -1119,40 +1173,129 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
 
   <script>
-    // Header scroll transition + interactive hero video playback
+    // Header scroll transition + exact Build-it / Finish / Strip-it-back / Skip hero controller
     (function () {
+      var RATE = 1.25;
+      var LOT_BG = 'assets/properties/estate_wardha.webp';
+      var END_BG = 'assets/properties/villa_pune.webp';
+      var soundOn = true;
+      var runId = 0;
+
       var header = document.getElementById('sa-header');
       window.addEventListener('scroll', function () {
         if (!header) return;
         var hero = document.getElementById('sa-hero');
         if (!hero || hero.offsetParent === null) { header.classList.add('is-solid'); return; }
-        header.classList.toggle('is-solid', window.scrollY > window.innerHeight * 0.6);
+        header.classList.toggle('is-solid', window.scrollY > window.innerHeight * 0.8);
       }, { passive: true });
 
-      window.saleacrePlayHero = function () {
-        var hero = document.getElementById('sa-hero');
-        var v = document.getElementById('hero-video');
-        var skip = document.getElementById('hero-skip-btn');
-        if (!hero || !v) return;
-        hero.classList.add('playing');
-        v.classList.add('on');
-        if (skip) skip.classList.remove('hidden');
-        v.currentTime = 0;
-        v.muted = false;
-        v.play().catch(function () {
-          v.muted = true;
-          v.play().catch(function () { window.saleacreStopHero(); });
-        });
-        v.onended = window.saleacreStopHero;
+      function els() {
+        return {
+          hero: document.getElementById('sa-hero'),
+          bg: document.getElementById('hero-bg'),
+          fwd: document.getElementById('hero-fwd'),
+          rev: document.getElementById('hero-rev')
+        };
+      }
+
+      window.saleacreToggleSound = function () {
+        soundOn = !soundOn;
+        var btn = document.getElementById('hero-sound-btn');
+        var lbl = document.getElementById('hero-sound-label');
+        var ico = document.getElementById('hero-sound-icon');
+        if (btn) btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        if (lbl) lbl.textContent = soundOn ? 'Sound on' : 'Sound off';
+        if (ico) ico.textContent = soundOn ? 'volume_up' : 'volume_off';
       };
-      window.saleacreStopHero = function () {
-        var hero = document.getElementById('sa-hero');
-        var v = document.getElementById('hero-video');
-        var skip = document.getElementById('hero-skip-btn');
-        if (v) { v.pause(); v.classList.remove('on'); }
-        if (hero) hero.classList.remove('playing');
-        if (skip) skip.classList.add('hidden');
+
+      function finish(myRun) {
+        if (myRun !== undefined && myRun !== runId) return;
+        var e = els();
+        if (!e.hero) return;
+        if (e.fwd) {
+          e.fwd.pause();
+          if (e.fwd.duration && isFinite(e.fwd.duration)) {
+            try { e.fwd.currentTime = Math.max(0, e.fwd.duration - 0.05); } catch (err) {}
+          }
+          e.fwd.classList.add('on');
+        }
+        if (e.rev) {
+          e.rev.pause();
+          e.rev.classList.remove('on');
+        }
+        if (e.bg) e.bg.style.backgroundImage = "url('" + END_BG + "')";
+        e.hero.classList.remove('playing');
+        e.hero.classList.add('done');
+      }
+
+      function reset(myRun) {
+        if (myRun !== undefined && myRun !== runId) return;
+        var e = els();
+        if (!e.hero) return;
+        if (e.fwd) { e.fwd.pause(); e.fwd.classList.remove('on'); }
+        if (e.rev) { e.rev.pause(); e.rev.classList.remove('on'); }
+        if (e.bg) e.bg.style.backgroundImage = "url('" + LOT_BG + "')";
+        e.hero.classList.remove('playing', 'done');
+      }
+
+      window.saleacreBuildHero = function () {
+        var e = els();
+        if (!e.hero || !e.fwd) return finish();
+        var myRun = ++runId;
+        e.hero.classList.remove('done');
+        e.hero.classList.add('playing');
+        if (e.rev) e.rev.classList.remove('on');
+        e.fwd.classList.add('on');
+        e.fwd.playbackRate = RATE;
+        e.fwd.muted = !soundOn;
+        try { e.fwd.currentTime = 0; } catch (err) {}
+        e.fwd.onended = function () { finish(myRun); };
+        var p = e.fwd.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {
+            if (myRun !== runId) return;
+            e.fwd.muted = true;
+            var p2 = e.fwd.play();
+            if (p2 && typeof p2.catch === 'function') {
+              p2.catch(function () { finish(myRun); });
+            }
+          });
+        }
       };
+
+      window.saleacreStripHero = function () {
+        var e = els();
+        if (!e.hero) return;
+        var myRun = ++runId;
+        if (!e.rev || !e.rev.getAttribute('src')) {
+          reset(myRun);
+          return;
+        }
+        e.hero.classList.remove('done');
+        e.hero.classList.add('playing');
+        if (e.fwd) e.fwd.classList.remove('on');
+        e.rev.classList.add('on');
+        e.rev.muted = true;
+        e.rev.playbackRate = RATE;
+        try { e.rev.currentTime = 0; } catch (err) {}
+        e.rev.onended = function () { reset(myRun); };
+        var p = e.rev.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () { reset(myRun); });
+        }
+      };
+
+      window.saleacreSkipHero = function () {
+        var e = els();
+        var revShowing = e.rev && e.rev.classList.contains('on');
+        runId++;
+        if (revShowing) reset();
+        else finish();
+      };
+
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finish();
+      }
     })();
   </script>
 
