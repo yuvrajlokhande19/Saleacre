@@ -2,10 +2,10 @@
   'use strict';
 
   var TYPOLOGY_COLORS = {
-    villa: '#C84B28',
-    tower: '#0F3957',
-    estate: '#2A7D62',
-    commercial: '#B07D2B'
+    villa: '#B23C27',      // Home (brick)
+    tower: '#1D1916',      // Flat (ink)
+    estate: '#56634C',     // Farm (gum green)
+    commercial: '#8A4A32'  // Plot (clay)
   };
 
   angular.module('saleacre.map', ['saleacre.config', 'saleacre.cache'])
@@ -88,21 +88,47 @@
           attributionControl: true,
           preferCanvas: true,
           fadeAnimation: true,
-          zoomAnimation: true
-        }).setView([19.2, 75.8], 6);
+          zoomAnimation: true,
+          minZoom: 3,
+          maxZoom: 19,
+          maxBounds: [[-85, -180], [85, 180]],
+          maxBoundsViscosity: 1.0,
+          worldCopyJump: false
+        }).setView([20.7453, 78.6022], 10);
         L.control.zoom({ position: 'topright' }).addTo(mainMap);
 
         mainTileLayer = L.tileLayer(buildTileUrl(tileStyle), {
           attribution: AppConfig.CARTO_ATTRIBUTION,
           maxZoom: 19,
+          minZoom: 3,
+          noWrap: true,
+          bounds: [[-85, -180], [85, 180]],
           updateWhenZooming: false,
           updateWhenIdle: true,
           keepBuffer: 4,
           crossOrigin: 'anonymous'
         }).addTo(mainMap);
 
+        mainMap.on('moveend zoomend', function () {
+          if (typeof mainMap._saleacreBoundsCb === 'function') {
+            mainMap._saleacreBoundsCb(mainMap.getBounds());
+          }
+        });
+
         mainMap._saleacreSelectCb = onMarkerSelect;
         return mainMap;
+      };
+
+      this.setBoundsListener = function (cb) {
+        if (mainMap) mainMap._saleacreBoundsCb = cb;
+      };
+
+      this.getMainBounds = function () {
+        return mainMap ? mainMap.getBounds() : null;
+      };
+
+      this.getGoogleMapsUrl = function (lat, lng) {
+        return 'https://www.google.com/maps?q=' + encodeURIComponent(Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6));
       };
 
       this.setActiveMarker = function (propId) {
@@ -190,11 +216,17 @@
         pickerMap = L.map(el, {
           zoomControl: true,
           attributionControl: true,
-          preferCanvas: true
-        }).setView(startCoords, 6);
+          preferCanvas: true,
+          minZoom: 3,
+          maxBounds: [[-85, -180], [85, 180]],
+          maxBoundsViscosity: 1.0
+        }).setView(startCoords, 10);
         pickerTileLayer = L.tileLayer(buildTileUrl(tileStyle), {
           attribution: AppConfig.CARTO_ATTRIBUTION,
           maxZoom: 19,
+          minZoom: 3,
+          noWrap: true,
+          bounds: [[-85, -180], [85, 180]],
           updateWhenZooming: false,
           updateWhenIdle: true,
           keepBuffer: 3,

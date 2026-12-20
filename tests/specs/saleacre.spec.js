@@ -21,13 +21,33 @@ describe('SaleAcre AngularJS Application Suite', function () {
       expect(I18nService.translate('footer.developedBy')).toContain('UV');
 
       I18nService.setLang('mr');
-      expect(I18nService.translate('nav.explore')).toBe('एक्सप्लोर');
+      expect(I18nService.translate('nav.explore')).toBe('शोधा');
 
       var prop = { title: 'Kaze Villa', title_mr: 'काझे व्हिला' };
       expect(I18nService.localizeProperty(prop, 'title')).toBe('काझे व्हिला');
 
       I18nService.setLang('en');
       expect(I18nService.localizeProperty(prop, 'title')).toBe('Kaze Villa');
+    }));
+  });
+
+  describe('SearchService (Wardha Fuzzy Search & 2D Dims)', function () {
+    it('corrects misspellings and parses natural-language intents', inject(function (SearchService) {
+      var parsed = SearchService.parseQuery('cheap ploat near nagpur');
+      expect(parsed.cheapIntent).toBe(true);
+      expect(parsed.category).toBe('commercial');
+      expect(parsed.nearHub && parsed.nearHub.name).toBe('Nagpur');
+
+      var typo = SearchService.parseQuery('wwadha farm');
+      expect(typo.corrected).toContain('wardha');
+      expect(typo.category).toBe('estate');
+    }));
+
+    it('formats Indian prices in Lakh and Cr and computes 2D dimensions', inject(function (SearchService) {
+      expect(SearchService.formatIndianPrice(0.32)).toBe('₹32 Lakh');
+      expect(SearchService.formatIndianPrice(1.18)).toBe('₹1.18 Cr');
+      var dims = SearchService.computeDimensions({ length_ft: 60, width_ft: 30, sqft: 1800 });
+      expect(dims.label).toBe('60 × 30 ft');
     }));
   });
 

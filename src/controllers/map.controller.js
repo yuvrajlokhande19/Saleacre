@@ -2,11 +2,12 @@
   'use strict';
 
   angular.module('saleacre.controllers')
-    .controller('MapCtrl', ['$scope', '$timeout', 'MapService', 'AppConfig', function ($scope, $timeout, MapService, AppConfig) {
+    .controller('MapCtrl', ['$scope', '$timeout', 'MapService', 'AppConfig', 'SearchService', function ($scope, $timeout, MapService, AppConfig, SearchService) {
       var vm = this;
 
       vm.activeCategory = 'all';
       vm.selectedProp = null;
+      vm.visibleProperties = [];
       vm.locationQuery = '';
       vm.locationResults = [];
       vm.searchingLocation = false;
@@ -14,6 +15,22 @@
 
       function getMainCtrl() {
         return $scope.$parent && $scope.$parent.main ? $scope.$parent.main : null;
+      }
+
+      function updateVisibleInBounds(bounds) {
+        var main = getMainCtrl();
+        if (!main) return;
+        var filtered = (main.properties || []).filter(function (p) {
+          return p.status === 'approved' && (vm.activeCategory === 'all' || p.typology === vm.activeCategory);
+        });
+        if (!bounds || typeof bounds.contains !== 'function') {
+          vm.visibleProperties = filtered;
+          return;
+        }
+        var inside = filtered.filter(function (p) {
+          return bounds.contains([p.lat, p.lng]);
+        });
+        vm.visibleProperties = inside.length > 0 ? inside : filtered.slice(0, 8);
       }
 
       function renderPins() {
@@ -25,9 +42,11 @@
         MapService.renderMainMarkers(visible, main.formatPrice, function (prop) {
           $scope.$applyAsync(function () {
             vm.selectedProp = prop;
-            MapService.focusLocation(prop.lat, prop.lng, 11);
+            main.trackEvent('map_pin_click', prop);
+            MapService.focusLocation(prop.lat, prop.lng, 12);
           });
         });
+        updateVisibleInBounds(MapService.getMainBounds());
       }
 
       vm.initIfVisible = function () {
@@ -35,6 +54,11 @@
         var pal = main ? (AppConfig.WADA_PALETTES[main.activePalette] || {}) : {};
         MapService.initMainMap('main-map', pal.tileStyle || 'light_all', function (prop) {
           vm.selectedProp = prop;
+        });
+        MapService.setBoundsListener(function (bounds) {
+          $scope.$applyAsync(function () {
+            updateVisibleInBounds(bounds);
+          });
         });
         renderPins();
         MapService.invalidateMainMap();
@@ -57,6 +81,11 @@
         MapService.setActiveMarker(null);
       };
 
+      vm.googleMapsUrl = function (prop) {
+        if (!prop) return '#';
+        return MapService.getGoogleMapsUrl(prop.lat, prop.lng);
+      };
+
       vm.useMyLocation = function () {
         var main = getMainCtrl();
         if (main) main.requestUserLocation(true);
@@ -66,7 +95,7 @@
         var main = getMainCtrl();
         var style = main ? (AppConfig.WADA_PALETTES[main.activePalette] || {}).tileStyle : 'light_all';
         MapService.refreshTileLayers(style);
-        if (main) main.notify('Map tiles refreshed from CARTO.', 'info');
+        if (main) main.notify('Map tiles refreshed.', 'info');
       };
 
       vm.searchPlace = function () {
@@ -76,8 +105,9 @@
           vm.locationError = 'Enter at least 2 characters to search a place.';
           return;
         }
+        var parsed = SearchService.parseQuery(q);
         vm.searchingLocation = true;
-        MapService.searchLocations(q)
+        MapService.searchLocations(parsed.corrected || q)
           .then(function (places) {
             vm.searchingLocation = false;
             vm.locationResults = places;
@@ -112,8 +142,9 @@
           vm.initIfVisible();
           if (prop) {
             vm.selectedProp = prop;
+            vm.locationQuery = prop.city || prop.location_name || '';
             MapService.setActiveMarker(prop.id);
-            MapService.focusLocation(prop.lat, prop.lng, 12);
+            MapService.focusLocation(prop.lat, prop.lng, 13);
           }
         }, 120);
       });

@@ -66,6 +66,7 @@ const appFiles = [
   'src/services/supabase.service.js',
   'src/services/property.service.js',
   'src/services/map.service.js',
+  'src/services/search.service.js',
   'src/services/three.service.js',
   'src/controllers/main.controller.js',
   'src/controllers/explore.controller.js',

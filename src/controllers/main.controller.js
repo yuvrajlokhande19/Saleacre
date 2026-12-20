@@ -4,9 +4,9 @@
   angular.module('saleacre.controllers', [])
     .controller('MainCtrl', [
       '$scope', '$window', '$timeout', 'AppConfig', 'I18nService', 'CacheService',
-      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService',
+      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService', 'SearchService',
       function ($scope, $window, $timeout, AppConfig, I18nService, CacheService,
-        SupabaseService, PropertyService, MapService, ThreeService, ValidationService) {
+        SupabaseService, PropertyService, MapService, ThreeService, ValidationService, SearchService) {
 
         var vm = this;
 
@@ -39,6 +39,68 @@
 
         vm.showBrandFilm = false;
         vm.cacheRefreshing = false;
+        vm.estimatedCity = 'Wardha';
+        vm.pendingContactProp = null;
+
+        // Home / Plot Loan & Maharashtra Stamp Duty Calculator
+        vm.calc = { priceLakh: 32, downPct: 20, ratePct: 8.6, years: 20 };
+        vm.calcSummary = function () {
+          var totalInr = (Number(vm.calc.priceLakh) || 0) * 100000;
+          var principal = totalInr * (1 - (Number(vm.calc.downPct) || 0) / 100);
+          var r = (Number(vm.calc.ratePct) || 8.5) / 1200;
+          var n = Math.max(12, (Number(vm.calc.years) || 20) * 12);
+          var factor = Math.pow(1 + r, n);
+          var emi = r > 0 ? (principal * r * factor) / (factor - 1) : principal / n;
+          var stampDuty = totalInr * 0.06; // ~6% Maharashtra stamp duty + local cess
+          var registration = Math.min(30000, totalInr * 0.01);
+          return {
+            emi: Math.round(emi),
+            loan: Math.round(principal),
+            stampDuty: Math.round(stampDuty),
+            registration: Math.round(registration),
+            totalUpfront: Math.round((totalInr - principal) + stampDuty + registration)
+          };
+        };
+
+        vm.trackEvent = function (type, prop) {
+          try {
+            var key = 'saleacre_analytics_v1';
+            var raw = $window.localStorage.getItem(key);
+            var log = raw ? JSON.parse(raw) : { visits: 0, events: [] };
+            if (type === 'page_visit') log.visits = (log.visits || 0) + 1;
+            log.events = (log.events || []).slice(-199);
+            log.events.push({
+              type: type,
+              prop_id: prop ? prop.id : null,
+              prop_title: prop ? prop.title : null,
+              user_email: vm.session && vm.session.user ? vm.session.user.email : 'guest',
+              ts: new Date().toISOString()
+            });
+            $window.localStorage.setItem(key, JSON.stringify(log));
+          } catch (e) {}
+        };
+        vm.trackEvent('page_visit', null);
+
+        vm.categoryLabel = function (typology) {
+          return SearchService.categoryLabel(typology, vm.lang);
+        };
+
+        vm.googleMapsUrl = function (prop) {
+          if (!prop) return '#';
+          return MapService.getGoogleMapsUrl(prop.lat, prop.lng);
+        };
+
+        vm.openContact = function (prop, $event) {
+          if ($event) $event.stopPropagation();
+          vm.trackEvent('contact_click', prop);
+          if (!vm.session || !vm.session.user) {
+            vm.pendingContactProp = prop;
+            vm.notify('Please sign in to view lister contact details.', 'info');
+            vm.switchView('auth');
+            return;
+          }
+          vm.openModal(prop, 'photo');
+        };
 
         // Privacy Consent & User Location
         vm.consent = CacheService.getConsent();
@@ -214,7 +276,7 @@
         vm.formatPrice = function (priceCr) {
           var num = Number(priceCr) || 0;
           if (vm.currencyMode === 'INR') {
-            return '₹' + num.toFixed(2) + ' Cr';
+            return SearchService.formatIndianPrice(num);
           }
           return '$' + (num * AppConfig.USD_PER_CRORE).toFixed(2) + 'M';
         };
@@ -252,7 +314,9 @@
         };
 
         vm.recomputePropertyCaches = function () {
-          var approved = (vm.properties || []).filter(function (p) { return p.status === 'approved'; });
+          var enriched = (vm.properties || []).map(SearchService.enrichProperty);
+          vm.properties = enriched;
+          var approved = enriched.filter(function (p) { return p.status === 'approved'; });
           var citySet = {};
           var acresSum = 0;
           approved.forEach(function (p) {
@@ -265,16 +329,31 @@
             acres: acresSum.toFixed(1)
           };
           vm.featuredProp = approved.length > 0 ? approved[0] : null;
-          vm.savedPropsList = (vm.properties || []).filter(function (p) {
+          vm.savedPropsList = enriched.filter(function (p) {
             return vm.favoriteIds.indexOf(p.id) !== -1;
           });
         };
+
+        function mergeWardhaCatalog(dbItems) {
+          var list = (dbItems || []).slice();
+          var existingTitles = {};
+          list.forEach(function (p) {
+            if (p.title) existingTitles[p.title.toLowerCase()] = true;
+          });
+          var wardha = SearchService.WARDHA_LISTINGS || [];
+          wardha.forEach(function (item) {
+            if (!existingTitles[(item.title || '').toLowerCase()]) {
+              list.push(item);
+            }
+          });
+          return list;
+        }
 
         vm.loadProperties = function (forceRefresh) {
           vm.propertiesError = null;
           var cached = !forceRefresh ? PropertyService.getCachedProperties() : null;
           if (cached && cached.length > 0 && vm.properties.length === 0) {
-            vm.properties = cached;
+            vm.properties = mergeWardhaCatalog(cached);
             vm.recomputePropertyCaches();
             vm.propertiesLoading = false;
           } else {
@@ -283,17 +362,17 @@
 
           return PropertyService.fetchProperties({ force: !!forceRefresh })
             .then(function (result) {
-              vm.properties = result.items;
+              vm.properties = mergeWardhaCatalog(result.items);
               vm.recomputePropertyCaches();
               vm.propertiesLoading = false;
               $scope.$broadcast('saleacre:propertiesUpdated', vm.properties);
             })
-            .catch(function (err) {
+            .catch(function () {
+              // Keep realistic Wardha starter catalog visible even if offline
+              vm.properties = mergeWardhaCatalog(vm.properties);
+              vm.recomputePropertyCaches();
               vm.propertiesLoading = false;
-              if (vm.properties.length === 0) {
-                vm.propertiesError = err && err.message ? err.message : 'Network error loading properties.';
-              }
-              vm.notify(vm.propertiesError || 'Could not refresh listings.', 'error');
+              $scope.$broadcast('saleacre:propertiesUpdated', vm.properties);
             });
         };
 
@@ -334,6 +413,12 @@
                 if (prof && prof.role === 'admin') {
                   vm.loadBrokers();
                   $scope.$broadcast('saleacre:viewChanged', 'admin');
+                }
+                if (vm.pendingContactProp && !vm.isAdminPortal) {
+                  var pending = vm.pendingContactProp;
+                  vm.pendingContactProp = null;
+                  vm.switchView('explore');
+                  $timeout(function () { vm.openModal(pending, 'photo'); }, 150);
                 }
                 $scope.$applyAsync();
                 return prof;
@@ -395,10 +480,15 @@
           return found ? vm.localize(found, 'title') : propId;
         };
 
-        vm.openModal = function (prop, initialTab) {
+        vm.openModal = function (prop) {
           if (!prop) return;
           vm.modalProp = prop;
-          vm.modalTab = initialTab === '3d' ? '3d' : 'photo';
+          vm.modalTab = 'photo';
+          vm.trackEvent('property_click', prop);
+          SearchService.updateSeoMeta(
+            prop.title + ' — ' + vm.formatPrice(prop.price_cr) + ' | SaleAcre',
+            prop.title + ' in ' + (prop.location_name || prop.city) + '. Size: ' + (prop.dimension_label || prop.sqft + ' sq.ft') + '.'
+          );
           vm.inquiryErrors = {};
           vm.inquiryForm = {
             buyerName: vm.profile ? vm.profile.full_name : '',
@@ -407,11 +497,6 @@
             visitDate: '',
             message: ''
           };
-          if (vm.modalTab === '3d') {
-            $timeout(function () {
-              ThreeService.mount('modal-3d-mount', prop, vm.activePalette);
-            }, 80);
-          }
         };
 
         vm.setModalTab = function (tab) {

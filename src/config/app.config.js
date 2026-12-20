@@ -9,9 +9,11 @@
    */
   var SALEACRE_CONFIG = {
     APP_NAME: 'SaleAcre',
-    CACHE_VERSION: 'saleacre-v2.4.0',
+    CACHE_VERSION: 'saleacre-v2.5.0',
     DEFAULT_PALETTE: 'wada-167',
     DEFAULT_THEME_MODE: 'light',
+    DEFAULT_CITY: 'Wardha',
+    DEFAULT_CENTER: { lat: 20.7453, lng: 78.6022, zoom: 11 },
     SUPABASE_URL: 'https://najlxmsqbesdbghghjzo.supabase.co',
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_chKzj3zeUN6BI3YORQ2zkg_4rZotmJM',
     TILE_PROXY_URL: 'https://najlxmsqbesdbghghjzo.supabase.co/functions/v1/carto-tile-proxy',
