@@ -16,6 +16,9 @@
       var markerById = {};
       var activeMarkerId = null;
       var hasAutoFitted = false;
+      var lastProperties = [];
+      var lastFormatPrice = null;
+      var lastOnSelect = null;
       var pickerMap = null;
       var pickerTileLayer = null;
       var pickerMarker = null;
@@ -46,6 +49,115 @@
           html: html,
           iconSize: [24, 24],
           iconAnchor: [12, 12]
+        });
+      }
+
+      function createClusterIcon(L, count) {
+        var html = '<div class="saleacre-cluster-dot" title="' + count + ' properties in this area">' +
+          '<span>' + count + '+</span>' +
+          '</div>';
+        return L.divIcon({
+          className: 'saleacre-dot-icon',
+          html: html,
+          iconSize: [36, 36],
+          iconAnchor: [18, 18]
+        });
+      }
+
+      function renderClusteredMarkers(self, L) {
+        if (!mainMap || !L) return;
+        mainMarkers.forEach(function (m) { mainMap.removeLayer(m); });
+        mainMarkers = [];
+        markerById = {};
+
+        var props = lastProperties || [];
+        if (props.length === 0) return;
+
+        var zoom = mainMap.getZoom();
+        var clusterRadiusPx = zoom >= 14 ? 0 : 46;
+        var clusters = [];
+
+        props.forEach(function (prop) {
+          var lat = Number(prop.lat);
+          var lng = Number(prop.lng);
+          if (!isFinite(lat) || !isFinite(lng)) return;
+
+          var pt = mainMap.latLngToContainerPoint([lat, lng]);
+          var placed = null;
+
+          if (clusterRadiusPx > 0) {
+            for (var i = 0; i < clusters.length; i++) {
+              var c = clusters[i];
+              var dx = c.px - pt.x;
+              var dy = c.py - pt.y;
+              if (Math.sqrt(dx * dx + dy * dy) <= clusterRadiusPx) {
+                placed = c;
+                break;
+              }
+            }
+          }
+
+          if (placed) {
+            var n = placed.items.length;
+            placed.lat = (placed.lat * n + lat) / (n + 1);
+            placed.lng = (placed.lng * n + lng) / (n + 1);
+            placed.px = (placed.px * n + pt.x) / (n + 1);
+            placed.py = (placed.py * n + pt.y) / (n + 1);
+            placed.items.push(prop);
+          } else {
+            clusters.push({ lat: lat, lng: lng, px: pt.x, py: pt.y, items: [prop] });
+          }
+        });
+
+        clusters.forEach(function (cluster) {
+          if (cluster.items.length === 1) {
+            var prop = cluster.items[0];
+            var isActive = prop.id === activeMarkerId;
+            var marker = L.marker([prop.lat, prop.lng], {
+              icon: createDotIcon(L, prop, isActive),
+              zIndexOffset: isActive ? 500 : 0
+            }).addTo(mainMap);
+
+            var priceLabel = lastFormatPrice ? lastFormatPrice(prop.price_cr) : '';
+            var tooltipHtml = '<strong>' + escapeText(prop.title) + '</strong>' +
+              '<span class="saleacre-tip-meta">' + escapeText(priceLabel) + ' · ' + escapeText(prop.city || '') + '</span>';
+            marker.bindTooltip(tooltipHtml, {
+              direction: 'top',
+              offset: [0, -10],
+              opacity: 0.96,
+              className: 'saleacre-dot-tooltip'
+            });
+
+            marker.on('click', function () {
+              self.setActiveMarker(prop.id);
+              if (typeof lastOnSelect === 'function') lastOnSelect(prop);
+            });
+            mainMarkers.push(marker);
+            markerById[prop.id] = { marker: marker, prop: prop };
+          } else {
+            var clusterMarker = L.marker([cluster.lat, cluster.lng], {
+              icon: createClusterIcon(L, cluster.items.length),
+              zIndexOffset: 250
+            }).addTo(mainMap);
+
+            clusterMarker.bindTooltip(cluster.items.length + ' properties — click to zoom in', {
+              direction: 'top',
+              offset: [0, -14],
+              opacity: 0.95,
+              className: 'saleacre-dot-tooltip'
+            });
+
+            clusterMarker.on('click', function () {
+              var latLngs = cluster.items.map(function (p) { return [Number(p.lat), Number(p.lng)]; });
+              var bounds = L.latLngBounds(latLngs);
+              if (bounds.isValid() && mainMap.getZoom() < 15) {
+                mainMap.flyToBounds(bounds.pad(0.45), { maxZoom: Math.max(mainMap.getZoom() + 3, 12), duration: 0.55 });
+              } else {
+                mainMap.flyTo([cluster.lat, cluster.lng], Math.min(mainMap.getZoom() + 3, 16), { duration: 0.55 });
+              }
+            });
+            mainMarkers.push(clusterMarker);
+          }
         });
       }
 
@@ -110,11 +222,13 @@
         }).addTo(mainMap);
 
         mainMap.on('moveend zoomend', function () {
+          renderClusteredMarkers(mainMap._saleacreSelf, L);
           if (typeof mainMap._saleacreBoundsCb === 'function') {
             mainMap._saleacreBoundsCb(mainMap.getBounds());
           }
         });
 
+        mainMap._saleacreSelf = this;
         mainMap._saleacreSelectCb = onMarkerSelect;
         return mainMap;
       };
@@ -150,35 +264,13 @@
         var L = $window.L;
         if (!mainMap || !L) return;
 
-        mainMarkers.forEach(function (m) { mainMap.removeLayer(m); });
-        mainMarkers = [];
-        markerById = {};
+        lastProperties = properties || [];
+        lastFormatPrice = formatPriceFn;
+        lastOnSelect = onSelect;
 
-        (properties || []).forEach(function (prop) {
-          var isActive = prop.id === activeMarkerId;
-          var marker = L.marker([prop.lat, prop.lng], {
-            icon: createDotIcon(L, prop, isActive),
-            zIndexOffset: isActive ? 500 : 0
-          }).addTo(mainMap);
+        renderClusteredMarkers(self, L);
 
-          var tooltipHtml = '<strong>' + escapeText(prop.title) + '</strong>' +
-            '<span class="saleacre-tip-meta">' + escapeText(formatPriceFn(prop.price_cr)) + ' · ' + escapeText(prop.city || '') + '</span>';
-          marker.bindTooltip(tooltipHtml, {
-            direction: 'top',
-            offset: [0, -10],
-            opacity: 0.96,
-            className: 'saleacre-dot-tooltip'
-          });
-
-          marker.on('click', function () {
-            self.setActiveMarker(prop.id);
-            if (typeof onSelect === 'function') onSelect(prop);
-          });
-          mainMarkers.push(marker);
-          markerById[prop.id] = { marker: marker, prop: prop };
-        });
-
-        if (!hasAutoFitted && mainMarkers.length > 0) {
+        if (!hasAutoFitted && lastProperties.length > 0) {
           hasAutoFitted = true;
           this.fitAllMarkers();
         }
@@ -191,9 +283,11 @@
 
       this.fitAllMarkers = function () {
         var L = $window.L;
-        if (!mainMap || !L || mainMarkers.length === 0) return;
-        var grp = L.featureGroup(mainMarkers);
-        mainMap.fitBounds(grp.getBounds().pad(0.24), { animate: true, duration: 0.55, maxZoom: 12 });
+        if (!mainMap || !L) return;
+        var pts = (lastProperties || []).map(function (p) { return [Number(p.lat), Number(p.lng)]; }).filter(function (xy) { return isFinite(xy[0]) && isFinite(xy[1]); });
+        if (pts.length === 0) return;
+        var bounds = L.latLngBounds(pts);
+        mainMap.fitBounds(bounds.pad(0.24), { animate: true, duration: 0.55, maxZoom: 12 });
       };
 
       this.invalidateMainMap = function () {
