@@ -10,6 +10,7 @@
       vm.activeCategory = 'all';
       vm.sortBy = 'featured';
       vm.maxPriceCr = 0; // 0 = no limit
+      vm.visibleLimit = 18;
       vm.showMobileFilters = false;
       vm.placeSuggestions = [];
       vm.searchingPlaces = false;
@@ -29,12 +30,17 @@
         vm.onSearchChange();
       };
 
+      vm.loadMore = function () {
+        vm.visibleLimit += 18;
+      };
+
       vm.resetFilters = function () {
         vm.searchQuery = '';
         vm.correctedHint = '';
         vm.activeCategory = 'all';
         vm.sortBy = 'featured';
         vm.maxPriceCr = 0;
+        vm.visibleLimit = 18;
         vm.placeSuggestions = [];
       };
 

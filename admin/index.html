@@ -583,6 +583,18 @@
         </div>
 
         <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="font-serif text-lg font-bold text-wada-ink">Session Traffic, Clicks &amp; Cookie Data</h2>
+          <p class="text-xs text-wada-muted">Live browser telemetry recorded with user consent (visits, property clicks, contact unlocks, and IP city insights).</p>
+          <div id="admin-traffic-panel" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-2xl bg-wada-tinted"><div class="font-mono text-[10px] uppercase text-wada-muted">Visits</div><div class="text-xl font-bold text-wada-ink mt-1" id="adm-visits">0</div></div>
+            <div class="p-3 rounded-2xl bg-wada-tinted"><div class="font-mono text-[10px] uppercase text-wada-muted">Property Clicks</div><div class="text-xl font-bold text-wada-accent mt-1" id="adm-prop-clicks">0</div></div>
+            <div class="p-3 rounded-2xl bg-wada-tinted"><div class="font-mono text-[10px] uppercase text-wada-muted">Contact Clicks</div><div class="text-xl font-bold text-wada-ink mt-1" id="adm-contact-clicks">0</div></div>
+            <div class="p-3 rounded-2xl bg-wada-tinted"><div class="font-mono text-[10px] uppercase text-wada-muted">Consent All / Req</div><div class="text-xl font-bold text-wada-ink mt-1" id="adm-consent">0 / 0</div></div>
+          </div>
+          <div id="admin-recent-events" class="divide-y divide-black/10 text-xs max-h-56 overflow-y-auto"></div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
           <h2 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.users' | t }}</h2>
           <div ng-if="admin.loadingUsers" class="text-sm text-wada-muted">Loading users...</div>
           <div ng-if="admin.usersError" class="text-sm text-red-700">{{ admin.usersError }}</div>
@@ -634,21 +646,59 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 
-  <script src="../src/config/app.config.js?v=2.6.0"></script>
-  <script src="../src/i18n/translations.js?v=2.6.0"></script>
-  <script src="../src/services/validation.service.js?v=2.6.0"></script>
-  <script src="../src/services/cache.service.js?v=2.6.0"></script>
-  <script src="../src/services/supabase.service.js?v=2.6.0"></script>
-  <script src="../src/services/property.service.js?v=2.6.0"></script>
-  <script src="../src/services/map.service.js?v=2.6.0"></script>
-  <script src="../src/services/search.service.js?v=2.6.0"></script>
-  <script src="../src/services/three.service.js?v=2.6.0"></script>
-  <script src="../src/controllers/main.controller.js?v=2.6.0"></script>
-  <script src="../src/controllers/explore.controller.js?v=2.6.0"></script>
-  <script src="../src/controllers/map.controller.js?v=2.6.0"></script>
-  <script src="../src/controllers/sell.controller.js?v=2.6.0"></script>
-  <script src="../src/controllers/auth.controller.js?v=2.6.0"></script>
-  <script src="../src/controllers/admin.controller.js?v=2.6.0"></script>
-  <script src="../src/app.module.js?v=2.6.0"></script>
+  <script src="../src/config/app.config.js?v=2.7.0"></script>
+  <script src="../src/i18n/translations.js?v=2.7.0"></script>
+  <script src="../src/services/validation.service.js?v=2.7.0"></script>
+  <script src="../src/services/cache.service.js?v=2.7.0"></script>
+  <script src="../src/services/supabase.service.js?v=2.7.0"></script>
+  <script src="../src/services/property.service.js?v=2.7.0"></script>
+  <script src="../src/services/map.service.js?v=2.7.0"></script>
+  <script src="../src/services/search.service.js?v=2.7.0"></script>
+  <script src="../src/services/catalog.service.js?v=2.7.0"></script>
+  <script src="../src/services/three.service.js?v=2.7.0"></script>
+  <script src="../src/controllers/main.controller.js?v=2.7.0"></script>
+  <script src="../src/controllers/explore.controller.js?v=2.7.0"></script>
+  <script src="../src/controllers/map.controller.js?v=2.7.0"></script>
+  <script src="../src/controllers/sell.controller.js?v=2.7.0"></script>
+  <script src="../src/controllers/auth.controller.js?v=2.7.0"></script>
+  <script src="../src/controllers/admin.controller.js?v=2.7.0"></script>
+  <script src="../src/app.module.js?v=2.7.0"></script>
+  <script>
+    // Populate Admin Traffic, Clicks & Cookie Consent Inspector safely
+    setInterval(function () {
+      try {
+        var raw = localStorage.getItem('saleacre_analytics_v1');
+        var data = raw ? JSON.parse(raw) : { visits: 0, consentStats: { all: 0, essential: 0 }, events: [] };
+        var events = Array.isArray(data.events) ? data.events : [];
+        var propClicks = events.filter(function (e) { return e.type === 'property_click'; }).length;
+        var contactClicks = events.filter(function (e) { return e.type === 'contact_click'; }).length;
+        var vEl = document.getElementById('adm-visits');
+        var pEl = document.getElementById('adm-prop-clicks');
+        var cEl = document.getElementById('adm-contact-clicks');
+        var sEl = document.getElementById('adm-consent');
+        if (vEl) vEl.textContent = String(data.visits || 0);
+        if (pEl) pEl.textContent = String(propClicks);
+        if (cEl) cEl.textContent = String(contactClicks);
+        if (sEl) sEl.textContent = String((data.consentStats && data.consentStats.all) || 0) + ' / ' + String((data.consentStats && data.consentStats.essential) || 0);
+        var listEl = document.getElementById('admin-recent-events');
+        if (listEl) {
+          var latest = events.slice(-12).reverse();
+          listEl.textContent = '';
+          latest.forEach(function (ev) {
+            var row = document.createElement('div');
+            row.className = 'py-2 flex items-center justify-between gap-2';
+            var left = document.createElement('span');
+            left.textContent = (ev.type || 'event') + (ev.prop_title ? (' · ' + ev.prop_title) : '') + (ev.city ? (' (' + ev.city + ')') : '');
+            var right = document.createElement('span');
+            right.className = 'font-mono text-[10px] text-wada-muted shrink-0';
+            right.textContent = (ev.user_email || 'guest');
+            row.appendChild(left);
+            row.appendChild(right);
+            listEl.appendChild(row);
+          });
+        }
+      } catch (e) {}
+    }, 2000);
+  </script>
 </body>
 </html>

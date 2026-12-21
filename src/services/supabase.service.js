@@ -40,6 +40,64 @@
         });
       };
 
+      this.sendEmailOtp = function (email) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));
+        return $q.when(c.auth.signInWithOtp({
+          email: email,
+          options: { shouldCreateUser: true }
+        })).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data;
+        });
+      };
+
+      this.verifyEmailOtp = function (email, token) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));
+        return $q.when(c.auth.verifyOtp({
+          email: email,
+          token: String(token || '').trim(),
+          type: 'email'
+        })).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data;
+        });
+      };
+
+      this.sendPhoneOtp = function (phone) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));
+        var normalized = String(phone || '').replace(/\s+/g, '');
+        if (normalized && normalized.charAt(0) !== '+') {
+          normalized = '+91' + normalized.replace(/\D/g, '');
+        }
+        return $q.when(c.auth.signInWithOtp({
+          phone: normalized,
+          options: { shouldCreateUser: true }
+        })).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data;
+        });
+      };
+
+      this.verifyPhoneOtp = function (phone, token) {
+        var c = this.getClient();
+        if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));
+        var normalized = String(phone || '').replace(/\s+/g, '');
+        if (normalized && normalized.charAt(0) !== '+') {
+          normalized = '+91' + normalized.replace(/\D/g, '');
+        }
+        return $q.when(c.auth.verifyOtp({
+          phone: normalized,
+          token: String(token || '').trim(),
+          type: 'sms'
+        })).then(function (res) {
+          if (res.error) throw res.error;
+          return res.data;
+        });
+      };
+
       this.resendConfirmation = function (email) {
         var c = this.getClient();
         if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));

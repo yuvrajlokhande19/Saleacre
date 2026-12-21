@@ -51,6 +51,33 @@ describe('SaleAcre AngularJS Application Suite', function () {
     }));
   });
 
+  describe('CatalogService (100 Unique Vidarbha & Maharashtra Properties)', function () {
+    it('provides 100 unique listings with multi-image galleries and Wardha focus', inject(function (CatalogService) {
+      var list = CatalogService.getListings();
+      expect(list.length).toBe(100);
+      var seen = {};
+      var wardhaCount = 0;
+      list.forEach(function (p) {
+        var key = (p.title + '|' + p.city).toLowerCase();
+        expect(seen[key]).toBeUndefined();
+        seen[key] = true;
+        expect(Array.isArray(p.gallery_urls)).toBe(true);
+        expect(p.gallery_urls.length).toBeGreaterThanOrEqual(2);
+        if (p.city && p.city.toLowerCase().indexOf('wardha') !== -1) wardhaCount++;
+      });
+      expect(wardhaCount).toBeGreaterThanOrEqual(30);
+    }));
+  });
+
+  describe('SupabaseService OTP Auth APIs', function () {
+    it('exposes Email OTP and Mobile Phone OTP methods', inject(function (SupabaseService) {
+      expect(typeof SupabaseService.sendEmailOtp).toBe('function');
+      expect(typeof SupabaseService.verifyEmailOtp).toBe('function');
+      expect(typeof SupabaseService.sendPhoneOtp).toBe('function');
+      expect(typeof SupabaseService.verifyPhoneOtp).toBe('function');
+    }));
+  });
+
   describe('ValidationService', function () {
     it('sanitizes XSS angle brackets and enforces length', inject(function (ValidationService) {
       expect(ValidationService.sanitizeText('  <script>Villa</script>  ', 30)).toBe('scriptVilla/script');

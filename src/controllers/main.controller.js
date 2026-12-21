@@ -3,10 +3,10 @@
 
   angular.module('saleacre.controllers', [])
     .controller('MainCtrl', [
-      '$scope', '$window', '$timeout', 'AppConfig', 'I18nService', 'CacheService',
-      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService', 'SearchService',
-      function ($scope, $window, $timeout, AppConfig, I18nService, CacheService,
-        SupabaseService, PropertyService, MapService, ThreeService, ValidationService, SearchService) {
+      '$scope', '$window', '$timeout', '$interval', 'AppConfig', 'I18nService', 'CacheService',
+      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService', 'SearchService', 'CatalogService',
+      function ($scope, $window, $timeout, $interval, AppConfig, I18nService, CacheService,
+        SupabaseService, PropertyService, MapService, ThreeService, ValidationService, SearchService, CatalogService) {
 
         var vm = this;
 
@@ -40,8 +40,145 @@
         vm.showBrandFilm = false;
         vm.cacheRefreshing = false;
         vm.estimatedCity = 'Wardha';
+        vm.ipInfo = null;
         vm.pendingContactProp = null;
 
+        // Cookie Consent Gate UI state (DPDP/GDPR fair equal-choice gate)
+        vm.showConsentCustomize = false;
+
+        // Recently Viewed, City Session Affinity & Smart Notifications
+        vm.recentlyViewedIds = [];
+        vm.recentlyViewedProps = [];
+        vm.lastViewedCity = 'Wardha';
+        vm.notifications = [];
+        vm.unreadNotifCount = 0;
+        vm.showNotifPanel = false;
+
+        // Multi-image Modal Carousel State
+        vm.modalSlide = 0;
+        vm.modalGallery = [];
+        var modalSlideTimer = null;
+        var touchStartX = 0;
+
+        function loadSessionAffinity() {
+          try {
+            var rv = $window.localStorage.getItem('saleacre_recently_viewed');
+            if (rv) vm.recentlyViewedIds = JSON.parse(rv) || [];
+            var lc = $window.localStorage.getItem('saleacre_last_city');
+            if (lc) { vm.lastViewedCity = lc; vm.estimatedCity = lc; }
+          } catch (e) {}
+        }
+        loadSessionAffinity();
+
+        function saveAnalyticsEvent(type, prop, extra) {
+          try {
+            var key = 'saleacre_analytics_v1';
+            var raw = $window.localStorage.getItem(key);
+            var log = raw ? JSON.parse(raw) : { visits: 0, consentStats: { all: 0, essential: 0 }, events: [] };
+            log.consentStats = log.consentStats || { all: 0, essential: 0 };
+            if (type === 'page_visit') log.visits = (log.visits || 0) + 1;
+            if (type === 'consent_all') log.consentStats.all = (log.consentStats.all || 0) + 1;
+            if (type === 'consent_essential') log.consentStats.essential = (log.consentStats.essential || 0) + 1;
+            log.events = (log.events || []).slice(-299);
+            log.events.push({
+              type: type,
+              prop_id: prop ? prop.id : null,
+              prop_title: prop ? prop.title : null,
+              city: (prop && prop.city) || (extra && extra.city) || vm.estimatedCity || 'Wardha',
+              user_email: vm.session && vm.session.user ? vm.session.user.email : 'guest',
+              ts: new Date().toISOString()
+            });
+            $window.localStorage.setItem(key, JSON.stringify(log));
+          } catch (e) {}
+        }
+
+        function detectIpLocation() {
+          try {
+            var cached = $window.localStorage.getItem('saleacre_ip_geo');
+            if (cached) {
+              var parsed = JSON.parse(cached);
+              if (parsed && parsed.ts && (Date.now() - parsed.ts < 6 * 3600 * 1000) && parsed.city) {
+                vm.ipInfo = parsed;
+                if (!vm.lastViewedCity || vm.lastViewedCity === 'Wardha') vm.estimatedCity = parsed.city;
+                return;
+              }
+            }
+          } catch (e) {}
+
+          if (typeof $window.fetch !== 'function') return;
+          $window.fetch('https://ipwho.is/', { method: 'GET' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || data.success === false || !data.city) return;
+              var info = {
+                city: data.city,
+                region: data.region || '',
+                lat: data.latitude,
+                lng: data.longitude,
+                ts: Date.now()
+              };
+              try { $window.localStorage.setItem('saleacre_ip_geo', JSON.stringify(info)); } catch (e) {}
+              $scope.$applyAsync(function () {
+                vm.ipInfo = info;
+                vm.estimatedCity = data.city;
+                saveAnalyticsEvent('ip_visit', null, { city: data.city });
+              });
+            })
+            .catch(function () { /* Keep Wardha default gracefully */ });
+        }
+        detectIpLocation();
+
+        function rebuildNotifications(activeProp) {
+          var list = [];
+          var targetCity = (activeProp && activeProp.city) || vm.lastViewedCity || vm.estimatedCity || 'Wardha';
+          var cityKey = targetCity.toLowerCase().split(',')[0];
+          var related = (vm.properties || []).filter(function (p) {
+            if (p.status !== 'approved') return false;
+            if (activeProp && p.id === activeProp.id) return false;
+            var matchCity = p.city && p.city.toLowerCase().indexOf(cityKey) !== -1;
+            var matchType = activeProp ? p.typology === activeProp.typology : true;
+            return matchCity && matchType;
+          }).slice(0, 4);
+
+          related.forEach(function (r) {
+            list.push({
+              id: 'rec-' + r.id,
+              title: 'Similar ' + vm.categoryLabel(r.typology) + ' in ' + r.city,
+              desc: r.title + ' · ' + vm.formatPrice(r.price_cr),
+              prop: r
+            });
+          });
+          if (list.length === 0) {
+            (vm.properties || []).slice(0, 3).forEach(function (r) {
+              list.push({
+                id: 'top-' + r.id,
+                title: 'New near ' + r.city,
+                desc: r.title + ' · ' + vm.formatPrice(r.price_cr),
+                prop: r
+              });
+            });
+          }
+          vm.notifications = list;
+          vm.unreadNotifCount = list.length;
+        }
+
+        vm.toggleNotifPanel = function () {
+          vm.showNotifPanel = !vm.showNotifPanel;
+          if (vm.showNotifPanel) vm.unreadNotifCount = 0;
+        };
+
+        vm.openCookieSettings = function () {
+          vm.showConsentBanner = true;
+          vm.showConsentCustomize = true;
+        };
+
+        vm.syncBodyModalLock = function () {
+          if (!$window.document || !$window.document.body) return;
+          var locked = !!(vm.modalProp || vm.showConsentBanner);
+          $window.document.body.classList.toggle('overflow-hidden', locked);
+        };
+
+        vm.trackEvent = saveAnalyticsEvent;
         // Home / Plot Loan & Maharashtra Stamp Duty Calculator
         vm.calc = { priceLakh: 32, downPct: 20, ratePct: 8.6, years: 20 };
         vm.calcSummary = function () {
@@ -51,7 +188,7 @@
           var n = Math.max(12, (Number(vm.calc.years) || 20) * 12);
           var factor = Math.pow(1 + r, n);
           var emi = r > 0 ? (principal * r * factor) / (factor - 1) : principal / n;
-          var stampDuty = totalInr * 0.06; // ~6% Maharashtra stamp duty + local cess
+          var stampDuty = totalInr * 0.06;
           var registration = Math.min(30000, totalInr * 0.01);
           return {
             emi: Math.round(emi),
@@ -62,23 +199,6 @@
           };
         };
 
-        vm.trackEvent = function (type, prop) {
-          try {
-            var key = 'saleacre_analytics_v1';
-            var raw = $window.localStorage.getItem(key);
-            var log = raw ? JSON.parse(raw) : { visits: 0, events: [] };
-            if (type === 'page_visit') log.visits = (log.visits || 0) + 1;
-            log.events = (log.events || []).slice(-199);
-            log.events.push({
-              type: type,
-              prop_id: prop ? prop.id : null,
-              prop_title: prop ? prop.title : null,
-              user_email: vm.session && vm.session.user ? vm.session.user.email : 'guest',
-              ts: new Date().toISOString()
-            });
-            $window.localStorage.setItem(key, JSON.stringify(log));
-          } catch (e) {}
-        };
         vm.trackEvent('page_visit', null);
 
         vm.categoryLabel = function (typology) {
@@ -206,19 +326,25 @@
           }
         };
 
-        // Privacy Consent Actions
+        // Privacy Consent Actions (DPDP/GDPR equal-weight choice)
         vm.acceptRequiredConsent = function () {
           vm.consent = CacheService.setConsent({ dataCache: false, locationPersonalization: false });
           vm.showConsentBanner = false;
+          vm.showConsentCustomize = false;
           vm.userLocation = null;
-          vm.notify('Saved: Required essential cookies only.', 'info');
+          saveAnalyticsEvent('consent_essential', null);
+          vm.syncBodyModalLock();
+          vm.notify('Saved: Essential cookies only.', 'info');
         };
 
         vm.acceptAllConsent = function () {
           vm.consent = CacheService.setConsent({ dataCache: true, locationPersonalization: true });
           vm.showConsentBanner = false;
+          vm.showConsentCustomize = false;
+          saveAnalyticsEvent('consent_all', null);
+          vm.syncBodyModalLock();
           vm.loadProperties(true);
-          vm.notify('Data cache and location preferences enabled.', 'success');
+          vm.notify('Preferences saved: Personalized recommendations & fast cache enabled.', 'success');
         };
 
         vm.saveConsentToggles = function () {
@@ -227,10 +353,12 @@
             locationPersonalization: !!vm.consent.locationPersonalization
           });
           vm.showConsentBanner = false;
+          vm.showConsentCustomize = false;
           if (!vm.consent.locationPersonalization) {
             vm.userLocation = null;
           }
-          vm.notify('Privacy & data preferences updated.', 'success');
+          vm.syncBodyModalLock();
+          vm.notify('Privacy & cookie preferences updated.', 'success');
         };
 
         vm.requestUserLocation = function (flyMap) {
@@ -332,20 +460,24 @@
           vm.savedPropsList = enriched.filter(function (p) {
             return vm.favoriteIds.indexOf(p.id) !== -1;
           });
+          vm.recentlyViewedProps = vm.recentlyViewedIds.map(function (rid) {
+            return enriched.find(function (p) { return p.id === rid; });
+          }).filter(Boolean).slice(0, 8);
+          rebuildNotifications(vm.modalProp);
         };
 
         function mergeWardhaCatalog(dbItems) {
-          var list = (dbItems || []).slice();
-          var existingTitles = {};
-          list.forEach(function (p) {
-            if (p.title) existingTitles[p.title.toLowerCase()] = true;
-          });
-          var wardha = SearchService.WARDHA_LISTINGS || [];
-          wardha.forEach(function (item) {
-            if (!existingTitles[(item.title || '').toLowerCase()]) {
-              list.push(item);
-            }
-          });
+          var list = [];
+          var seenKeys = {};
+          function addUnique(item) {
+            if (!item || !item.title) return;
+            var key = (item.title.toLowerCase().trim() + '|' + (item.city || '').toLowerCase().trim());
+            if (seenKeys[key]) return;
+            seenKeys[key] = true;
+            list.push(item);
+          }
+          (dbItems || []).forEach(addUnique);
+          (CatalogService.getListings() || []).forEach(addUnique);
           return list;
         }
 
@@ -480,10 +612,89 @@
           return found ? vm.localize(found, 'title') : propId;
         };
 
+        function stopModalAutoSlide() {
+          if (modalSlideTimer) {
+            $interval.cancel(modalSlideTimer);
+            modalSlideTimer = null;
+          }
+        }
+
+        function startModalAutoSlide() {
+          stopModalAutoSlide();
+          if (vm.modalGallery.length <= 1) return;
+          modalSlideTimer = $interval(function () {
+            vm.modalSlide = (vm.modalSlide + 1) % vm.modalGallery.length;
+          }, 4200);
+        }
+
+        vm.modalNextSlide = function ($event) {
+          if ($event) $event.stopPropagation();
+          if (vm.modalGallery.length <= 1) return;
+          vm.modalSlide = (vm.modalSlide + 1) % vm.modalGallery.length;
+          startModalAutoSlide();
+        };
+
+        vm.modalPrevSlide = function ($event) {
+          if ($event) $event.stopPropagation();
+          if (vm.modalGallery.length <= 1) return;
+          vm.modalSlide = (vm.modalSlide - 1 + vm.modalGallery.length) % vm.modalGallery.length;
+          startModalAutoSlide();
+        };
+
+        vm.modalGoSlide = function (idx, $event) {
+          if ($event) $event.stopPropagation();
+          vm.modalSlide = idx;
+          startModalAutoSlide();
+        };
+
+        vm.onModalTouchStart = function ($event) {
+          var e = $event && ($event.touches ? $event : $event.originalEvent);
+          if (e && e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+        };
+
+        vm.onModalTouchEnd = function ($event) {
+          var e = $event && ($event.changedTouches ? $event : $event.originalEvent);
+          if (!e || !e.changedTouches || !e.changedTouches[0]) return;
+          var dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 40) {
+            if (dx < 0) vm.modalNextSlide();
+            else vm.modalPrevSlide();
+          }
+        };
+
         vm.openModal = function (prop) {
           if (!prop) return;
+          // Always hide the small floating map preview box when opening the detail modal
+          $scope.$broadcast('saleacre:clearMapPreview');
+          vm.showNotifPanel = false;
           vm.modalProp = prop;
           vm.modalTab = 'photo';
+          var gallery = Array.isArray(prop.gallery_urls) && prop.gallery_urls.length > 0
+            ? prop.gallery_urls.slice()
+            : [prop.primary_image_url];
+          if (gallery.indexOf(prop.primary_image_url) === -1 && prop.primary_image_url) {
+            gallery.unshift(prop.primary_image_url);
+          }
+          vm.modalGallery = gallery;
+          vm.modalSlide = 0;
+          startModalAutoSlide();
+          vm.syncBodyModalLock();
+
+          // Persist recently viewed & city affinity for both guest and logged-in users
+          vm.recentlyViewedIds = [prop.id].concat(vm.recentlyViewedIds.filter(function (id) { return id !== prop.id; })).slice(0, 12);
+          if (prop.city) {
+            vm.lastViewedCity = prop.city;
+            vm.estimatedCity = prop.city;
+          }
+          try {
+            $window.localStorage.setItem('saleacre_recently_viewed', JSON.stringify(vm.recentlyViewedIds));
+            if (prop.city) $window.localStorage.setItem('saleacre_last_city', prop.city);
+          } catch (e) {}
+          vm.recentlyViewedProps = vm.recentlyViewedIds.map(function (rid) {
+            return vm.properties.find(function (p) { return p.id === rid; });
+          }).filter(Boolean).slice(0, 8);
+          rebuildNotifications(prop);
+
           vm.trackEvent('property_click', prop);
           SearchService.updateSeoMeta(
             prop.title + ' — ' + vm.formatPrice(prop.price_cr) + ' | SaleAcre',
@@ -499,17 +710,10 @@
           };
         };
 
-        vm.setModalTab = function (tab) {
-          vm.modalTab = tab;
-          if (tab === '3d' && vm.modalProp) {
-            $timeout(function () {
-              ThreeService.mount('modal-3d-mount', vm.modalProp, vm.activePalette);
-            }, 60);
-          }
-        };
-
         vm.closeModal = function () {
+          stopModalAutoSlide();
           vm.modalProp = null;
+          vm.syncBodyModalLock();
         };
 
         vm.toggle3DCutaway = function () {
@@ -588,6 +792,7 @@
         };
 
         // Initialize Auth & Data
+        vm.syncBodyModalLock();
         var client = SupabaseService.getClient();
         if (client) {
           client.auth.onAuthStateChange(function (_event, session) {

@@ -10,6 +10,7 @@
     'saleacre.properties',
     'saleacre.map',
     'saleacre.search',
+    'saleacre.catalog',
     'saleacre.three',
     'saleacre.controllers'
   ]).directive('fileChange', function () {

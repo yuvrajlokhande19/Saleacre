@@ -42,8 +42,10 @@
           { label: 'Commercial Campus', url: 'assets/properties/commercial_nashik.webp' }
         ];
 
+        vm.selectedFiles = [];
         vm.selectedFile = null;
         vm.selectedFileName = '';
+        vm.previewDataUrls = [];
         vm.previewDataUrl = null;
         vm.uploadStatus = '';
         vm.errors = {};
@@ -113,31 +115,46 @@
         };
 
         vm.onImageSelected = function (files) {
-          var file = files && files[0];
-          if (!file) return;
-          if (file.type && ['image/webp', 'image/jpeg', 'image/png'].indexOf(file.type) === -1) {
-            vm.errors.image = 'Please choose a WebP, JPEG, or PNG photo.';
-            vm.selectedFile = null;
-            vm.selectedFileName = '';
-            $scope.$applyAsync();
-            return;
-          }
+          if (!files || !files.length) return;
           delete vm.errors.image;
-          vm.selectedFile = file;
-          vm.selectedFileName = file.name + ' (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)';
-          vm.uploadStatus = file.size > 1200 * 1024 ? 'Will auto-compress to WebP on upload' : 'Ready to upload';
-          var reader = new $window.FileReader();
-          reader.onload = function (e) {
-            $scope.$applyAsync(function () {
-              vm.previewDataUrl = e.target.result;
-            });
-          };
-          reader.readAsDataURL(file);
+          for (var i = 0; i < files.length; i++) {
+            var file = files[i];
+            if (vm.selectedFiles.length >= 6) break;
+            if (file.type && ['image/webp', 'image/jpeg', 'image/png'].indexOf(file.type) === -1) {
+              vm.errors.image = 'Please choose WebP, JPEG, or PNG photos only.';
+              continue;
+            }
+            vm.selectedFiles.push(file);
+            (function (f) {
+              var reader = new $window.FileReader();
+              reader.onload = function (e) {
+                $scope.$applyAsync(function () {
+                  vm.previewDataUrls.push(e.target.result);
+                  vm.previewDataUrl = vm.previewDataUrls[0];
+                });
+              };
+              reader.readAsDataURL(f);
+            })(file);
+          }
+          vm.selectedFile = vm.selectedFiles[0] || null;
+          vm.selectedFileName = vm.selectedFiles.length + ' photo(s) selected';
+          vm.uploadStatus = vm.selectedFiles.length > 0 ? 'Ready to compress & upload' : '';
+          $scope.$applyAsync();
+        };
+
+        vm.removePhotoAt = function (idx) {
+          vm.selectedFiles.splice(idx, 1);
+          vm.previewDataUrls.splice(idx, 1);
+          vm.selectedFile = vm.selectedFiles[0] || null;
+          vm.previewDataUrl = vm.previewDataUrls[0] || null;
+          vm.selectedFileName = vm.selectedFiles.length > 0 ? (vm.selectedFiles.length + ' photo(s) selected') : '';
         };
 
         vm.clearPhoto = function () {
+          vm.selectedFiles = [];
           vm.selectedFile = null;
           vm.selectedFileName = '';
+          vm.previewDataUrls = [];
           vm.previewDataUrl = null;
           vm.uploadStatus = '';
           delete vm.errors.image;
@@ -161,14 +178,12 @@
           }
 
           vm.submitting = true;
-          vm.uploadStatus = vm.selectedFile ? 'Uploading photo...' : 'Publishing listing...';
-          PropertyService.createProperty(vm.form, main.session.user.id, vm.selectedFile)
+          vm.uploadStatus = vm.selectedFiles.length > 0 ? ('Uploading ' + vm.selectedFiles.length + ' photo(s)...') : 'Publishing listing...';
+          PropertyService.createProperty(vm.form, main.session.user.id, vm.selectedFiles.length > 0 ? vm.selectedFiles : vm.selectedFile)
             .then(function (created) {
               vm.submitting = false;
               vm.uploadStatus = '';
-              vm.selectedFile = null;
-              vm.selectedFileName = '';
-              vm.previewDataUrl = null;
+              vm.clearPhoto();
               vm.form.title = '';
               vm.form.titleMr = '';
               vm.form.description = '';

@@ -9,7 +9,7 @@
    */
   var SALEACRE_CONFIG = {
     APP_NAME: 'SaleAcre',
-    CACHE_VERSION: 'saleacre-v2.6.0',
+    CACHE_VERSION: 'saleacre-v2.7.0',
     DEFAULT_PALETTE: 'wada-167',
     DEFAULT_THEME_MODE: 'light',
     DEFAULT_CITY: 'Wardha',

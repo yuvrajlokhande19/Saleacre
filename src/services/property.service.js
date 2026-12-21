@@ -40,9 +40,17 @@
         if (!check.valid) {
           return $q.reject({ validationErrors: check.errors, message: 'Please correct the highlighted form errors.' });
         }
-        // Allow larger phone images to pass through client-side WebP compression in SupabaseService
-        if (imageFile && imageFile.type && ['image/webp', 'image/jpeg', 'image/png'].indexOf(imageFile.type) === -1) {
-          return $q.reject({ validationErrors: { image: 'Only WebP, JPEG, or PNG images are supported.' }, message: 'Only WebP, JPEG, or PNG images are supported.' });
+        var filesArr = [];
+        if (Array.isArray(imageFile)) {
+          filesArr = imageFile.filter(Boolean);
+        } else if (imageFile) {
+          filesArr = [imageFile];
+        }
+
+        for (var fi = 0; fi < filesArr.length; fi++) {
+          if (filesArr[fi].type && ['image/webp', 'image/jpeg', 'image/png'].indexOf(filesArr[fi].type) === -1) {
+            return $q.reject({ validationErrors: { image: 'Only WebP, JPEG, or PNG images are supported.' }, message: 'Only WebP, JPEG, or PNG images are supported.' });
+          }
         }
 
         var c = SupabaseService.getClient();
@@ -51,17 +59,18 @@
         }
 
         var fallbackImages = {
-          villa: 'assets/properties/villa_alibaug.webp',
+          villa: 'assets/properties/villa_pune.webp',
           tower: 'assets/properties/penthouse_worli.webp',
           estate: 'assets/properties/estate_wardha.webp',
           commercial: 'assets/properties/commercial_nashik.webp'
         };
 
-        var imagePromise = imageFile
-          ? SupabaseService.uploadPropertyImage(imageFile, userId)
-          : $q.resolve(form.primaryImageUrl || fallbackImages[form.typology] || 'assets/properties/villa_alibaug.webp');
+        var imagesPromise = filesArr.length > 0
+          ? $q.all(filesArr.slice(0, 6).map(function (f) { return SupabaseService.uploadPropertyImage(f, userId); }))
+          : $q.resolve([form.primaryImageUrl || fallbackImages[form.typology] || 'assets/properties/estate_wardha.webp']);
 
-        return imagePromise.then(function (imgUrl) {
+        return imagesPromise.then(function (urls) {
+          var primaryUrl = urls[0] || fallbackImages[form.typology] || 'assets/properties/estate_wardha.webp';
           var row = {
             owner_id: userId,
             title: ValidationService.sanitizeText(form.title, 140),
@@ -76,10 +85,10 @@
             city: ValidationService.sanitizeText(form.city, 80),
             lat: Number(Number(form.lat).toFixed(6)),
             lng: Number(Number(form.lng).toFixed(6)),
-            facade_pigment: form.facadePigment || '#B64F27',
+            facade_pigment: form.facadePigment || '#B23C27',
             description: ValidationService.sanitizeText(form.description, 4000),
-            primary_image_url: imgUrl,
-            gallery_urls: [imgUrl]
+            primary_image_url: primaryUrl,
+            gallery_urls: urls
           };
 
           return $q.when(c.from('properties').insert(row).select().single());

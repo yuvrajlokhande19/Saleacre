@@ -149,6 +149,11 @@
         }, 120);
       });
 
+      $scope.$on('saleacre:clearMapPreview', function () {
+        vm.selectedProp = null;
+        MapService.setActiveMarker(null);
+      });
+
       $scope.$on('saleacre:flyToCoords', function (_e, place) {
         $timeout(function () {
           vm.initIfVisible();
