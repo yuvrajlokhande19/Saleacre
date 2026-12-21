@@ -115,7 +115,7 @@
             vm.submitting = false;
             vm.otpSent = true;
             startCooldown(60);
-            vm.infoMessage = 'We sent a 6-digit verification code to ' + email + '. Check your inbox or spam folder.';
+            vm.infoMessage = 'Sign-in link sent to ' + email + '! Open your email and click "Sign in" to log in instantly (or paste a 6-digit code below if custom SMTP template is enabled).';
           })
           .catch(function (err) {
             vm.submitting = false;

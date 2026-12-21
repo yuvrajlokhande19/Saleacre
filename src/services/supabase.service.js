@@ -43,9 +43,15 @@
       this.sendEmailOtp = function (email) {
         var c = this.getClient();
         if (!c) return $q.reject(new Error('Supabase SDK failed to load.'));
+        var redirectUrl = ($window.location && $window.location.origin)
+          ? ($window.location.origin + $window.location.pathname)
+          : 'https://yuvrajlokhande19.github.io/Saleacre/';
         return $q.when(c.auth.signInWithOtp({
           email: email,
-          options: { shouldCreateUser: true }
+          options: {
+            shouldCreateUser: true,
+            emailRedirectTo: redirectUrl
+          }
         })).then(function (res) {
           if (res.error) throw res.error;
           return res.data;

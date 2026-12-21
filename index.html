@@ -1080,7 +1080,7 @@
         <div ng-if="auth.serverError" class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">{{ auth.serverError }}</div>
         <div ng-if="auth.infoMessage" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">{{ auth.infoMessage }}</div>
 
-        <!-- EMAIL OTP FORM -->
+        <!-- EMAIL MAGIC LINK / OTP FORM -->
         <form ng-if="auth.method === 'email_otp'" ng-submit="auth.submit()" novalidate class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold mb-1">Email Address</label>
@@ -1089,17 +1089,17 @@
             <p ng-if="auth.errors.email" class="text-xs text-red-700 mt-1">{{ auth.errors.email }}</p>
           </div>
           <div ng-if="auth.otpSent">
-            <label class="block text-xs font-semibold mb-1">6-Digit OTP Code</label>
+            <label class="block text-xs font-semibold mb-1">6-Digit Code <span class="font-normal text-[#5C544D]">(optional — or just click the link in your email)</span></label>
             <input type="text" inputmode="numeric" maxlength="6" ng-model="auth.otpToken" placeholder="123456" autocomplete="one-time-code"
               class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-base font-mono tracking-[0.3em] text-center" />
           </div>
           <button type="submit" ng-disabled="auth.submitting || (!auth.otpSent && auth.otpCooldown > 0)" class="sa-btn-brick w-full py-3 text-sm font-bold disabled:opacity-60">
-            {{ auth.submitting ? 'Please wait...' : (auth.otpSent ? 'Verify & Sign In' : (auth.otpCooldown > 0 ? ('Wait ' + auth.otpCooldown + 's') : 'Send 6-Digit Email OTP')) }}
+            {{ auth.submitting ? 'Please wait...' : (auth.otpSent ? 'Verify Code' : (auth.otpCooldown > 0 ? ('Wait ' + auth.otpCooldown + 's') : 'Send Sign-In Link / OTP')) }}
           </button>
           <div ng-if="auth.otpSent" class="flex items-center justify-between text-xs text-[#5C544D] pt-1">
             <button type="button" ng-click="auth.changeOtpEmail()" class="hover:underline">Change email</button>
             <button type="button" ng-disabled="auth.otpCooldown > 0 || auth.submitting" ng-click="auth.sendOtp()" class="font-semibold text-[#B23C27] disabled:opacity-50">
-              {{ auth.otpCooldown > 0 ? ('Resend in ' + auth.otpCooldown + 's') : 'Resend Code' }}
+              {{ auth.otpCooldown > 0 ? ('Resend in ' + auth.otpCooldown + 's') : 'Resend Email' }}
             </button>
           </div>
         </form>
@@ -1461,7 +1461,7 @@
   <script src="src/i18n/translations.js?v=2.8.0"></script>
   <script src="src/services/validation.service.js?v=2.8.0"></script>
   <script src="src/services/cache.service.js?v=2.8.0"></script>
-  <script src="src/services/supabase.service.js?v=2.8.0"></script>
+  <script src="src/services/supabase.service.js?v=2.8.1"></script>
   <script src="src/services/property.service.js?v=2.8.0"></script>
   <script src="src/services/map.service.js?v=2.8.0"></script>
   <script src="src/services/search.service.js?v=2.8.0"></script>
@@ -1471,7 +1471,7 @@
   <script src="src/controllers/explore.controller.js?v=2.8.0"></script>
   <script src="src/controllers/map.controller.js?v=2.8.0"></script>
   <script src="src/controllers/sell.controller.js?v=2.8.0"></script>
-  <script src="src/controllers/auth.controller.js?v=2.8.0"></script>
+  <script src="src/controllers/auth.controller.js?v=2.8.1"></script>
   <script src="src/controllers/admin.controller.js?v=2.8.0"></script>
   <script src="src/app.module.js?v=2.8.0"></script>
   <script>
