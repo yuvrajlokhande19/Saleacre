@@ -1062,19 +1062,18 @@
       </section>
     </div>
 
-    <!-- ==================== 4. AUTH / SIGN IN (Email OTP + Mobile OTP + Password) ==================== -->
+    <!-- ==================== 4. AUTH / SIGN IN (Email OTP Primary + Password) ==================== -->
     <div ng-show="main.activeView === 'auth'" ng-controller="AuthCtrl as auth" class="pt-24 pb-16 px-4">
       <div class="max-w-md mx-auto sa-card p-6 sm:p-8 space-y-5">
         <div>
           <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#B23C27]">Secure Sign-In</span>
           <h1 class="font-display text-3xl font-black uppercase mt-0.5">Welcome to SaleAcre</h1>
-          <p class="text-xs text-[#5C544D] mt-1">Sign in with Email OTP, Mobile OTP, or Password to unlock contacts and save your shortlist.</p>
+          <p class="text-xs text-[#5C544D] mt-1">Fast, free Email OTP verification powered by Supabase Auth — or sign in with password.</p>
         </div>
 
-        <!-- 3 Sign-In Method Tabs -->
+        <!-- 2 Clean Sign-In Tabs (Email OTP primary + Password) -->
         <div class="flex rounded-full bg-[#EBE6DC] p-1 text-xs font-semibold gap-1">
           <button type="button" ng-click="auth.setMethod('email_otp')" ng-class="auth.method === 'email_otp' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="flex-1 py-2 rounded-full transition">Email OTP</button>
-          <button type="button" ng-click="auth.setMethod('phone_otp')" ng-class="auth.method === 'phone_otp' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="flex-1 py-2 rounded-full transition">Mobile OTP</button>
           <button type="button" ng-click="auth.setMethod('password')" ng-class="auth.method === 'password' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="flex-1 py-2 rounded-full transition">Password</button>
         </div>
 
@@ -1085,40 +1084,24 @@
         <form ng-if="auth.method === 'email_otp'" ng-submit="auth.submit()" novalidate class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold mb-1">Email Address</label>
-            <input type="email" ng-model="auth.form.email" ng-disabled="auth.otpSent" required placeholder="you@example.com"
+            <input type="email" ng-model="auth.form.email" ng-disabled="auth.otpSent" required placeholder="you@example.com" autocomplete="email"
               class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm disabled:opacity-60" />
             <p ng-if="auth.errors.email" class="text-xs text-red-700 mt-1">{{ auth.errors.email }}</p>
           </div>
           <div ng-if="auth.otpSent">
             <label class="block text-xs font-semibold mb-1">6-Digit OTP Code</label>
-            <input type="text" inputmode="numeric" maxlength="8" ng-model="auth.otpToken" placeholder="Enter code from email"
-              class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm font-mono tracking-widest" />
+            <input type="text" inputmode="numeric" maxlength="6" ng-model="auth.otpToken" placeholder="123456" autocomplete="one-time-code"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-base font-mono tracking-[0.3em] text-center" />
           </div>
-          <button type="submit" ng-disabled="auth.submitting" class="sa-btn-brick w-full py-3 text-sm font-bold">
-            {{ auth.submitting ? 'Please wait...' : (auth.otpSent ? 'Verify & Sign In' : 'Send Email OTP') }}
+          <button type="submit" ng-disabled="auth.submitting || (!auth.otpSent && auth.otpCooldown > 0)" class="sa-btn-brick w-full py-3 text-sm font-bold disabled:opacity-60">
+            {{ auth.submitting ? 'Please wait...' : (auth.otpSent ? 'Verify & Sign In' : (auth.otpCooldown > 0 ? ('Wait ' + auth.otpCooldown + 's') : 'Send 6-Digit Email OTP')) }}
           </button>
-          <button type="button" ng-if="auth.otpSent" ng-click="auth.otpSent = false; auth.otpToken = ''" class="w-full text-xs text-[#5C544D] hover:underline">Change email or resend</button>
-        </form>
-
-        <!-- MOBILE OTP FORM -->
-        <form ng-if="auth.method === 'phone_otp'" ng-submit="auth.submit()" novalidate class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Mobile Number (India +91)</label>
-            <div class="flex gap-2">
-              <span class="px-3 py-2.5 rounded-xl border border-[#1D1916]/15 bg-[#F5F2EC] text-sm font-mono text-[#1D1916]">+91</span>
-              <input type="tel" ng-model="auth.form.phone" ng-disabled="auth.otpSent" maxlength="10" required placeholder="9822011402"
-                class="flex-1 px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm font-mono disabled:opacity-60" />
-            </div>
-            <p ng-if="auth.errors.phone" class="text-xs text-red-700 mt-1">{{ auth.errors.phone }}</p>
+          <div ng-if="auth.otpSent" class="flex items-center justify-between text-xs text-[#5C544D] pt-1">
+            <button type="button" ng-click="auth.changeOtpEmail()" class="hover:underline">Change email</button>
+            <button type="button" ng-disabled="auth.otpCooldown > 0 || auth.submitting" ng-click="auth.sendOtp()" class="font-semibold text-[#B23C27] disabled:opacity-50">
+              {{ auth.otpCooldown > 0 ? ('Resend in ' + auth.otpCooldown + 's') : 'Resend Code' }}
+            </button>
           </div>
-          <div ng-if="auth.otpSent">
-            <label class="block text-xs font-semibold mb-1">6-Digit SMS OTP</label>
-            <input type="text" inputmode="numeric" maxlength="8" ng-model="auth.otpToken" placeholder="Enter SMS code"
-              class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm font-mono tracking-widest" />
-          </div>
-          <button type="submit" ng-disabled="auth.submitting" class="sa-btn-brick w-full py-3 text-sm font-bold">
-            {{ auth.submitting ? 'Please wait...' : (auth.otpSent ? 'Verify SMS OTP' : 'Send Mobile OTP') }}
-          </button>
         </form>
 
         <!-- PASSWORD SIGN IN / REGISTER -->
@@ -1474,27 +1457,27 @@
     })();
   </script>
 
-  <script src="src/config/app.config.js?v=2.7.0"></script>
-  <script src="src/i18n/translations.js?v=2.7.0"></script>
-  <script src="src/services/validation.service.js?v=2.7.0"></script>
-  <script src="src/services/cache.service.js?v=2.7.0"></script>
-  <script src="src/services/supabase.service.js?v=2.7.0"></script>
-  <script src="src/services/property.service.js?v=2.7.0"></script>
-  <script src="src/services/map.service.js?v=2.7.0"></script>
-  <script src="src/services/search.service.js?v=2.7.0"></script>
-  <script src="src/services/catalog.service.js?v=2.7.0"></script>
-  <script src="src/services/three.service.js?v=2.7.0"></script>
-  <script src="src/controllers/main.controller.js?v=2.7.0"></script>
-  <script src="src/controllers/explore.controller.js?v=2.7.0"></script>
-  <script src="src/controllers/map.controller.js?v=2.7.0"></script>
-  <script src="src/controllers/sell.controller.js?v=2.7.0"></script>
-  <script src="src/controllers/auth.controller.js?v=2.7.0"></script>
-  <script src="src/controllers/admin.controller.js?v=2.7.0"></script>
-  <script src="src/app.module.js?v=2.7.0"></script>
+  <script src="src/config/app.config.js?v=2.8.0"></script>
+  <script src="src/i18n/translations.js?v=2.8.0"></script>
+  <script src="src/services/validation.service.js?v=2.8.0"></script>
+  <script src="src/services/cache.service.js?v=2.8.0"></script>
+  <script src="src/services/supabase.service.js?v=2.8.0"></script>
+  <script src="src/services/property.service.js?v=2.8.0"></script>
+  <script src="src/services/map.service.js?v=2.8.0"></script>
+  <script src="src/services/search.service.js?v=2.8.0"></script>
+  <script src="src/services/catalog.service.js?v=2.8.0"></script>
+  <script src="src/services/three.service.js?v=2.8.0"></script>
+  <script src="src/controllers/main.controller.js?v=2.8.0"></script>
+  <script src="src/controllers/explore.controller.js?v=2.8.0"></script>
+  <script src="src/controllers/map.controller.js?v=2.8.0"></script>
+  <script src="src/controllers/sell.controller.js?v=2.8.0"></script>
+  <script src="src/controllers/auth.controller.js?v=2.8.0"></script>
+  <script src="src/controllers/admin.controller.js?v=2.8.0"></script>
+  <script src="src/app.module.js?v=2.8.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.7.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=2.8.0').catch(function () {});
       });
     }
   </script>

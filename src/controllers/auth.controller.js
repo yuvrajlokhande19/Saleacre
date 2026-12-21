@@ -2,19 +2,23 @@
   'use strict';
 
   angular.module('saleacre.controllers')
-    .controller('AuthCtrl', ['$scope', 'SupabaseService', 'ValidationService', 'I18nService', function ($scope, SupabaseService, ValidationService, I18nService) {
+    .controller('AuthCtrl', ['$scope', '$interval', 'SupabaseService', 'ValidationService', 'I18nService', function ($scope, $interval, SupabaseService, ValidationService, I18nService) {
       var vm = this;
 
-      vm.method = 'email_otp'; // 'email_otp' | 'phone_otp' | 'password'
-      vm.mode = 'login';       // 'login' | 'register'
+      // Main site defaults to Email OTP (Supabase built-in, ₹0);
+      // Admin portal (/admin/) stays locked to Password sign-in for stronger safety.
+      var isAdminPage = !!(window.location && window.location.pathname && /\/admin(\/|$)/i.test(window.location.pathname));
+      vm.method = isAdminPage ? 'password' : 'email_otp'; // 'email_otp' | 'password'
+      vm.mode = 'login'; // 'login' | 'register'
       vm.otpSent = false;
       vm.otpToken = '';
+      vm.otpCooldown = 0;
+      var cooldownTimer = null;
+
       vm.form = {
         email: '',
-        phone: '',
-        username: '',
-        password: '',
         fullName: '',
+        password: '',
         requestedRole: 'citizen',
         brokerLicense: ''
       };
@@ -28,7 +32,27 @@
         return $scope.$parent && $scope.$parent.main ? $scope.$parent.main : null;
       }
 
+      function stopCooldown() {
+        if (cooldownTimer) {
+          $interval.cancel(cooldownTimer);
+          cooldownTimer = null;
+        }
+        vm.otpCooldown = 0;
+      }
+
+      function startCooldown(seconds) {
+        stopCooldown();
+        vm.otpCooldown = seconds || 60;
+        cooldownTimer = $interval(function () {
+          vm.otpCooldown -= 1;
+          if (vm.otpCooldown <= 0) stopCooldown();
+        }, 1000);
+      }
+
+      $scope.$on('$destroy', stopCooldown);
+
       vm.setMethod = function (m) {
+        if (m !== 'email_otp' && m !== 'password') return;
         vm.method = m;
         vm.otpSent = false;
         vm.otpToken = '';
@@ -52,6 +76,7 @@
         }
         return main.loadUserContext(session).then(function (prof) {
           vm.submitting = false;
+          stopCooldown();
           main.loadProperties(true);
           var roleLabel = prof && prof.role ? prof.role.toUpperCase() : 'USER';
           main.notify(label || ('Signed in as ' + roleLabel + '.'), 'success');
@@ -68,76 +93,71 @@
       }
 
       vm.sendOtp = function () {
+        if (vm.otpCooldown > 0) return;
         vm.serverError = null;
         vm.infoMessage = null;
         vm.errors = {};
 
-        if (vm.method === 'email_otp') {
-          var email = (vm.form.email || '').trim().toLowerCase();
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-            vm.errors.email = 'Enter a valid email address.';
-            return;
-          }
-          vm.submitting = true;
-          SupabaseService.sendEmailOtp(email)
-            .then(function () {
-              vm.submitting = false;
-              vm.otpSent = true;
-              vm.infoMessage = '6-digit verification code sent to ' + email + '. Check your inbox (or spam).';
-            })
-            .catch(function (err) {
-              vm.submitting = false;
-              vm.serverError = err && err.message ? err.message : 'Unable to send Email OTP right now.';
-            });
-        } else if (vm.method === 'phone_otp') {
-          var digits = String(vm.form.phone || '').replace(/\D/g, '');
-          if (digits.length < 10) {
-            vm.errors.phone = 'Enter a valid 10-digit Indian mobile number.';
-            return;
-          }
-          var fullPhone = digits.length === 10 ? ('+91' + digits) : ('+' + digits);
-          vm.submitting = true;
-          SupabaseService.sendPhoneOtp(fullPhone)
-            .then(function () {
-              vm.submitting = false;
-              vm.otpSent = true;
-              vm.infoMessage = 'OTP sent to ' + fullPhone + '. Enter the 6-digit code below.';
-            })
-            .catch(function (err) {
-              vm.submitting = false;
-              var raw = err && err.message ? err.message : '';
-              if (raw.toLowerCase().indexOf('provider') !== -1 || raw.toLowerCase().indexOf('sms') !== -1 || raw.toLowerCase().indexOf('unsupported') !== -1) {
-                vm.serverError = 'SMS OTP provider (MSG91 / Fast2SMS / Twilio) is not enabled in Supabase yet. Use Email OTP or Password for instant sign-in.';
-              } else {
-                vm.serverError = raw || 'Unable to send Mobile OTP right now. Please try Email OTP.';
-              }
-            });
+        var email = (vm.form.email || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          vm.errors.email = 'Enter a valid email address.';
+          return;
         }
+        // Admin accounts must always sign in via dedicated /admin/ password console
+        if (email === 'lokhandeyuvraj19@gmail.com' && !isAdminPage) {
+          vm.serverError = 'Administrator accounts must sign in with password via the private /admin/ console.';
+          return;
+        }
+
+        vm.submitting = true;
+        SupabaseService.sendEmailOtp(email)
+          .then(function () {
+            vm.submitting = false;
+            vm.otpSent = true;
+            startCooldown(60);
+            vm.infoMessage = 'We sent a 6-digit verification code to ' + email + '. Check your inbox or spam folder.';
+          })
+          .catch(function (err) {
+            vm.submitting = false;
+            var msg = err && err.message ? err.message : '';
+            if (msg.toLowerCase().indexOf('rate') !== -1 || msg.toLowerCase().indexOf('seconds') !== -1) {
+              vm.serverError = 'Please wait 60 seconds before requesting another code.';
+              startCooldown(60);
+            } else {
+              vm.serverError = msg || 'Unable to send Email OTP right now. Try again shortly.';
+            }
+          });
       };
 
       vm.verifyOtp = function () {
         var main = getMainCtrl();
         var token = String(vm.otpToken || '').replace(/\D/g, '');
-        if (token.length < 4) {
-          vm.serverError = 'Enter the verification code sent to you.';
+        if (token.length < 6) {
+          vm.serverError = 'Enter the 6-digit verification code from your email.';
           return;
         }
         vm.submitting = true;
         vm.serverError = null;
-        var p;
-        if (vm.method === 'email_otp') {
-          p = SupabaseService.verifyEmailOtp(vm.form.email.trim().toLowerCase(), token);
-        } else {
-          var digits = String(vm.form.phone || '').replace(/\D/g, '');
-          var fullPhone = digits.length === 10 ? ('+91' + digits) : ('+' + digits);
-          p = SupabaseService.verifyPhoneOtp(fullPhone, token);
-        }
-        p.then(function (data) {
-          return handleSignedIn(data.session, main, 'Verified & signed in!');
-        }).catch(function (err) {
-          vm.submitting = false;
-          vm.serverError = err && err.message ? err.message : 'Invalid or expired OTP code.';
-        });
+        SupabaseService.verifyEmailOtp(vm.form.email.trim().toLowerCase(), token)
+          .then(function (data) {
+            return handleSignedIn(data.session, main, 'Email verified! Welcome to SaleAcre.');
+          })
+          .catch(function (err) {
+            vm.submitting = false;
+            var msg = err && err.message ? err.message : '';
+            if (msg.toLowerCase().indexOf('expired') !== -1 || msg.toLowerCase().indexOf('invalid') !== -1) {
+              vm.serverError = 'Code is invalid or expired. Please request a new 6-digit code.';
+            } else {
+              vm.serverError = msg || 'Verification failed. Please check the code and try again.';
+            }
+          });
+      };
+
+      vm.changeOtpEmail = function () {
+        vm.otpSent = false;
+        vm.otpToken = '';
+        vm.serverError = null;
+        vm.infoMessage = null;
       };
 
       vm.resendEmail = function () {
@@ -158,7 +178,7 @@
       };
 
       vm.submit = function () {
-        if (vm.method === 'email_otp' || vm.method === 'phone_otp') {
+        if (vm.method === 'email_otp') {
           if (vm.otpSent) vm.verifyOtp();
           else vm.sendOtp();
           return;
