@@ -4,9 +4,9 @@
   angular.module('saleacre.controllers', [])
     .controller('MainCtrl', [
       '$scope', '$window', '$timeout', '$interval', 'AppConfig', 'I18nService', 'CacheService',
-      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService', 'SearchService', 'CatalogService',
+      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService', 'SearchService', 'CatalogService', 'LandmarksService',
       function ($scope, $window, $timeout, $interval, AppConfig, I18nService, CacheService,
-        SupabaseService, PropertyService, MapService, ThreeService, ValidationService, SearchService, CatalogService) {
+        SupabaseService, PropertyService, MapService, ThreeService, ValidationService, SearchService, CatalogService, LandmarksService) {
 
         var vm = this;
 
@@ -281,6 +281,7 @@
         // Multi-image Modal Carousel State
         vm.modalSlide = 0;
         vm.modalGallery = [];
+        vm.modalLandmarks = [];
         var modalSlideTimer = null;
         var touchStartX = 0;
 
@@ -935,8 +936,12 @@
           }
           vm.modalGallery = gallery;
           vm.modalSlide = 0;
+          vm.modalLandmarks = LandmarksService.getNearby(prop.lat, prop.lng, 6);
           startModalAutoSlide();
           vm.syncBodyModalLock();
+          $timeout(function () {
+            MapService.initMiniMap('modal-mini-map', prop, vm.modalLandmarks);
+          }, 160);
 
           // Persist recently viewed & city affinity for both guest and logged-in users
           vm.recentlyViewedIds = [prop.id].concat(vm.recentlyViewedIds.filter(function (id) { return id !== prop.id; })).slice(0, 12);
@@ -981,7 +986,9 @@
 
         vm.closeModal = function () {
           stopModalAutoSlide();
+          MapService.destroyMiniMap();
           vm.modalProp = null;
+          vm.modalLandmarks = [];
           vm.syncBodyModalLock();
         };
 

@@ -1499,6 +1499,26 @@
 
         <p class="text-sm leading-relaxed text-[#5C544D] dark:text-[#CFC6BC]">{{ main.localize(main.modalProp, 'description') }}</p>
 
+        <!-- Nearby Essentials & Heritage (Road Distance + Mini-Map) -->
+        <div ng-if="main.modalLandmarks.length > 0" class="space-y-3 pt-2 border-t border-[#1D1916]/10">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-black uppercase">Nearby Essentials &amp; Heritage</h3>
+            <span class="font-mono text-[10px] uppercase text-[#5C544D]">Est. road distance</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div ng-repeat="lm in main.modalLandmarks track by lm.name" class="p-2.5 rounded-xl bg-[#F5F2EC] dark:bg-[#2A2520] border border-[#1D1916]/10 flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg shrink-0" ng-style="{'color': lm.color}" aria-hidden="true">{{ lm.icon }}</span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold truncate">{{ lm.name }}</div>
+                <div class="font-mono text-[10px] text-[#5C544D]">{{ lm.label }} · <strong>{{ lm.distanceText }}</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="sa-map-shell rounded-xl overflow-hidden border border-[#1D1916]/15">
+            <div id="modal-mini-map" class="w-full h-56"></div>
+          </div>
+        </div>
+
         <!-- Primary Action Buttons -->
         <div class="flex flex-wrap gap-2.5">
           <button type="button" ng-click="main.focusOnMap(main.modalProp)" class="px-5 py-2.5 rounded-full border border-[#1D1916]/20 text-sm font-semibold flex items-center gap-1.5 hover:bg-[#EBE6DC]">
@@ -1706,17 +1726,18 @@
   <script src="src/services/cache.service.js?v=3.1.0"></script>
   <script src="src/services/supabase.service.js?v=3.1.2"></script>
   <script src="src/services/property.service.js?v=3.1.0"></script>
-  <script src="src/services/map.service.js?v=3.1.1"></script>
+  <script src="src/services/map.service.js?v=3.2.0"></script>
   <script src="src/services/search.service.js?v=3.1.0"></script>
   <script src="src/services/catalog.service.js?v=3.1.0"></script>
+  <script src="src/services/landmarks.service.js?v=3.2.0"></script>
   <script src="src/services/three.service.js?v=3.1.0"></script>
-  <script src="src/controllers/main.controller.js?v=3.1.2"></script>
+  <script src="src/controllers/main.controller.js?v=3.2.0"></script>
   <script src="src/controllers/explore.controller.js?v=3.1.0"></script>
   <script src="src/controllers/map.controller.js?v=3.1.1"></script>
   <script src="src/controllers/sell.controller.js?v=3.1.0"></script>
   <script src="src/controllers/auth.controller.js?v=3.1.0"></script>
   <script src="src/controllers/admin.controller.js?v=3.1.0"></script>
-  <script src="src/app.module.js?v=3.1.0"></script>
+  <script src="src/app.module.js?v=3.2.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

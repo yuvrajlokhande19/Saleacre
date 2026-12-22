@@ -17,6 +17,9 @@
       var activeMarkerId = null;
       var focusCircle = null;
       var userLocationMarker = null;
+      var satLabelsLayer = null;
+      var satRoadsLayer = null;
+      var miniMap = null;
       var hasAutoFitted = false;
       var lastProperties = [];
       var lastFormatPrice = null;
@@ -450,10 +453,89 @@
         }
       };
 
+      function syncSatelliteOverlays(L, style) {
+        if (!mainMap || !L) return;
+        if (satLabelsLayer) { mainMap.removeLayer(satLabelsLayer); satLabelsLayer = null; }
+        if (satRoadsLayer) { mainMap.removeLayer(satRoadsLayer); satRoadsLayer = null; }
+        if (style === 'satellite') {
+          // Hybrid Satellite: crisp roads, highways, shops, towns & place names layered on top!
+          satRoadsLayer = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, minZoom: 3, noWrap: true, opacity: 0.9, pane: 'overlayPane' }
+          ).addTo(mainMap);
+          satLabelsLayer = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, minZoom: 3, noWrap: true, pane: 'overlayPane' }
+          ).addTo(mainMap);
+        }
+      }
+
+      this.destroyMiniMap = function () {
+        if (miniMap) {
+          try { miniMap.remove(); } catch (e) {}
+          miniMap = null;
+        }
+      };
+
+      this.initMiniMap = function (containerId, prop, landmarks) {
+        var L = $window.L;
+        if (!L || !prop) return;
+        this.destroyMiniMap();
+        var el = $window.document.getElementById(containerId);
+        if (!el) return;
+
+        var pLat = Number(prop.lat);
+        var pLng = Number(prop.lng);
+        miniMap = L.map(el, {
+          zoomControl: true,
+          attributionControl: false,
+          scrollWheelZoom: false,
+          preferCanvas: true,
+          minZoom: 4
+        }).setView([pLat, pLng], 12);
+
+        L.tileLayer(buildTileUrl('voyager'), {
+          maxZoom: 19,
+          noWrap: true,
+          keepBuffer: 2,
+          crossOrigin: 'anonymous'
+        }).addTo(miniMap);
+
+        // Property pin
+        var propIcon = L.divIcon({
+          className: 'saleacre-dot-icon',
+          html: '<div class="saleacre-map-dot is-active" style="--dot-color:#B23C27"><span class="saleacre-dot-pulse"></span><span class="saleacre-dot-core"></span></div>',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        L.marker([pLat, pLng], { icon: propIcon, zIndexOffset: 600 })
+          .addTo(miniMap)
+          .bindTooltip('<strong>' + escapeText(prop.title) + '</strong>', { direction: 'top', offset: [0, -10], className: 'saleacre-dot-tooltip' });
+
+        var boundsPts = [[pLat, pLng]];
+        (landmarks || []).forEach(function (lm) {
+          var lIcon = L.divIcon({
+            className: 'saleacre-dot-icon',
+            html: '<div style="width:12px;height:12px;border-radius:9999px;background:' + (lm.color || '#0F3957') + ';border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35)"></div>',
+            iconSize: [12, 12],
+            iconAnchor: [6, 6]
+          });
+          L.marker([lm.lat, lm.lng], { icon: lIcon })
+            .addTo(miniMap)
+            .bindTooltip('<strong>' + escapeText(lm.name) + '</strong><span class="saleacre-tip-meta">' + escapeText(lm.distanceText) + ' road</span>', { direction: 'top', offset: [0, -6], className: 'saleacre-dot-tooltip' });
+          if (lm.distanceKm <= 25) boundsPts.push([lm.lat, lm.lng]);
+        });
+
+        if (boundsPts.length > 1) {
+          miniMap.fitBounds(L.latLngBounds(boundsPts).pad(0.28), { maxZoom: 13 });
+        }
+        $window.setTimeout(function () { if (miniMap) miniMap.invalidateSize(); }, 180);
+      };
+
       this.refreshTileLayers = function (tileStyle) {
         var L = $window.L;
         if (!L) return;
-        currentStyle = tileStyle || currentStyle || 'voyager';
+        currentStyle = tileStyle || currentStyle || 'light_all';
         CacheService.bumpTileCacheToken();
         var nextUrl = buildTileUrl(currentStyle);
         if (mainTileLayer && mainMap) {
@@ -470,6 +552,7 @@
             crossOrigin: currentStyle === 'satellite' ? false : 'anonymous'
           }).addTo(mainMap);
           mainTileLayer.bringToBack();
+          syncSatelliteOverlays(L, currentStyle);
         }
         if (pickerTileLayer) {
           pickerTileLayer.setUrl(buildTileUrl('voyager'));

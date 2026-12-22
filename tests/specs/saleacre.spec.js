@@ -69,6 +69,19 @@ describe('SaleAcre AngularJS Application Suite', function () {
     }));
   });
 
+  describe('LandmarksService (Nearby Essentials & Heritage)', function () {
+    it('returns real Wardha & Vidarbha landmarks with estimated road distances', inject(function (LandmarksService) {
+      var list = LandmarksService.getNearby(20.7453, 78.6022, 6);
+      expect(list.length).toBe(6);
+      var cats = list.map(function (l) { return l.category; });
+      expect(cats).toContain('bus');
+      expect(cats).toContain('rail');
+      expect(cats).toContain('market');
+      expect(cats).toContain('heritage');
+      expect(list[0].distanceText).toMatch(/^~\d/);
+    }));
+  });
+
   describe('SupabaseService OTP Auth APIs', function () {
     it('exposes Email OTP and Mobile Phone OTP methods', inject(function (SupabaseService) {
       expect(typeof SupabaseService.sendEmailOtp).toBe('function');

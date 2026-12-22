@@ -11,6 +11,7 @@
     'saleacre.map',
     'saleacre.search',
     'saleacre.catalog',
+    'saleacre.landmarks',
     'saleacre.three',
     'saleacre.controllers'
   ]).directive('fileChange', function () {
