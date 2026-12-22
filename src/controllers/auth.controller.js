@@ -115,7 +115,7 @@
             vm.submitting = false;
             vm.otpSent = true;
             startCooldown(60);
-            vm.infoMessage = 'Sign-in link sent to ' + email + '! Open your email and click "Sign in" to log in instantly (or paste a 6-digit code below if custom SMTP template is enabled).';
+            vm.infoMessage = 'Verification email sent to ' + email + '! Enter the full code from your email below, or click the sign-in link in the email.';
           })
           .catch(function (err) {
             vm.submitting = false;
@@ -132,8 +132,8 @@
       vm.verifyOtp = function () {
         var main = getMainCtrl();
         var token = String(vm.otpToken || '').replace(/\D/g, '');
-        if (token.length < 6) {
-          vm.serverError = 'Enter the 6-digit verification code from your email.';
+        if (token.length < 6 || token.length > 10) {
+          vm.serverError = 'Enter the complete verification code (6 to 8 digits) from your email.';
           return;
         }
         vm.submitting = true;
@@ -146,7 +146,7 @@
             vm.submitting = false;
             var msg = err && err.message ? err.message : '';
             if (msg.toLowerCase().indexOf('expired') !== -1 || msg.toLowerCase().indexOf('invalid') !== -1) {
-              vm.serverError = 'Code is invalid or expired. Please request a new 6-digit code.';
+              vm.serverError = 'Code is invalid or expired. Please request a new verification code.';
             } else {
               vm.serverError = msg || 'Verification failed. Please check the code and try again.';
             }
