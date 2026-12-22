@@ -663,42 +663,42 @@
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- ADMIN INSPECT PROPERTY + LISTER MODAL -->
-    <div ng-if="admin.inspectProp" ng-click="admin.closeInspect()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ng-click="$event.stopPropagation()" class="glass-card bg-white text-[#1D1916] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="font-mono text-[10px] uppercase text-wada-accent font-bold">Inspect Listing &amp; Lister</span>
-            <h2 class="font-serif text-xl font-bold">{{ admin.inspectProp.title }}</h2>
+      <!-- ADMIN INSPECT PROPERTY + LISTER MODAL (inside AdminCtrl scope!) -->
+      <div ng-if="admin.inspectProp" ng-click="admin.closeInspect()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ng-click="$event.stopPropagation()" class="glass-card bg-white text-[#1D1916] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="font-mono text-[10px] uppercase text-wada-accent font-bold">Inspect Listing &amp; Lister</span>
+              <h2 class="font-serif text-xl font-bold">{{ admin.inspectProp.title }}</h2>
+            </div>
+            <button type="button" ng-click="admin.closeInspect()" class="bubble-btn bubble-glass !p-2">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+            </button>
           </div>
-          <button type="button" ng-click="admin.closeInspect()" class="bubble-btn bubble-glass !p-2">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
-          </button>
-        </div>
-        <img ng-src="{{ admin.inspectProp.primary_image_url.indexOf('http') === 0 ? admin.inspectProp.primary_image_url : ('../' + admin.inspectProp.primary_image_url) }}"
-          alt="{{ admin.inspectProp.title }}" class="w-full h-56 object-cover rounded-2xl" />
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-wada-tinted p-3 rounded-2xl">
-          <div><span class="text-wada-muted block">Price</span><strong>{{ main.formatPrice(admin.inspectProp.price_cr) }}</strong></div>
-          <div><span class="text-wada-muted block">Area</span><strong>{{ admin.inspectProp.sqft }} sq.ft</strong></div>
-          <div><span class="text-wada-muted block">Dimensions</span><strong>{{ admin.inspectProp.dimension_label || 'N/A' }}</strong></div>
-          <div><span class="text-wada-muted block">Status</span><strong class="uppercase text-wada-accent">{{ admin.inspectProp.status }}</strong></div>
-        </div>
-        <div class="p-3 rounded-2xl border border-wada text-xs space-y-1">
-          <div class="font-bold text-wada-ink">Lister Details</div>
-          <div>Name: <strong>{{ admin.inspectProp.lister_name || 'Verified Member' }}</strong> ({{ admin.inspectProp.lister_role || 'Owner' }})</div>
-          <div ng-if="admin.inspectProp.lister_phone">Phone: <strong class="font-mono">{{ admin.inspectProp.lister_phone }}</strong></div>
-          <div>Total listings by this lister: <strong>{{ admin.listerListingCount(admin.inspectProp) }}</strong></div>
-          <div>Location: {{ admin.inspectProp.location_name }} · {{ admin.inspectProp.city }} ({{ admin.inspectProp.lat }}, {{ admin.inspectProp.lng }})</div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" ng-click="admin.setListingStatus(admin.inspectProp, 'approved'); admin.closeInspect()" class="bubble-btn bubble-ok flex-1">Approve Live</button>
-          <button type="button" ng-click="admin.setListingStatus(admin.inspectProp, 'rejected'); admin.closeInspect()" class="bubble-btn bubble-warn flex-1">Decline</button>
-          <button type="button" ng-click="admin.removeProperty(admin.inspectProp); admin.closeInspect()" class="bubble-btn bubble-danger">Remove</button>
+          <img ng-src="{{ admin.inspectProp.primary_image_url.indexOf('http') === 0 ? admin.inspectProp.primary_image_url : ('../' + admin.inspectProp.primary_image_url) }}"
+            alt="{{ admin.inspectProp.title }}" class="w-full h-56 object-cover rounded-2xl" />
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-wada-tinted p-3 rounded-2xl">
+            <div><span class="text-wada-muted block">Price</span><strong>{{ main.formatPrice(admin.inspectProp.price_cr) }}</strong></div>
+            <div><span class="text-wada-muted block">Area</span><strong>{{ admin.inspectProp.sqft }} sq.ft</strong></div>
+            <div><span class="text-wada-muted block">Dimensions</span><strong>{{ admin.inspectProp.dimension_label || 'N/A' }}</strong></div>
+            <div><span class="text-wada-muted block">Status</span><strong class="uppercase text-wada-accent">{{ admin.inspectProp.status }}</strong></div>
+          </div>
+          <div class="p-3 rounded-2xl border border-wada text-xs space-y-1">
+            <div class="font-bold text-wada-ink">Lister Details</div>
+            <div>Name: <strong>{{ admin.inspectProp.lister_name || 'Verified Member' }}</strong> ({{ admin.inspectProp.lister_role || 'Owner' }})</div>
+            <div ng-if="admin.inspectProp.lister_phone">Phone: <strong class="font-mono">{{ admin.inspectProp.lister_phone }}</strong></div>
+            <div>Total listings by this lister: <strong>{{ admin.listerListingCount(admin.inspectProp) }}</strong></div>
+            <div>Location: {{ admin.inspectProp.location_name }} · {{ admin.inspectProp.city }} ({{ admin.inspectProp.lat }}, {{ admin.inspectProp.lng }})</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" ng-click="admin.setListingStatus(admin.inspectProp, 'approved'); admin.closeInspect()" class="bubble-btn bubble-ok flex-1">Approve Live</button>
+            <button type="button" ng-click="admin.setListingStatus(admin.inspectProp, 'rejected'); admin.closeInspect()" class="bubble-btn bubble-warn flex-1">Decline</button>
+            <button type="button" ng-click="admin.removeProperty(admin.inspectProp); admin.closeInspect()" class="bubble-btn bubble-danger">Remove</button>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   </main>
 
   <!-- TOAST STACK -->
