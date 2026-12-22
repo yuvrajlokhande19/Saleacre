@@ -21,13 +21,13 @@
       var lastProperties = [];
       var lastFormatPrice = null;
       var lastOnSelect = null;
-      var currentStyle = 'voyager';
+      var currentStyle = 'light_all';
       var pickerMap = null;
       var pickerTileLayer = null;
       var pickerMarker = null;
 
       function buildTileUrl(style) {
-        var s = style || 'voyager';
+        var s = style || 'light_all';
         if (s === 'satellite') {
           // High-resolution Esri World Imagery satellite tiles (free, no API key required)
           return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -366,9 +366,9 @@
         }
       };
 
-      this.focusLocation = function (lat, lng, zoom) {
+      this.focusLocation = function (lat, lng, zoom, duration) {
         if (!mainMap) return;
-        mainMap.flyTo([lat, lng], zoom || 12, { duration: 0.7 });
+        mainMap.flyTo([lat, lng], zoom || 12, { duration: duration || 0.6, easeLinearity: 0.25 });
       };
 
       this.fitAllMarkers = function () {

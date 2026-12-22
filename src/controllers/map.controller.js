@@ -12,7 +12,7 @@
       vm.locationResults = [];
       vm.searchingLocation = false;
       vm.locationError = null;
-      vm.mapTheme = 'voyager'; // 'light_all' | 'voyager' | 'dark_all'
+      vm.mapTheme = 'light_all'; // 'light_all' (default earlier view) | 'voyager' | 'satellite'
       vm.scrollZoomUnlocked = false;
       vm.highlightedCity = '';
 
@@ -192,12 +192,21 @@
             vm.highlightedCity = place.city || place.display_name || '';
             if (place.isUserGps) {
               MapService.setUserLocationMarker(place.lat, place.lng, vm.highlightedCity);
+              MapService.focusLocation(place.lat, place.lng, 14, 0.55);
             } else {
               MapService.highlightCity(place.lat, place.lng, 7500, vm.highlightedCity);
+              MapService.focusLocation(place.lat, place.lng, 12, 0.65);
             }
-            MapService.focusLocation(place.lat, place.lng, place.isUserGps ? 13 : 12);
           }
-        }, 120);
+        }, 40);
+      });
+
+      $scope.$on('saleacre:updateUserLocationLabel', function (_e, place) {
+        if (place) {
+          vm.locationQuery = place.display_name || vm.locationQuery;
+          vm.highlightedCity = place.city || vm.highlightedCity;
+          MapService.setUserLocationMarker(place.lat, place.lng, vm.highlightedCity);
+        }
       });
     }]);
 })();

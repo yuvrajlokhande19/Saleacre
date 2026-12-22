@@ -972,14 +972,11 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Google-style Map Views: Map / Satellite / Street View -->
+            <!-- Map Views: Clean (earlier default) / Street / Satellite -->
             <div class="inline-flex rounded-full bg-white border border-[#1D1916]/15 p-0.5 text-[11px] font-semibold">
-              <button type="button" ng-click="mapCtrl.setMapTheme('voyager')" ng-class="mapCtrl.mapTheme === 'voyager' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full transition">Map</button>
+              <button type="button" ng-click="mapCtrl.setMapTheme('light_all')" ng-class="mapCtrl.mapTheme === 'light_all' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full transition">Clean</button>
+              <button type="button" ng-click="mapCtrl.setMapTheme('voyager')" ng-class="mapCtrl.mapTheme === 'voyager' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full transition">Street</button>
               <button type="button" ng-click="mapCtrl.setMapTheme('satellite')" ng-class="mapCtrl.mapTheme === 'satellite' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full transition">Satellite</button>
-              <button type="button" ng-click="mapCtrl.openStreetView()" class="px-3 py-1 rounded-full text-[#B23C27] hover:bg-[#F5F2EC] transition flex items-center gap-1">
-                <span class="material-symbols-outlined text-xs" aria-hidden="true">streetview</span>
-                <span>Street View</span>
-              </button>
             </div>
             <!-- Scroll Zoom Lock Toggle (Prevents page-body scroll trap on laptops) -->
             <button type="button" ng-click="mapCtrl.toggleScrollZoom()"
@@ -1709,13 +1706,13 @@
   <script src="src/services/cache.service.js?v=3.1.0"></script>
   <script src="src/services/supabase.service.js?v=3.1.0"></script>
   <script src="src/services/property.service.js?v=3.1.0"></script>
-  <script src="src/services/map.service.js?v=3.1.0"></script>
+  <script src="src/services/map.service.js?v=3.1.1"></script>
   <script src="src/services/search.service.js?v=3.1.0"></script>
   <script src="src/services/catalog.service.js?v=3.1.0"></script>
   <script src="src/services/three.service.js?v=3.1.0"></script>
-  <script src="src/controllers/main.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/main.controller.js?v=3.1.1"></script>
   <script src="src/controllers/explore.controller.js?v=3.1.0"></script>
-  <script src="src/controllers/map.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/map.controller.js?v=3.1.1"></script>
   <script src="src/controllers/sell.controller.js?v=3.1.0"></script>
   <script src="src/controllers/auth.controller.js?v=3.1.0"></script>
   <script src="src/controllers/admin.controller.js?v=3.1.0"></script>

@@ -600,28 +600,38 @@
             return;
           }
           vm.locationStatus = 'requesting';
+          // Instant feedback if IP location is already cached while waiting for precise GPS
           $window.navigator.geolocation.getCurrentPosition(
             function (pos) {
               var lat = pos.coords.latitude;
               var lng = pos.coords.longitude;
+              var fallbackLabel = lat.toFixed(4) + ', ' + lng.toFixed(4);
+              vm.userLocation = { lat: lat, lng: lng, label: fallbackLabel };
+              vm.locationStatus = 'granted';
+
+              // ZOOM IMMEDIATELY — never block map zoom on reverse-geocoding network delay!
+              if (flyMap) {
+                $scope.$applyAsync(function () {
+                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: 'Your live location', city: 'You are here', isUserGps: true });
+                });
+              }
+
+              // Reverse-geocode city label in the background without delaying the zoom
               MapService.reverseGeocode(lat, lng).then(function (info) {
-                var label = (info && info.display_name) ? info.display_name : (lat.toFixed(4) + ', ' + lng.toFixed(4));
-                vm.userLocation = { lat: lat, lng: lng, label: label };
-                vm.locationStatus = 'granted';
-                if (vm.consent.locationPersonalization) {
-                  CacheService.saveLocation(lat, lng, label);
-                }
-                vm.notify('Location detected: ' + label, 'success');
-                if (flyMap) {
-                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: label, city: label.split(',')[0], isUserGps: true });
-                }
-              }).catch(function () {
-                vm.userLocation = { lat: lat, lng: lng, label: lat.toFixed(4) + ', ' + lng.toFixed(4) };
-                vm.locationStatus = 'granted';
-                if (flyMap) {
-                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: vm.userLocation.label, city: 'Your Location', isUserGps: true });
-                }
-              });
+                var label = (info && info.display_name) ? info.display_name : fallbackLabel;
+                var city = (info && info.city) ? info.city : label.split(',')[0];
+                $scope.$applyAsync(function () {
+                  vm.userLocation = { lat: lat, lng: lng, label: label };
+                  if (city) vm.estimatedCity = city;
+                  if (vm.consent.locationPersonalization) {
+                    CacheService.saveLocation(lat, lng, label);
+                  }
+                  if (flyMap) {
+                    $scope.$broadcast('saleacre:updateUserLocationLabel', { lat: lat, lng: lng, display_name: label, city: city });
+                  }
+                  vm.notify('Live location: ' + city, 'success');
+                });
+              }).catch(function () {});
             },
             function () {
               $scope.$applyAsync(function () {
@@ -629,7 +639,7 @@
                 vm.notify('Location permission denied. You can still search places manually.', 'info');
               });
             },
-            { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+            { enableHighAccuracy: false, timeout: 5000, maximumAge: 180000 }
           );
         };
 
