@@ -127,13 +127,26 @@
             vm.searchingLocation = false;
             vm.locationResults = places;
             if (places.length === 0) {
-              vm.locationError = 'No matching locations found.';
+              vm.locationError = 'No matching locations found in India.';
+            } else {
+              // Automatically zoom smoothly to the #1 best Maharashtra match!
+              var best = places[0];
+              vm.highlightedCity = best.city || best.display_name;
+              MapService.highlightCity(best.lat, best.lng, 7500, vm.highlightedCity);
+              MapService.focusLocation(best.lat, best.lng, 12);
             }
           })
           .catch(function () {
             vm.searchingLocation = false;
             vm.locationError = 'Location search unavailable right now.';
           });
+      };
+
+      vm.openStreetView = function (prop) {
+        var target = prop || vm.selectedProp || MapService.getMapCenter();
+        if (!target) return;
+        var url = MapService.getStreetViewUrl(target.lat, target.lng);
+        window.open(url, '_blank', 'noopener');
       };
 
       vm.selectPlace = function (place) {
@@ -177,8 +190,12 @@
           if (place) {
             vm.locationQuery = place.display_name || '';
             vm.highlightedCity = place.city || place.display_name || '';
-            MapService.highlightCity(place.lat, place.lng, 7500, vm.highlightedCity);
-            MapService.focusLocation(place.lat, place.lng, 12);
+            if (place.isUserGps) {
+              MapService.setUserLocationMarker(place.lat, place.lng, vm.highlightedCity);
+            } else {
+              MapService.highlightCity(place.lat, place.lng, 7500, vm.highlightedCity);
+            }
+            MapService.focusLocation(place.lat, place.lng, place.isUserGps ? 13 : 12);
           }
         }, 120);
       });

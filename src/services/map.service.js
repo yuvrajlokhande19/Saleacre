@@ -16,18 +16,31 @@
       var markerById = {};
       var activeMarkerId = null;
       var focusCircle = null;
+      var userLocationMarker = null;
       var hasAutoFitted = false;
       var lastProperties = [];
       var lastFormatPrice = null;
       var lastOnSelect = null;
+      var currentStyle = 'voyager';
       var pickerMap = null;
       var pickerTileLayer = null;
       var pickerMarker = null;
 
       function buildTileUrl(style) {
+        var s = style || 'voyager';
+        if (s === 'satellite') {
+          // High-resolution Esri World Imagery satellite tiles (free, no API key required)
+          return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+        }
         var cb = CacheService.getTileCacheToken();
-        var s = style || 'light_all';
         return AppConfig.TILE_PROXY_URL + '?style=' + encodeURIComponent(s) + '&z={z}&x={x}&y={y}&cb=' + encodeURIComponent(cb);
+      }
+
+      function getTileAttribution(style) {
+        if (style === 'satellite') {
+          return 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics';
+        }
+        return AppConfig.CARTO_ATTRIBUTION;
       }
 
       function escapeText(str) {
@@ -317,6 +330,35 @@
         }
       };
 
+      this.setUserLocationMarker = function (lat, lng, label) {
+        var L = $window.L;
+        if (!mainMap || !L) return;
+        if (userLocationMarker) mainMap.removeLayer(userLocationMarker);
+        var icon = L.divIcon({
+          className: 'saleacre-dot-icon',
+          html: '<div class="saleacre-user-dot" title="' + escapeText(label || 'Your live location') + '"><span class="saleacre-user-pulse"></span><span class="saleacre-user-core"></span></div>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        userLocationMarker = L.marker([lat, lng], { icon: icon, zIndexOffset: 900 }).addTo(mainMap);
+        userLocationMarker.bindTooltip('<strong>You are here</strong>' + (label ? '<span class="saleacre-tip-meta">' + escapeText(label) + '</span>' : ''), {
+          direction: 'top',
+          offset: [0, -12],
+          className: 'saleacre-dot-tooltip'
+        });
+      };
+
+      this.getStreetViewUrl = function (lat, lng) {
+        return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' +
+          encodeURIComponent(Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6));
+      };
+
+      this.getMapCenter = function () {
+        if (!mainMap) return { lat: 20.7453, lng: 78.6022 };
+        var c = mainMap.getCenter();
+        return { lat: c.lat, lng: c.lng };
+      };
+
       this.clearCityHighlight = function () {
         if (mainMap && focusCircle) {
           mainMap.removeLayer(focusCircle);
@@ -409,14 +451,28 @@
       };
 
       this.refreshTileLayers = function (tileStyle) {
+        var L = $window.L;
+        if (!L) return;
+        currentStyle = tileStyle || currentStyle || 'voyager';
         CacheService.bumpTileCacheToken();
-        var nextUrl = buildTileUrl(tileStyle);
-        if (mainTileLayer) {
-          mainTileLayer.setUrl(nextUrl);
-          mainTileLayer.redraw();
+        var nextUrl = buildTileUrl(currentStyle);
+        if (mainTileLayer && mainMap) {
+          mainMap.removeLayer(mainTileLayer);
+          mainTileLayer = L.tileLayer(nextUrl, {
+            attribution: getTileAttribution(currentStyle),
+            maxZoom: 19,
+            minZoom: 3,
+            noWrap: true,
+            bounds: [[-85, -180], [85, 180]],
+            updateWhenZooming: false,
+            updateWhenIdle: true,
+            keepBuffer: 2,
+            crossOrigin: currentStyle === 'satellite' ? false : 'anonymous'
+          }).addTo(mainMap);
+          mainTileLayer.bringToBack();
         }
         if (pickerTileLayer) {
-          pickerTileLayer.setUrl(nextUrl);
+          pickerTileLayer.setUrl(buildTileUrl('voyager'));
           pickerTileLayer.redraw();
         }
       };

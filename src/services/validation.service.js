@@ -7,11 +7,35 @@
   angular.module('saleacre.validation', [])
     .service('ValidationService', [function () {
       this.sanitizeText = function (val, maxLen) {
-        var str = String(val == null ? '' : val).replace(/[<>]/g, '').trim();
+        var str = String(val == null ? '' : val)
+          .replace(/<\s*script[^>]*>[\s\S]*?<\s*\/\s*script\s*>/gi, '')
+          .replace(/javascript\s*:/gi, '')
+          .replace(/\bon[a-z]+\s*=/gi, '')
+          .replace(/\{\{|\}\}/g, '')
+          .replace(/[<>]/g, '')
+          .trim();
         if (maxLen && str.length > maxLen) {
           return str.slice(0, maxLen);
         }
         return str;
+      };
+
+      this.containsDangerousExpression = function (val) {
+        var s = String(val == null ? '' : val);
+        return /(<\s*script|javascript\s*:|vbscript\s*:|on\w+\s*=|\{\{.*\}\}|\bunion\s+select\b|\bdrop\s+table\b|\beval\s*\()/i.test(s);
+      };
+
+      this.generateCryptoCode = function (prefix) {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var bytes = new Uint8Array(6);
+        if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+          crypto.getRandomValues(bytes);
+        } else {
+          for (var k = 0; k < 6; k++) bytes[k] = Math.floor(Math.random() * 256);
+        }
+        var code = '';
+        for (var i = 0; i < 6; i++) code += chars.charAt(bytes[i] % chars.length);
+        return (prefix || 'SA') + '-' + code;
       };
 
       this.validateAuth = function (payload, isRegister) {

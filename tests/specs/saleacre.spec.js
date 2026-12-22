@@ -79,9 +79,13 @@ describe('SaleAcre AngularJS Application Suite', function () {
   });
 
   describe('ValidationService', function () {
-    it('sanitizes XSS angle brackets and enforces length', inject(function (ValidationService) {
-      expect(ValidationService.sanitizeText('  <script>Villa</script>  ', 30)).toBe('scriptVilla/script');
+    it('sanitizes XSS angle brackets, expressions, and generates crypto referral codes', inject(function (ValidationService) {
+      expect(ValidationService.sanitizeText('  <script>alert(1)</script>Villa  ', 30)).toBe('Villa');
       expect(ValidationService.sanitizeText('abcdefghij', 5)).toBe('abcde');
+      expect(ValidationService.containsDangerousExpression('<script>alert(1)</script>')).toBe(true);
+      expect(ValidationService.containsDangerousExpression('{{7*7}}')).toBe(true);
+      expect(ValidationService.containsDangerousExpression('Sawangi Meghe, Wardha')).toBe(false);
+      expect(ValidationService.generateCryptoCode('SA')).toMatch(/^SA-[A-Z0-9]{6}$/);
     }));
 
     it('rejects admin self-registration and enforces broker license', inject(function (ValidationService) {

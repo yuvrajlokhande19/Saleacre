@@ -46,11 +46,113 @@
         // Cookie Consent Gate UI state (DPDP/GDPR fair equal-choice gate)
         vm.showConsentCustomize = false;
 
-        // Full Profile Editing, Avatar, Membership Gate & Delete Account
+        // Full Profile Editing, Avatar, Membership Gate, Referral & Push Alerts
         vm.profileForm = { full_name: '', phone: '', city: 'Wardha', address: '', avatarUrl: '', promoOptIn: false };
         vm.profileSaving = false;
         vm.showMembershipBox = false;
         vm.showDeleteConfirm = false;
+
+        // 24-Hour New-User Referral Program + Personal Cryptographic Referral Code
+        vm.referral = {
+          myCode: '',
+          inputCode: '',
+          redeemed: false,
+          within24h: true,
+          message: ''
+        };
+
+        function initReferralState() {
+          try {
+            var code = $window.localStorage.getItem('saleacre_ref_code');
+            if (!code) {
+              code = ValidationService.generateCryptoCode('SA');
+              $window.localStorage.setItem('saleacre_ref_code', code);
+            }
+            vm.referral.myCode = code;
+
+            var joinedAt = Number($window.localStorage.getItem('saleacre_joined_at') || 0);
+            if (!joinedAt) {
+              joinedAt = Date.now();
+              $window.localStorage.setItem('saleacre_joined_at', String(joinedAt));
+            }
+            vm.referral.within24h = (Date.now() - joinedAt) < (24 * 3600 * 1000);
+            vm.referral.redeemed = $window.localStorage.getItem('saleacre_ref_redeemed') === '1';
+          } catch (e) {}
+        }
+        initReferralState();
+
+        vm.redeemReferralCode = function () {
+          var code = ValidationService.sanitizeText(vm.referral.inputCode, 20).toUpperCase();
+          if (code.length < 5 || !/^SA-[A-Z0-9]{4,8}$/.test(code)) {
+            vm.referral.message = 'Enter a valid referral code (e.g. SA-7F4K9P).';
+            return;
+          }
+          if (code === vm.referral.myCode) {
+            vm.referral.message = 'You cannot use your own referral code.';
+            return;
+          }
+          try { $window.localStorage.setItem('saleacre_ref_redeemed', '1'); } catch (e) {}
+          vm.referral.redeemed = true;
+          vm.referral.message = 'Referral code ' + code + ' applied!';
+          saveAnalyticsEvent('referral_redeemed', null, { city: code });
+          vm.notify('Referral applied! Welcome bonus unlocked.', 'success');
+        };
+
+        vm.copyReferralCode = function () {
+          if ($window.navigator && $window.navigator.clipboard && vm.referral.myCode) {
+            $window.navigator.clipboard.writeText(vm.referral.myCode).then(function () {
+              $scope.$applyAsync(function () { vm.notify('Referral code copied: ' + vm.referral.myCode, 'success'); });
+            });
+          }
+        };
+
+        // Real Browser / Phone OS Notification Permission
+        vm.pushStatus = ($window.Notification && $window.Notification.permission) || 'unsupported';
+        vm.enablePushAlerts = function () {
+          if (!$window.Notification) {
+            vm.notify('Browser notifications are not supported on this device.', 'info');
+            return;
+          }
+          $window.Notification.requestPermission().then(function (perm) {
+            $scope.$applyAsync(function () {
+              vm.pushStatus = perm;
+              if (perm === 'granted') {
+                vm.notify('Phone/browser property alerts enabled!', 'success');
+                try {
+                  new $window.Notification('SaleAcre Alerts Enabled', {
+                    body: 'We will alert you about matching plots & homes near ' + (vm.estimatedCity || 'Wardha') + '.',
+                    icon: 'assets/brand/icon-192.png'
+                  });
+                } catch (e) {}
+              } else {
+                vm.notify('Notifications blocked in browser settings.', 'info');
+              }
+            });
+          });
+        };
+
+        // Estimated Road Distance Helper (~1.28x India urban/highway road factor)
+        vm.roadDistanceLabel = function (prop) {
+          if (!prop || typeof prop.lat !== 'number' || typeof prop.lng !== 'number') return '';
+          var ref = vm.userLocation
+            ? { lat: vm.userLocation.lat, lng: vm.userLocation.lng }
+            : (vm.ipInfo && vm.ipInfo.lat ? { lat: vm.ipInfo.lat, lng: vm.ipInfo.lng } : null);
+          if (!ref) return '';
+          var km = SearchService.haversineKm(ref.lat, ref.lng, prop.lat, prop.lng) * 1.28;
+          if (km < 0.8) return '~' + Math.max(100, Math.round(km * 1000 / 50) * 50) + ' m away';
+          return '~' + km.toFixed(1) + ' km away';
+        };
+
+        // Home Page Search button stays on Home and scrolls directly to matching property cards!
+        vm.scrollToListings = function () {
+          if (vm.activeView !== 'explore') vm.switchView('explore');
+          $timeout(function () {
+            var el = $window.document.getElementById('listings');
+            if (el && typeof el.scrollIntoView === 'function') {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }, 80);
+        };
 
         vm.userDisplayName = function () {
           var raw = (vm.profile && vm.profile.full_name) || (vm.profileForm && vm.profileForm.full_name) || (vm.session && vm.session.user && vm.session.user.email ? vm.session.user.email.split('@')[0] : 'Member');
@@ -511,13 +613,13 @@
                 }
                 vm.notify('Location detected: ' + label, 'success');
                 if (flyMap) {
-                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: label });
+                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: label, city: label.split(',')[0], isUserGps: true });
                 }
               }).catch(function () {
                 vm.userLocation = { lat: lat, lng: lng, label: lat.toFixed(4) + ', ' + lng.toFixed(4) };
                 vm.locationStatus = 'granted';
                 if (flyMap) {
-                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: vm.userLocation.label });
+                  $scope.$broadcast('saleacre:flyToCoords', { lat: lat, lng: lng, display_name: vm.userLocation.label, city: 'Your Location', isUserGps: true });
                 }
               });
             },

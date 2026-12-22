@@ -15,6 +15,8 @@
       vm.otpVerifying = false;
       vm.otpSuccess = false;
       vm.otpCooldown = 0;
+      vm.otpAttempts = 0;
+      vm.otpLockedUntil = 0;
       var cooldownTimer = null;
 
       vm.form = {
@@ -103,6 +105,11 @@
         vm.infoMessage = null;
         vm.errors = {};
 
+        // Reject dangerous expression / XSS injection in auth fields
+        if (ValidationService.containsDangerousExpression(vm.form.email) || ValidationService.containsDangerousExpression(vm.form.fullName)) {
+          vm.serverError = 'Invalid characters detected. Please use plain text only.';
+          return;
+        }
         var email = (vm.form.email || '').trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
           vm.errors.email = 'Enter a valid email address.';
@@ -146,6 +153,11 @@
 
       vm.verifyOtp = function () {
         var main = getMainCtrl();
+        if (Date.now() < vm.otpLockedUntil) {
+          var mins = Math.max(1, Math.ceil((vm.otpLockedUntil - Date.now()) / 60000));
+          vm.serverError = 'Too many failed attempts. Please wait ' + mins + ' minute(s) before trying again.';
+          return;
+        }
         var token = String(vm.otpToken || '').replace(/\D/g, '');
         if (token.length < 6 || token.length > 10) {
           vm.serverError = 'Enter the complete verification code (6 to 8 digits) from your email.';
@@ -156,6 +168,7 @@
         vm.serverError = null;
         SupabaseService.verifyEmailOtp(vm.form.email.trim().toLowerCase(), token)
           .then(function (data) {
+            vm.otpAttempts = 0;
             vm.otpVerifying = false;
             vm.otpSuccess = true;
             return handleSignedIn(data.session, main, 'Email verified! Welcome to SaleAcre.');
@@ -164,9 +177,15 @@
             vm.submitting = false;
             vm.otpVerifying = false;
             vm.otpSuccess = false;
+            vm.otpAttempts += 1;
+            if (vm.otpAttempts >= 5) {
+              vm.otpLockedUntil = Date.now() + 5 * 60 * 1000;
+              vm.serverError = 'Too many invalid OTP attempts (5/5). Locked for 5 minutes for security.';
+              return;
+            }
             var msg = err && err.message ? err.message : '';
             if (msg.toLowerCase().indexOf('expired') !== -1 || msg.toLowerCase().indexOf('invalid') !== -1) {
-              vm.serverError = 'Code is invalid or expired. Please request a new verification code.';
+              vm.serverError = 'Code is invalid or expired (' + vm.otpAttempts + '/5 attempts). Request a new code if needed.';
             } else {
               vm.serverError = msg || 'Verification failed. Please check the code and try again.';
             }
@@ -181,6 +200,11 @@
       };
 
       vm.resendEmail = function () {
+        // Reject dangerous expression / XSS injection in auth fields
+        if (ValidationService.containsDangerousExpression(vm.form.email) || ValidationService.containsDangerousExpression(vm.form.fullName)) {
+          vm.serverError = 'Invalid characters detected. Please use plain text only.';
+          return;
+        }
         var email = (vm.form.email || '').trim().toLowerCase();
         if (!email) return;
         vm.submitting = true;

@@ -11,6 +11,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/properties/estate_wardha.webp" />
   <meta name="theme-color" content="#1D1916" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png" />
@@ -275,6 +277,34 @@
     .sa-btn-brick:hover { background-color: var(--brick-hover); }
     .sa-btn-brick:active { transform: scale(0.97); }
 
+    /* Live User GPS Blue Dot (Google Maps style) */
+    .saleacre-user-dot {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .saleacre-user-core {
+      position: relative;
+      z-index: 2;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #1A73E8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.55);
+    }
+    .saleacre-user-pulse {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: rgba(26, 115, 232, 0.35);
+      animation: dotPulse 2s ease-out infinite;
+    }
+
     /* Sleek Price Pill Map Markers (Housing / 99acres / Airbnb style) */
     .saleacre-price-pill {
       display: inline-flex;
@@ -509,11 +539,15 @@
 
         <!-- Notification Dropdown -->
         <div ng-if="main.showNotifPanel" class="absolute right-0 top-12 w-80 max-w-[90vw] bg-white text-[#1D1916] rounded-2xl shadow-2xl border border-[#1D1916]/15 overflow-hidden z-[1100]">
-          <div class="px-4 py-2.5 bg-[#F5F2EC] border-b border-[#1D1916]/10 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider font-mono">Recommended For You</span>
-            <button type="button" ng-click="main.showNotifPanel = false" aria-label="Close alerts" class="text-[#5C544D] hover:text-[#1D1916]">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
-            </button>
+          <div class="px-4 py-2.5 bg-[#F5F2EC] border-b border-[#1D1916]/10 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider font-mono">Alerts</span>
+            <div class="flex items-center gap-2">
+              <button type="button" ng-if="main.pushStatus !== 'granted'" ng-click="main.enablePushAlerts()"
+                class="px-2.5 py-1 rounded-full bg-[#B23C27] text-white text-[10px] font-semibold">Enable Phone Alerts</button>
+              <button type="button" ng-click="main.showNotifPanel = false" aria-label="Close alerts" class="text-[#5C544D] hover:text-[#1D1916]">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+              </button>
+            </div>
           </div>
           <div class="max-h-72 overflow-y-auto divide-y divide-[#1D1916]/10">
             <button type="button" ng-repeat="n in main.notifications track by n.id"
@@ -567,9 +601,9 @@
             Simple, verified land and home listings with clear 2D plot sizes, real prices, and live map locations.
           </p>
 
-          <!-- Smart Search Bar inside Hero -->
+          <!-- Smart Search Bar inside Hero (Stays on Home and shows matching property blocks!) -->
           <div class="relative max-w-2xl pt-1">
-            <div class="flex flex-col sm:flex-row gap-2 bg-[#F5F2EC] p-1.5 rounded-2xl sm:rounded-full shadow-2xl">
+            <form ng-submit="main.scrollToListings()" class="flex flex-col sm:flex-row gap-2 bg-[#F5F2EC] p-1.5 rounded-2xl sm:rounded-full shadow-2xl">
               <div class="flex items-center flex-1 px-3 py-1.5 gap-2">
                 <span class="material-symbols-outlined text-[#5C544D]" aria-hidden="true">search</span>
                 <input type="text"
@@ -582,19 +616,19 @@
                   <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
                 </button>
               </div>
-              <button type="button" ng-click="main.switchView('map')" class="sa-btn-brick px-5 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0">
-                <span class="material-symbols-outlined text-base" aria-hidden="true">map</span>
-                <span>{{ 'hero.ctaMap' | t }}</span>
+              <button type="submit" class="sa-btn-brick px-6 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">search</span>
+                <span>Search</span>
               </button>
-            </div>
+            </form>
             <div ng-if="exp.correctedHint" class="mt-2 text-xs text-[#E9C9A4] font-medium">
               Showing smart results matching: <strong>{{ exp.correctedHint }}</strong>
             </div>
             <div ng-if="exp.placeSuggestions.length > 0" class="mt-2 bg-white text-[#1D1916] rounded-2xl shadow-xl border border-[#1D1916]/10 overflow-hidden z-20 relative">
-              <button type="button" ng-repeat="pl in exp.placeSuggestions track by $index" ng-click="exp.jumpToPlaceOnMap(pl, main)"
+              <button type="button" ng-repeat="pl in exp.placeSuggestions track by $index" ng-click="exp.applyQuickSearch(pl.city); main.scrollToListings()"
                 class="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F5F2EC] flex items-center justify-between gap-2 border-b last:border-b-0 border-[#1D1916]/10">
                 <span class="truncate">{{ pl.display_name }}</span>
-                <span class="font-mono text-[11px] uppercase text-[#B23C27] shrink-0">View Map</span>
+                <span class="font-mono text-[11px] uppercase text-[#B23C27] shrink-0">Show Properties</span>
               </button>
             </div>
           </div>
@@ -692,7 +726,7 @@
             ng-click="main.openModal(p)"
             class="sa-card shrink-0 w-[280px] sm:w-[320px] snap-start cursor-pointer">
             <div class="relative aspect-[16/10] overflow-hidden bg-[#EBE6DC]">
-              <img ng-src="{{ p.primary_image_url }}" alt="{{ main.localize(p, 'title') }}" class="sa-card-img w-full h-full object-cover" loading="lazy" />
+              <img ng-src="{{ p.primary_image_url }}" alt="{{ main.localize(p, 'title') }}" class="sa-card-img w-full h-full object-cover" loading="lazy" decoding="async" />
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#1D1916]/85 text-white font-mono text-[10px] uppercase">
                 {{ main.categoryLabel(p.typology) }}
               </span>
@@ -786,7 +820,7 @@
             ng-click="main.openModal(p)"
             class="sa-card flex flex-col cursor-pointer anim-fade-up">
             <div class="relative aspect-[16/10] overflow-hidden bg-[#EBE6DC]">
-              <img ng-src="{{ p.primary_image_url }}" alt="{{ main.localize(p, 'title') }}" class="sa-card-img w-full h-full object-cover" loading="lazy" />
+              <img ng-src="{{ p.primary_image_url }}" alt="{{ main.localize(p, 'title') }}" class="sa-card-img w-full h-full object-cover" loading="lazy" decoding="async" />
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#1D1916]/85 text-white font-mono text-[10px] uppercase tracking-wider">
                 {{ main.categoryLabel(p.typology) }}
               </span>
@@ -812,9 +846,12 @@
               </div>
 
               <h3 class="text-base font-semibold mt-1 line-clamp-1">{{ main.localize(p, 'title') }}</h3>
-              <p class="text-xs text-[#5C544D] dark:text-[#B8AFA6] mt-0.5 flex items-center gap-1 truncate">
-                <span class="material-symbols-outlined text-sm text-[#B23C27]" aria-hidden="true">location_on</span>
-                <span>{{ p.location_name || p.city }}</span>
+              <p class="text-xs text-[#5C544D] dark:text-[#B8AFA6] mt-0.5 flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1 truncate">
+                  <span class="material-symbols-outlined text-sm text-[#B23C27]" aria-hidden="true">location_on</span>
+                  <span class="truncate">{{ p.location_name || p.city }}</span>
+                </span>
+                <span ng-if="main.roadDistanceLabel(p)" class="font-mono text-[10px] text-[#56634C] font-semibold shrink-0">{{ main.roadDistanceLabel(p) }}</span>
               </p>
 
               <!-- Simple Info Strip -->
@@ -935,11 +972,14 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Map Theme Switcher -->
+            <!-- Google-style Map Views: Map / Satellite / Street View -->
             <div class="inline-flex rounded-full bg-white border border-[#1D1916]/15 p-0.5 text-[11px] font-semibold">
-              <button type="button" ng-click="mapCtrl.setMapTheme('light_all')" ng-class="mapCtrl.mapTheme === 'light_all' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full transition">Light</button>
-              <button type="button" ng-click="mapCtrl.setMapTheme('voyager')" ng-class="mapCtrl.mapTheme === 'voyager' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full transition">Street</button>
-              <button type="button" ng-click="mapCtrl.setMapTheme('dark_all')" ng-class="mapCtrl.mapTheme === 'dark_all' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full transition">Dark</button>
+              <button type="button" ng-click="mapCtrl.setMapTheme('voyager')" ng-class="mapCtrl.mapTheme === 'voyager' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full transition">Map</button>
+              <button type="button" ng-click="mapCtrl.setMapTheme('satellite')" ng-class="mapCtrl.mapTheme === 'satellite' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full transition">Satellite</button>
+              <button type="button" ng-click="mapCtrl.openStreetView()" class="px-3 py-1 rounded-full text-[#B23C27] hover:bg-[#F5F2EC] transition flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs" aria-hidden="true">streetview</span>
+                <span>Street View</span>
+              </button>
             </div>
             <!-- Scroll Zoom Lock Toggle (Prevents page-body scroll trap on laptops) -->
             <button type="button" ng-click="mapCtrl.toggleScrollZoom()"
@@ -1327,7 +1367,7 @@
 
         <!-- Settings inside Profile (Language + Theme + Data/Cache) -->
         <div class="sa-card p-6 space-y-5">
-          <h2 class="font-display text-2xl font-black uppercase">Preferences &amp; Settings</h2>
+          <h2 class="font-display text-2xl font-black uppercase">Preferences &amp; Alerts</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-semibold mb-2">Language / भाषा</label>
@@ -1337,12 +1377,12 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-2">Appearance</label>
-              <div class="flex gap-1.5">
-                <button type="button" ng-click="main.setThemeMode('light')" ng-class="main.themeMode === 'light' ? 'bg-[#1D1916] text-white' : 'border border-[#1D1916]/20'" class="flex-1 py-2 rounded-full text-xs font-semibold">Light</button>
-                <button type="button" ng-click="main.setThemeMode('dark')" ng-class="main.themeMode === 'dark' ? 'bg-[#1D1916] text-white' : 'border border-[#1D1916]/20'" class="flex-1 py-2 rounded-full text-xs font-semibold">Dark</button>
-                <button type="button" ng-click="main.setThemeMode('system')" ng-class="main.themeMode === 'system' ? 'bg-[#1D1916] text-white' : 'border border-[#1D1916]/20'" class="flex-1 py-2 rounded-full text-xs font-semibold">Auto</button>
-              </div>
+              <label class="block text-xs font-semibold mb-2">Phone / Browser Alerts</label>
+              <button type="button" ng-click="main.enablePushAlerts()"
+                ng-class="main.pushStatus === 'granted' ? 'bg-[#56634C] text-white' : 'border border-[#1D1916]/20 hover:bg-[#EBE6DC]'"
+                class="w-full py-2 rounded-full text-xs font-semibold transition">
+                {{ main.pushStatus === 'granted' ? 'Alerts Active' : 'Enable Property Alerts' }}
+              </button>
             </div>
             <div>
               <label class="block text-xs font-semibold mb-2">Cache &amp; Data</label>
@@ -1350,6 +1390,26 @@
                 {{ main.cacheRefreshing ? 'Refreshing...' : 'Refresh Data Cache' }}
               </button>
             </div>
+          </div>
+        </div>
+
+        <!-- 24-Hour Referral & Personal Referral Code -->
+        <div class="sa-card p-6 space-y-4">
+          <h2 class="font-display text-2xl font-black uppercase">Referral Program</h2>
+          <div ng-if="main.referral.within24h && !main.referral.redeemed" class="p-4 rounded-xl bg-[#F5F2EC] border border-[#1D1916]/10 space-y-2.5">
+            <div class="text-xs font-semibold">New Member Bonus (first 24 hours): Have a friend's referral code?</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" ng-model="main.referral.inputCode" maxlength="12" placeholder="SA-7F4K9P" class="flex-1 px-3.5 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-sm font-mono uppercase text-[#1D1916]" />
+              <button type="button" ng-click="main.redeemReferralCode()" class="sa-btn-brick px-5 py-2 text-xs font-semibold">Apply Code</button>
+            </div>
+            <div ng-if="main.referral.message" class="text-xs text-[#56634C] font-semibold">{{ main.referral.message }}</div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-dashed border-[#B23C27] bg-[#F5F2EC]/60">
+            <div>
+              <div class="font-mono text-[10px] uppercase text-[#5C544D]">Your Personal Referral Code</div>
+              <div class="font-mono text-2xl font-bold tracking-widest text-[#1D1916] mt-0.5">{{ main.referral.myCode }}</div>
+            </div>
+            <button type="button" ng-click="main.copyReferralCode()" class="sa-btn-brick px-5 py-2.5 text-xs font-semibold">Copy Code</button>
           </div>
         </div>
 
@@ -1643,27 +1703,27 @@
     })();
   </script>
 
-  <script src="src/config/app.config.js?v=3.0.0"></script>
-  <script src="src/i18n/translations.js?v=3.0.0"></script>
-  <script src="src/services/validation.service.js?v=3.0.0"></script>
-  <script src="src/services/cache.service.js?v=3.0.0"></script>
-  <script src="src/services/supabase.service.js?v=3.0.0"></script>
-  <script src="src/services/property.service.js?v=3.0.0"></script>
-  <script src="src/services/map.service.js?v=3.0.0"></script>
-  <script src="src/services/search.service.js?v=3.0.0"></script>
-  <script src="src/services/catalog.service.js?v=3.0.0"></script>
-  <script src="src/services/three.service.js?v=3.0.0"></script>
-  <script src="src/controllers/main.controller.js?v=3.0.0"></script>
-  <script src="src/controllers/explore.controller.js?v=3.0.0"></script>
-  <script src="src/controllers/map.controller.js?v=3.0.0"></script>
-  <script src="src/controllers/sell.controller.js?v=3.0.0"></script>
-  <script src="src/controllers/auth.controller.js?v=3.0.0"></script>
-  <script src="src/controllers/admin.controller.js?v=3.0.0"></script>
-  <script src="src/app.module.js?v=3.0.0"></script>
+  <script src="src/config/app.config.js?v=3.1.0"></script>
+  <script src="src/i18n/translations.js?v=3.1.0"></script>
+  <script src="src/services/validation.service.js?v=3.1.0"></script>
+  <script src="src/services/cache.service.js?v=3.1.0"></script>
+  <script src="src/services/supabase.service.js?v=3.1.0"></script>
+  <script src="src/services/property.service.js?v=3.1.0"></script>
+  <script src="src/services/map.service.js?v=3.1.0"></script>
+  <script src="src/services/search.service.js?v=3.1.0"></script>
+  <script src="src/services/catalog.service.js?v=3.1.0"></script>
+  <script src="src/services/three.service.js?v=3.1.0"></script>
+  <script src="src/controllers/main.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/explore.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/map.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/sell.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/auth.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/admin.controller.js?v=3.1.0"></script>
+  <script src="src/app.module.js?v=3.1.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=3.0.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=3.1.0').catch(function () {});
       });
     }
   </script>
