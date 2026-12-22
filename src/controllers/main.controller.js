@@ -46,6 +46,128 @@
         // Cookie Consent Gate UI state (DPDP/GDPR fair equal-choice gate)
         vm.showConsentCustomize = false;
 
+        // Full Profile Editing, Avatar, Membership Gate & Delete Account
+        vm.profileForm = { full_name: '', phone: '', city: 'Wardha', address: '', avatarUrl: '', promoOptIn: false };
+        vm.profileSaving = false;
+        vm.showMembershipBox = false;
+        vm.showDeleteConfirm = false;
+
+        vm.userDisplayName = function () {
+          var raw = (vm.profile && vm.profile.full_name) || (vm.profileForm && vm.profileForm.full_name) || (vm.session && vm.session.user && vm.session.user.email ? vm.session.user.email.split('@')[0] : 'Member');
+          return String(raw).trim().split(/\s+/)[0] || 'Member';
+        };
+
+        vm.userInitials = function () {
+          var name = (vm.profile && vm.profile.full_name) || (vm.profileForm && vm.profileForm.full_name) || (vm.session && vm.session.user && vm.session.user.email) || 'U';
+          var parts = String(name).trim().split(/\s+/);
+          return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+        };
+
+        vm.avatarColor = function () {
+          var colors = ['#B23C27', '#56634C', '#0F3957', '#8A4A32', '#1D1916'];
+          var seed = (vm.userDisplayName() || 'A').charCodeAt(0);
+          return colors[seed % colors.length];
+        };
+
+        function loadLocalProfileExtras() {
+          try {
+            var raw = $window.localStorage.getItem('saleacre_profile_extras');
+            if (raw) {
+              var extra = JSON.parse(raw);
+              if (extra) angular.extend(vm.profileForm, extra);
+            }
+            var pendingPhone = $window.localStorage.getItem('saleacre_pending_phone');
+            if (pendingPhone && !vm.profileForm.phone) vm.profileForm.phone = pendingPhone;
+            var promo = $window.localStorage.getItem('saleacre_promo_consent');
+            if (promo !== null) vm.profileForm.promoOptIn = promo === '1';
+          } catch (e) {}
+        }
+        loadLocalProfileExtras();
+
+        vm.onAvatarPicked = function (files) {
+          var f = files && files[0];
+          if (!f) return;
+          var reader = new $window.FileReader();
+          reader.onload = function (ev) {
+            $scope.$applyAsync(function () {
+              vm.profileForm.avatarUrl = ev.target.result;
+              try { $window.localStorage.setItem('saleacre_profile_extras', JSON.stringify(vm.profileForm)); } catch (e) {}
+              vm.notify('Profile picture updated.', 'success');
+            });
+          };
+          reader.readAsDataURL(f);
+        };
+
+        vm.saveProfileDetails = function () {
+          vm.profileSaving = true;
+          try {
+            $window.localStorage.setItem('saleacre_profile_extras', JSON.stringify(vm.profileForm));
+            $window.localStorage.setItem('saleacre_promo_consent', vm.profileForm.promoOptIn ? '1' : '0');
+          } catch (e) {}
+          var c = SupabaseService.getClient();
+          if (c && vm.session && vm.session.user) {
+            $window.Promise.resolve(c.from('profiles').update({
+              full_name: ValidationService.sanitizeText(vm.profileForm.full_name, 120),
+              phone: ValidationService.sanitizeText(vm.profileForm.phone, 20),
+              city: ValidationService.sanitizeText(vm.profileForm.city, 80)
+            }).eq('id', vm.session.user.id)).then(function () {
+              $scope.$applyAsync(function () {
+                if (vm.profile) {
+                  vm.profile.full_name = vm.profileForm.full_name;
+                  vm.profile.phone = vm.profileForm.phone;
+                  vm.profile.city = vm.profileForm.city;
+                }
+                vm.profileSaving = false;
+                vm.notify('Profile saved successfully.', 'success');
+              });
+            }).catch(function () {
+              $scope.$applyAsync(function () {
+                vm.profileSaving = false;
+                vm.notify('Profile details saved locally.', 'info');
+              });
+            });
+          } else {
+            vm.profileSaving = false;
+            vm.notify('Profile updated.', 'success');
+          }
+        };
+
+        vm.deleteAccountAndData = function () {
+          saveAnalyticsEvent('account_deletion_requested', null);
+          var keysToClear = [
+            'saleacre_recently_viewed', 'saleacre_last_city', 'saleacre_ip_geo',
+            'saleacre_profile_extras', 'saleacre_promo_consent', 'saleacre_pending_phone',
+            'saleacre_analytics_v1', 'saleacre_consent_v1'
+          ];
+          try {
+            keysToClear.forEach(function (k) { $window.localStorage.removeItem(k); });
+          } catch (e) {}
+          var c = SupabaseService.getClient();
+          if (c && vm.session && vm.session.user) {
+            // Delete user favorites & sign out cleanly; admin can purge auth.users row server-side
+            $window.Promise.resolve(c.from('favorites').delete().eq('user_id', vm.session.user.id)).catch(function () {});
+          }
+          vm.showDeleteConfirm = false;
+          vm.recentlyViewedIds = [];
+          vm.recentlyViewedProps = [];
+          vm.profileForm = { full_name: '', phone: '', city: 'Wardha', address: '', avatarUrl: '', promoOptIn: false };
+          vm.signOut();
+          vm.notify('All your local data, preferences, and saved shortlist have been deleted.', 'info');
+        };
+
+        vm.trackSearchTerm = function (q) {
+          var clean = String(q || '').trim().toLowerCase().slice(0, 60);
+          if (clean.length < 3) return;
+          try {
+            var key = 'saleacre_analytics_v1';
+            var raw = $window.localStorage.getItem(key);
+            var log = raw ? JSON.parse(raw) : { visits: 0, consentStats: { all: 0, essential: 0 }, events: [], searches: {}, propViews: {} };
+            log.searches = log.searches || {};
+            log.searches[clean] = (log.searches[clean] || 0) + 1;
+            $window.localStorage.setItem(key, JSON.stringify(log));
+          } catch (e) {}
+        };
+
         // Recently Viewed, City Session Affinity & Smart Notifications
         vm.recentlyViewedIds = [];
         vm.recentlyViewedProps = [];
@@ -76,6 +198,14 @@
             var raw = $window.localStorage.getItem(key);
             var log = raw ? JSON.parse(raw) : { visits: 0, consentStats: { all: 0, essential: 0 }, events: [] };
             log.consentStats = log.consentStats || { all: 0, essential: 0 };
+            if (type === 'property_click' && prop && prop.id) {
+              log.propViews = log.propViews || {};
+              log.propViews[prop.id] = {
+                title: prop.title,
+                city: prop.city || '',
+                count: ((log.propViews[prop.id] && log.propViews[prop.id].count) || 0) + 1
+              };
+            }
             if (type === 'page_visit') log.visits = (log.visits || 0) + 1;
             if (type === 'consent_all') log.consentStats.all = (log.consentStats.all || 0) + 1;
             if (type === 'consent_essential') log.consentStats.essential = (log.consentStats.essential || 0) + 1;
@@ -534,6 +664,11 @@
             .then(function (prof) {
               vm.profile = prof;
               vm.authLoading = false;
+              if (prof) {
+                vm.profileForm.full_name = prof.full_name || vm.profileForm.full_name || '';
+                vm.profileForm.phone = prof.phone || vm.profileForm.phone || '';
+                vm.profileForm.city = prof.city || vm.profileForm.city || 'Wardha';
+              }
               vm.inquiryForm.buyerName = prof && prof.full_name ? prof.full_name : '';
               return Promise.all([
                 PropertyService.fetchFavorites(session.user.id),
@@ -696,6 +831,17 @@
           rebuildNotifications(prop);
 
           vm.trackEvent('property_click', prop);
+          // 5+ views triggers sleek SaleAcre Pro Membership prompt + notifies admin log
+          if (vm.recentlyViewedIds.length >= 5) {
+            try {
+              var shownKey = 'saleacre_pro_box_shown';
+              if (!$window.sessionStorage.getItem(shownKey)) {
+                $window.sessionStorage.setItem(shownKey, '1');
+                $timeout(function () { vm.showMembershipBox = true; }, 650);
+                saveAnalyticsEvent('membership_prompt_5views', prop);
+              }
+            } catch (e) {}
+          }
           SearchService.updateSeoMeta(
             prop.title + ' — ' + vm.formatPrice(prop.price_cr) + ' | SaleAcre',
             prop.title + ' in ' + (prop.location_name || prop.city) + '. Size: ' + (prop.dimension_label || prop.sqft + ' sq.ft') + '.'

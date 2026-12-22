@@ -61,6 +61,9 @@
         }
         searchTimer = $timeout(function () {
           vm.searchingPlaces = true;
+          if ($scope.$parent && $scope.$parent.main && typeof $scope.$parent.main.trackSearchTerm === 'function') {
+            $scope.$parent.main.trackSearchTerm(parsed.corrected || q);
+          }
           MapService.searchLocations(parsed.corrected || q)
             .then(function (places) {
               vm.placeSuggestions = places.slice(0, 4);

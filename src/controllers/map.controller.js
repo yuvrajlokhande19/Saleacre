@@ -12,6 +12,9 @@
       vm.locationResults = [];
       vm.searchingLocation = false;
       vm.locationError = null;
+      vm.mapTheme = 'voyager'; // 'light_all' | 'voyager' | 'dark_all'
+      vm.scrollZoomUnlocked = false;
+      vm.highlightedCity = '';
 
       function getMainCtrl() {
         return $scope.$parent && $scope.$parent.main ? $scope.$parent.main : null;
@@ -70,8 +73,20 @@
         MapService.fitAllMarkers();
       };
 
+      vm.setMapTheme = function (style) {
+        vm.mapTheme = style;
+        MapService.refreshTileLayers(style);
+      };
+
+      vm.toggleScrollZoom = function () {
+        vm.scrollZoomUnlocked = !vm.scrollZoomUnlocked;
+        MapService.setScrollWheelZoom(vm.scrollZoomUnlocked);
+      };
+
       vm.fitAll = function () {
         vm.selectedProp = null;
+        vm.highlightedCity = '';
+        MapService.clearCityHighlight();
         MapService.setActiveMarker(null);
         MapService.fitAllMarkers();
       };
@@ -124,6 +139,8 @@
       vm.selectPlace = function (place) {
         vm.locationResults = [];
         vm.locationQuery = place.display_name;
+        vm.highlightedCity = place.city || place.display_name;
+        MapService.highlightCity(place.lat, place.lng, 7500, vm.highlightedCity);
         MapService.focusLocation(place.lat, place.lng, 12);
       };
 
@@ -159,6 +176,8 @@
           vm.initIfVisible();
           if (place) {
             vm.locationQuery = place.display_name || '';
+            vm.highlightedCity = place.city || place.display_name || '';
+            MapService.highlightCity(place.lat, place.lng, 7500, vm.highlightedCity);
             MapService.focusLocation(place.lat, place.lng, 12);
           }
         }, 120);

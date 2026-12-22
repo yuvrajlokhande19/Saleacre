@@ -82,7 +82,18 @@
     { city: 'Kolhapur', area: 'Tarabai Park', areaMr: 'ताराबाई पार्क', lat: 16.7160, lng: 74.2433, baseRate: 4200 },
     { city: 'Satara', area: 'Shahupuri', areaMr: 'शाहूपुरी', lat: 17.6805, lng: 74.0183, baseRate: 3150 },
     { city: 'Alibaug', area: 'Kihim Coastal Belt', areaMr: 'किहीम किनारा', lat: 18.7165, lng: 72.8758, baseRate: 5400 },
-    { city: 'Lonavala', area: 'Tungarli Hills', areaMr: 'तुंगार्ली हिल्स', lat: 18.7652, lng: 73.4103, baseRate: 5100 }
+    { city: 'Lonavala', area: 'Tungarli Hills', areaMr: 'तुंगार्ली हिल्स', lat: 18.7652, lng: 73.4103, baseRate: 5100 },
+    { city: 'Mumbai', area: 'Powai Lakeview', areaMr: 'पवई लेकव्ह्यू', lat: 19.1197, lng: 72.9051, baseRate: 24500 },
+    { city: 'Thane', area: 'Ghodbunder Road', areaMr: 'घोडबंदर रोड', lat: 19.2572, lng: 72.9760, baseRate: 13200 },
+    { city: 'Navi Mumbai', area: 'Kharghar Sector 20', areaMr: 'खारघर सेक्टर २०', lat: 19.0473, lng: 73.0699, baseRate: 10800 },
+    { city: 'Sangli', area: 'Vishrambag', areaMr: 'विश्रामबाग', lat: 16.8457, lng: 74.6015, baseRate: 3250 },
+    { city: 'Solapur', area: 'Vijapur Road', areaMr: 'विजापूर रोड', lat: 17.6380, lng: 75.8990, baseRate: 2700 },
+    { city: 'Jalgaon', area: 'Ring Road', areaMr: 'रिंग रोड', lat: 21.0077, lng: 75.5626, baseRate: 2400 },
+    { city: 'Latur', area: 'Barshi Road', areaMr: 'बार्शी रोड', lat: 18.4088, lng: 76.5604, baseRate: 2100 },
+    { city: 'Nanded', area: 'Taroda Naka', areaMr: 'तरोडा नाका', lat: 19.1680, lng: 77.3120, baseRate: 2250 },
+    { city: 'Ahmednagar', area: 'Savedi', areaMr: 'सावेडी', lat: 19.1180, lng: 74.7390, baseRate: 2900 },
+    { city: 'Ratnagiri', area: 'Maruti Mandir', areaMr: 'मारुती मंदिर', lat: 16.9902, lng: 73.3120, baseRate: 3450 },
+    { city: 'Mahabaleshwar', area: 'Panchgani Tableland Rd', areaMr: 'पाचगणी टेबललँड रोड', lat: 17.9240, lng: 73.7998, baseRate: 4950 }
   ];
 
   // Deterministic pseudo-random helper so catalog stays consistent across reloads
@@ -91,9 +102,9 @@
     return x - Math.floor(x);
   }
 
-  function buildCatalog100() {
+  function buildCatalog400() {
     var items = [];
-    var total = 100;
+    var total = 400;
 
     var titleTemplates = {
       commercial: [
@@ -125,10 +136,10 @@
     var typologies = ['commercial', 'villa', 'commercial', 'estate', 'tower'];
 
     for (var i = 0; i < total; i++) {
-      // Weight first 36 items heavily toward Wardha district
-      var loc = i < 36
+      // Weight first 80 items heavily toward Wardha district, remaining across all Vidarbha & Maharashtra
+      var loc = i < 80
         ? LOCATIONS[i % 16]
-        : LOCATIONS[16 + ((i - 36) % (LOCATIONS.length - 16))];
+        : LOCATIONS[16 + ((i - 80) % (LOCATIONS.length - 16))];
 
       var typology = typologies[i % typologies.length];
       var tList = titleTemplates[typology];
@@ -223,18 +234,18 @@
     return items;
   }
 
-  var CATALOG_100 = buildCatalog100();
+  var CATALOG_400 = buildCatalog400();
 
   global.SaleAcreCatalog = {
-    getListings: function () { return CATALOG_100; },
-    count: function () { return CATALOG_100.length; }
+    getListings: function () { return CATALOG_400; },
+    count: function () { return CATALOG_400.length; }
   };
 
   if (typeof angular !== 'undefined') {
     angular.module('saleacre.catalog', [])
       .service('CatalogService', [function () {
-        this.getListings = function () { return CATALOG_100; };
-        this.count = function () { return CATALOG_100.length; };
+        this.getListings = function () { return CATALOG_400; };
+        this.count = function () { return CATALOG_400.length; };
       }]);
   }
 })(typeof window !== 'undefined' ? window : globalThis);

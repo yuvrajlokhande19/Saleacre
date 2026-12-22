@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saleacre-static-v2.8.0';
+const CACHE_NAME = 'saleacre-static-v3.0.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -9,23 +9,23 @@ const SHELL_ASSETS = [
   './manifest.webmanifest',
   './assets/brand/saleacre-mark.webp',
   './assets/brand/saleacre-logo.webp',
-  './src/config/app.config.js?v=2.8.0',
-  './src/i18n/translations.js?v=2.8.0',
-  './src/services/validation.service.js?v=2.8.0',
-  './src/services/cache.service.js?v=2.8.0',
-  './src/services/supabase.service.js?v=2.8.0',
-  './src/services/property.service.js?v=2.8.0',
-  './src/services/map.service.js?v=2.8.0',
-  './src/services/search.service.js?v=2.8.0',
-  './src/services/catalog.service.js?v=2.8.0',
-  './src/services/three.service.js?v=2.8.0',
-  './src/controllers/main.controller.js?v=2.8.0',
-  './src/controllers/explore.controller.js?v=2.8.0',
-  './src/controllers/map.controller.js?v=2.8.0',
-  './src/controllers/sell.controller.js?v=2.8.0',
-  './src/controllers/auth.controller.js?v=2.8.0',
-  './src/controllers/admin.controller.js?v=2.8.0',
-  './src/app.module.js?v=2.8.0'
+  './src/config/app.config.js?v=3.0.0',
+  './src/i18n/translations.js?v=3.0.0',
+  './src/services/validation.service.js?v=3.0.0',
+  './src/services/cache.service.js?v=3.0.0',
+  './src/services/supabase.service.js?v=3.0.0',
+  './src/services/property.service.js?v=3.0.0',
+  './src/services/map.service.js?v=3.0.0',
+  './src/services/search.service.js?v=3.0.0',
+  './src/services/catalog.service.js?v=3.0.0',
+  './src/services/three.service.js?v=3.0.0',
+  './src/controllers/main.controller.js?v=3.0.0',
+  './src/controllers/explore.controller.js?v=3.0.0',
+  './src/controllers/map.controller.js?v=3.0.0',
+  './src/controllers/sell.controller.js?v=3.0.0',
+  './src/controllers/auth.controller.js?v=3.0.0',
+  './src/controllers/admin.controller.js?v=3.0.0',
+  './src/app.module.js?v=3.0.0'
 ];
 
 self.addEventListener('install', (event) => {

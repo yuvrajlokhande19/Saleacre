@@ -51,10 +51,10 @@ describe('SaleAcre AngularJS Application Suite', function () {
     }));
   });
 
-  describe('CatalogService (100 Unique Vidarbha & Maharashtra Properties)', function () {
-    it('provides 100 unique listings with multi-image galleries and Wardha focus', inject(function (CatalogService) {
+  describe('CatalogService (400 Unique Vidarbha & Maharashtra Properties)', function () {
+    it('provides 400 unique listings with multi-image galleries and Wardha focus', inject(function (CatalogService) {
       var list = CatalogService.getListings();
-      expect(list.length).toBe(100);
+      expect(list.length).toBe(400);
       var seen = {};
       var wardhaCount = 0;
       list.forEach(function (p) {
@@ -65,7 +65,7 @@ describe('SaleAcre AngularJS Application Suite', function () {
         expect(p.gallery_urls.length).toBeGreaterThanOrEqual(2);
         if (p.city && p.city.toLowerCase().indexOf('wardha') !== -1) wardhaCount++;
       });
-      expect(wardhaCount).toBeGreaterThanOrEqual(30);
+      expect(wardhaCount).toBeGreaterThanOrEqual(80);
     }));
   });
 

@@ -346,24 +346,26 @@
     <section ng-if="!main.authLoading && main.profile && main.profile.role === 'admin'" ng-controller="AdminCtrl as admin" ng-init="admin.loadAdminData()"
       class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
 
-      <!-- Top Title Row -->
+      <!-- Top Title Row (Clean & Simple) -->
       <div class="glass-card rounded-[28px] overflow-hidden">
         <div class="shimmer-bar"></div>
-        <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-wada-accent font-bold">Executive Analytics &amp; Records</span>
-            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink mt-0.5">{{ 'admin.title' | t }}</h1>
-            <p class="text-xs text-wada-muted mt-0.5">{{ main.profile.full_name }} · {{ main.profile.email }}</p>
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-wada-ink">SaleAcre Admin</h1>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" ng-click="admin.loadAdminData()" class="bubble-btn bubble-glass">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
-              <span>Sync Live</span>
+            <button type="button" ng-click="admin.exportPropertiesCsv()" class="bubble-btn bubble-glass">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">download</span>
+              <span>Properties CSV</span>
             </button>
-            <a href="../index.html" class="bubble-btn bubble-primary">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">open_in_new</span>
-              <span>Live Site</span>
-            </a>
+            <button type="button" ng-click="admin.exportUsersCsv()" class="bubble-btn bubble-glass">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">group</span>
+              <span>Users CSV</span>
+            </button>
+            <button type="button" ng-click="admin.loadAdminData()" class="bubble-btn bubble-primary">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
+              <span>Sync</span>
+            </button>
           </div>
         </div>
       </div>
@@ -468,11 +470,10 @@
                 </div>
               </div>
               <div class="flex flex-wrap gap-2">
+                <button type="button" ng-click="admin.openInspect(p)" class="bubble-btn bubble-primary">Inspect</button>
                 <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'approved')" class="bubble-btn bubble-ok">{{ 'admin.approve' | t }}</button>
                 <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'rejected')" class="bubble-btn bubble-warn">{{ 'admin.reject' | t }}</button>
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.setListingStatus(p, 'sold')" class="bubble-btn bubble-glass">Sold</button>
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.toggleFeatured(p)" class="bubble-btn bubble-glass">{{ p.is_featured ? 'Unfeature' : 'Feature' }}</button>
-                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.removeProperty(p)" class="bubble-btn bubble-danger">Delete</button>
+                <button type="button" ng-disabled="admin.busyId === p.id" ng-click="admin.removeProperty(p)" class="bubble-btn bubble-danger">Remove</button>
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-wada-tinted rounded-2xl p-3">
@@ -594,6 +595,49 @@
           <div id="admin-recent-events" class="divide-y divide-black/10 text-xs max-h-56 overflow-y-auto"></div>
         </div>
 
+        <!-- Top Searches & Most Viewed Properties -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-card rounded-3xl p-5 space-y-2">
+            <h3 class="font-serif text-base font-bold text-wada-ink">Most Searched Keywords</h3>
+            <div id="admin-top-searches" class="text-xs space-y-1.5 text-wada-muted"></div>
+          </div>
+          <div class="glass-card rounded-3xl p-5 space-y-2">
+            <h3 class="font-serif text-base font-bold text-wada-ink">Most Viewed Properties &amp; 5+ Alerts</h3>
+            <div id="admin-top-props" class="text-xs space-y-1.5 text-wada-muted"></div>
+          </div>
+        </div>
+
+        <!-- Word-Style Branded Personal Email Composer + AI Draft Helper -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <img src="../assets/brand/saleacre-mark.webp" alt="SaleAcre" class="w-7 h-7 rounded bg-white p-0.5 object-contain" />
+              <h2 class="font-serif text-lg font-bold text-wada-ink">SaleAcre Personal Email Composer</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" ng-click="admin.generateAiEmail('approved')" class="bubble-btn bubble-glass !py-1">AI: Approved</button>
+              <button type="button" ng-click="admin.generateAiEmail('membership')" class="bubble-btn bubble-glass !py-1">AI: Pro 5+ Offer</button>
+              <button type="button" ng-click="admin.generateAiEmail('match')" class="bubble-btn bubble-glass !py-1">AI: Wardha Match</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="email" ng-model="admin.emailDraft.to" placeholder="Recipient email (e.g. buyer@example.com)" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs" />
+            <input type="text" ng-model="admin.emailDraft.subject" placeholder="Email subject" class="px-3.5 py-2 rounded-2xl border border-wada bg-white/80 text-xs" />
+          </div>
+          <div class="flex gap-1.5 border border-wada rounded-xl px-2 py-1.5 bg-wada-tinted text-xs">
+            <button type="button" onclick="document.execCommand('bold')" class="px-2.5 py-1 rounded bg-white/80 font-bold">B</button>
+            <button type="button" onclick="document.execCommand('italic')" class="px-2.5 py-1 rounded bg-white/80 italic">I</button>
+            <button type="button" onclick="document.execCommand('insertUnorderedList')" class="px-2.5 py-1 rounded bg-white/80">• List</button>
+          </div>
+          <div id="sa-email-editor" contenteditable="true" class="min-h-[140px] p-4 rounded-2xl border border-wada bg-white text-sm text-[#1D1916] focus:outline-none">
+            Namaste,<br><br>Thank you for choosing <strong>SaleAcre</strong>. Write your message here or click an AI Draft button above.
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" ng-click="admin.copyEmailDraft()" class="bubble-btn bubble-glass">Copy Draft</button>
+            <button type="button" ng-click="admin.openMailClient()" class="bubble-btn bubble-accent">Open in Email Client</button>
+          </div>
+        </div>
+
         <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
           <h2 class="font-serif text-lg font-bold text-wada-ink">{{ 'admin.users' | t }}</h2>
           <div ng-if="admin.loadingUsers" class="text-sm text-wada-muted">Loading users...</div>
@@ -620,6 +664,41 @@
         </div>
       </div>
     </section>
+
+    <!-- ADMIN INSPECT PROPERTY + LISTER MODAL -->
+    <div ng-if="admin.inspectProp" ng-click="admin.closeInspect()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div ng-click="$event.stopPropagation()" class="glass-card bg-white text-[#1D1916] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="font-mono text-[10px] uppercase text-wada-accent font-bold">Inspect Listing &amp; Lister</span>
+            <h2 class="font-serif text-xl font-bold">{{ admin.inspectProp.title }}</h2>
+          </div>
+          <button type="button" ng-click="admin.closeInspect()" class="bubble-btn bubble-glass !p-2">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <img ng-src="{{ admin.inspectProp.primary_image_url.indexOf('http') === 0 ? admin.inspectProp.primary_image_url : ('../' + admin.inspectProp.primary_image_url) }}"
+          alt="{{ admin.inspectProp.title }}" class="w-full h-56 object-cover rounded-2xl" />
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-wada-tinted p-3 rounded-2xl">
+          <div><span class="text-wada-muted block">Price</span><strong>{{ main.formatPrice(admin.inspectProp.price_cr) }}</strong></div>
+          <div><span class="text-wada-muted block">Area</span><strong>{{ admin.inspectProp.sqft }} sq.ft</strong></div>
+          <div><span class="text-wada-muted block">Dimensions</span><strong>{{ admin.inspectProp.dimension_label || 'N/A' }}</strong></div>
+          <div><span class="text-wada-muted block">Status</span><strong class="uppercase text-wada-accent">{{ admin.inspectProp.status }}</strong></div>
+        </div>
+        <div class="p-3 rounded-2xl border border-wada text-xs space-y-1">
+          <div class="font-bold text-wada-ink">Lister Details</div>
+          <div>Name: <strong>{{ admin.inspectProp.lister_name || 'Verified Member' }}</strong> ({{ admin.inspectProp.lister_role || 'Owner' }})</div>
+          <div ng-if="admin.inspectProp.lister_phone">Phone: <strong class="font-mono">{{ admin.inspectProp.lister_phone }}</strong></div>
+          <div>Total listings by this lister: <strong>{{ admin.listerListingCount(admin.inspectProp) }}</strong></div>
+          <div>Location: {{ admin.inspectProp.location_name }} · {{ admin.inspectProp.city }} ({{ admin.inspectProp.lat }}, {{ admin.inspectProp.lng }})</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" ng-click="admin.setListingStatus(admin.inspectProp, 'approved'); admin.closeInspect()" class="bubble-btn bubble-ok flex-1">Approve Live</button>
+          <button type="button" ng-click="admin.setListingStatus(admin.inspectProp, 'rejected'); admin.closeInspect()" class="bubble-btn bubble-warn flex-1">Decline</button>
+          <button type="button" ng-click="admin.removeProperty(admin.inspectProp); admin.closeInspect()" class="bubble-btn bubble-danger">Remove</button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- TOAST STACK -->
@@ -646,23 +725,23 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 
-  <script src="../src/config/app.config.js?v=2.8.0"></script>
-  <script src="../src/i18n/translations.js?v=2.8.0"></script>
-  <script src="../src/services/validation.service.js?v=2.8.0"></script>
-  <script src="../src/services/cache.service.js?v=2.8.0"></script>
-  <script src="../src/services/supabase.service.js?v=2.8.0"></script>
-  <script src="../src/services/property.service.js?v=2.8.0"></script>
-  <script src="../src/services/map.service.js?v=2.8.0"></script>
-  <script src="../src/services/search.service.js?v=2.8.0"></script>
-  <script src="../src/services/catalog.service.js?v=2.8.0"></script>
-  <script src="../src/services/three.service.js?v=2.8.0"></script>
-  <script src="../src/controllers/main.controller.js?v=2.8.0"></script>
-  <script src="../src/controllers/explore.controller.js?v=2.8.0"></script>
-  <script src="../src/controllers/map.controller.js?v=2.8.0"></script>
-  <script src="../src/controllers/sell.controller.js?v=2.8.0"></script>
-  <script src="../src/controllers/auth.controller.js?v=2.8.0"></script>
-  <script src="../src/controllers/admin.controller.js?v=2.8.0"></script>
-  <script src="../src/app.module.js?v=2.8.0"></script>
+  <script src="../src/config/app.config.js?v=3.0.0"></script>
+  <script src="../src/i18n/translations.js?v=3.0.0"></script>
+  <script src="../src/services/validation.service.js?v=3.0.0"></script>
+  <script src="../src/services/cache.service.js?v=3.0.0"></script>
+  <script src="../src/services/supabase.service.js?v=3.0.0"></script>
+  <script src="../src/services/property.service.js?v=3.0.0"></script>
+  <script src="../src/services/map.service.js?v=3.0.0"></script>
+  <script src="../src/services/search.service.js?v=3.0.0"></script>
+  <script src="../src/services/catalog.service.js?v=3.0.0"></script>
+  <script src="../src/services/three.service.js?v=3.0.0"></script>
+  <script src="../src/controllers/main.controller.js?v=3.0.0"></script>
+  <script src="../src/controllers/explore.controller.js?v=3.0.0"></script>
+  <script src="../src/controllers/map.controller.js?v=3.0.0"></script>
+  <script src="../src/controllers/sell.controller.js?v=3.0.0"></script>
+  <script src="../src/controllers/auth.controller.js?v=3.0.0"></script>
+  <script src="../src/controllers/admin.controller.js?v=3.0.0"></script>
+  <script src="../src/app.module.js?v=3.0.0"></script>
   <script>
     // Populate Admin Traffic, Clicks & Cookie Consent Inspector safely
     setInterval(function () {
@@ -695,6 +774,33 @@
             row.appendChild(left);
             row.appendChild(right);
             listEl.appendChild(row);
+          });
+        }
+        var searchEl = document.getElementById('admin-top-searches');
+        if (searchEl) {
+          var searches = data.searches || {};
+          var sKeys = Object.keys(searches).sort(function (a, b) { return searches[b] - searches[a]; }).slice(0, 6);
+          searchEl.textContent = '';
+          if (sKeys.length === 0) searchEl.textContent = 'No searches tracked yet.';
+          sKeys.forEach(function (k) {
+            var d = document.createElement('div');
+            d.className = 'flex justify-between';
+            d.textContent = k + ' (' + searches[k] + ')';
+            searchEl.appendChild(d);
+          });
+        }
+        var propsEl = document.getElementById('admin-top-props');
+        if (propsEl) {
+          var pv = data.propViews || {};
+          var pKeys = Object.keys(pv).sort(function (a, b) { return pv[b].count - pv[a].count; }).slice(0, 6);
+          propsEl.textContent = '';
+          if (pKeys.length === 0) propsEl.textContent = 'No property views recorded yet.';
+          pKeys.forEach(function (id) {
+            var entry = pv[id];
+            var d = document.createElement('div');
+            d.className = 'flex justify-between gap-2';
+            d.textContent = entry.title + ' — ' + entry.count + ' views' + (entry.count >= 5 ? ' [5+ ALERT]' : '');
+            propsEl.appendChild(d);
           });
         }
       } catch (e) {}

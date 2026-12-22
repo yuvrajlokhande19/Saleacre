@@ -11,6 +11,111 @@
       vm.loadingUsers = false;
       vm.usersError = null;
       vm.busyId = null;
+      vm.inspectProp = null;
+      vm.emailDraft = {
+        to: '',
+        subject: 'Update from SaleAcre Wardha',
+        template: 'approved'
+      };
+
+      vm.openInspect = function (prop) {
+        vm.inspectProp = prop;
+      };
+      vm.closeInspect = function () {
+        vm.inspectProp = null;
+      };
+
+      vm.listerListingCount = function (prop) {
+        var main = getMainCtrl();
+        if (!main || !prop) return 0;
+        var name = (prop.lister_name || '').toLowerCase();
+        var owner = prop.owner_id;
+        return (main.properties || []).filter(function (p) {
+          return (owner && p.owner_id === owner) || (name && (p.lister_name || '').toLowerCase() === name);
+        }).length;
+      };
+
+      function downloadCsv(filename, rows) {
+        var headerMeta = [
+          '"SaleAcre — Wardha & Maharashtra Real Estate Registry"',
+          '"Generated: ' + new Date().toISOString() + '"'
+        ].join('\n') + '\n\n';
+        var csv = headerMeta + rows.map(function (r) {
+          return r.map(function (cell) {
+            return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
+          }).join(',');
+        }).join('\n');
+        var blob = new $window.Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = $window.URL.createObjectURL(blob);
+        var a = $window.document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        $window.document.body.appendChild(a);
+        a.click();
+        $window.document.body.removeChild(a);
+        $window.setTimeout(function () { $window.URL.revokeObjectURL(url); }, 1000);
+      }
+
+      vm.exportPropertiesCsv = function () {
+        var main = getMainCtrl();
+        var props = (main && main.properties) || [];
+        var rows = [['ID', 'Title', 'Type', 'City', 'Locality', 'Price (Cr)', 'Sq.Ft', 'Acres', 'Dimensions', 'Lister', 'Status']];
+        props.forEach(function (p) {
+          rows.push([p.id, p.title, p.typology, p.city, p.location_name, p.price_cr, p.sqft, p.acres, p.dimension_label || '', p.lister_name || '', p.status]);
+        });
+        downloadCsv('saleacre-properties-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
+        if (main) main.notify('Exported ' + props.length + ' properties to CSV.', 'success');
+      };
+
+      vm.exportUsersCsv = function () {
+        var main = getMainCtrl();
+        var rows = [['ID', 'Name', 'Email', 'Role', 'Phone', 'City', 'Verified', 'Created At']];
+        (vm.users || []).forEach(function (u) {
+          rows.push([u.id, u.full_name, u.email, u.role, u.phone || '', u.city || '', u.broker_verified ? 'Yes' : 'No', u.created_at || '']);
+        });
+        downloadCsv('saleacre-users-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
+        if (main) main.notify('Exported ' + vm.users.length + ' users to CSV.', 'success');
+      };
+
+      vm.generateAiEmail = function (targetType) {
+        var editor = $window.document.getElementById('sa-email-editor');
+        var recipient = (vm.emailDraft.to || 'Valued Member').split('@')[0];
+        var t = targetType || vm.emailDraft.template || 'approved';
+        var subjects = {
+          approved: 'Your property listing is now LIVE on SaleAcre',
+          membership: 'Unlock direct owner contacts — SaleAcre Pro Membership',
+          match: 'New Wardha & Vidarbha listings matching your search',
+          followup: 'Quick check-in from SaleAcre Team'
+        };
+        var bodies = {
+          approved: 'Namaste ' + recipient + ',<br><br>Great news! Your property listing has been reviewed and <strong>approved</strong> on SaleAcre. Buyers across Wardha and Vidarbha can now discover it on Explore and Map View.<br><br>Keep your contact phone active for incoming enquiries.<br><br>Warm regards,<br><strong>SaleAcre Team · Wardha</strong>',
+          membership: 'Namaste ' + recipient + ',<br><br>We noticed you recently explored 5+ properties on SaleAcre! Upgrade to <strong>SaleAcre Pro Membership</strong> for unlimited direct owner phone numbers, priority Wardha plot alerts, and legal document checklists.<br><br>Reply to this email to activate your plan.<br><br>Warm regards,<br><strong>SaleAcre Team · Wardha</strong>',
+          match: 'Namaste ' + recipient + ',<br><br>We added fresh verified plots, homes, and farmland around <strong>Wardha, Sawangi Meghe, and Nagpur Road</strong> matching your recent activity. Visit SaleAcre to compare 2D plot sizes and live map locations.<br><br>Warm regards,<br><strong>SaleAcre Team · Wardha</strong>',
+          followup: 'Namaste ' + recipient + ',<br><br>Thank you for exploring properties on SaleAcre. Let us know if you would like a free shortlist or site visit coordination in Wardha or Vidarbha.<br><br>Warm regards,<br><strong>SaleAcre Team · Wardha</strong>'
+        };
+        vm.emailDraft.subject = subjects[t] || subjects.followup;
+        if (editor) editor.innerHTML = bodies[t] || bodies.followup;
+      };
+
+      vm.copyEmailDraft = function () {
+        var main = getMainCtrl();
+        var editor = $window.document.getElementById('sa-email-editor');
+        var text = editor ? editor.innerText : '';
+        if ($window.navigator && $window.navigator.clipboard) {
+          $window.navigator.clipboard.writeText(text).then(function () {
+            if (main) $scope.$applyAsync(function () { main.notify('Email draft copied to clipboard.', 'success'); });
+          });
+        }
+      };
+
+      vm.openMailClient = function () {
+        var editor = $window.document.getElementById('sa-email-editor');
+        var body = editor ? editor.innerText : '';
+        var href = 'mailto:' + encodeURIComponent(vm.emailDraft.to || '') +
+          '?subject=' + encodeURIComponent(vm.emailDraft.subject || 'SaleAcre Update') +
+          '&body=' + encodeURIComponent(body);
+        $window.location.href = href;
+      };
 
       vm.newBroker = {
         full_name: '',

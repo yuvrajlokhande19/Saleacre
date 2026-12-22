@@ -15,6 +15,7 @@
       var mainMarkers = [];
       var markerById = {};
       var activeMarkerId = null;
+      var focusCircle = null;
       var hasAutoFitted = false;
       var lastProperties = [];
       var lastFormatPrice = null;
@@ -53,14 +54,16 @@
       }
 
       function createClusterIcon(L, count) {
-        var html = '<div class="saleacre-cluster-dot" title="' + count + ' properties in this area">' +
+        var size = count >= 50 ? 44 : (count >= 10 ? 40 : 34);
+        var cls = 'saleacre-cluster-dot' + (count >= 50 ? ' is-large' : '');
+        var html = '<div class="' + cls + '" style="width:' + size + 'px;height:' + size + 'px" title="' + count + ' properties in this area">' +
           '<span>' + count + '+</span>' +
           '</div>';
         return L.divIcon({
           className: 'saleacre-dot-icon',
           html: html,
-          iconSize: [36, 36],
-          iconAnchor: [18, 18]
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
         });
       }
 
@@ -113,14 +116,22 @@
           if (cluster.items.length === 1) {
             var prop = cluster.items[0];
             var isActive = prop.id === activeMarkerId;
+            var priceLabel = lastFormatPrice ? lastFormatPrice(prop.price_cr) : '';
+            var shortPrice = priceLabel.replace(' Lakh', 'L').replace(' Cr', 'Cr');
+            var color = TYPOLOGY_COLORS[prop.typology] || '#B23C27';
+            var pinCls = 'saleacre-price-pill' + (isActive ? ' is-active' : '');
             var marker = L.marker([prop.lat, prop.lng], {
-              icon: createDotIcon(L, prop, isActive),
-              zIndexOffset: isActive ? 500 : 0
+              icon: L.divIcon({
+                className: 'saleacre-dot-icon',
+                html: '<div class="' + pinCls + '" style="--dot-color:' + color + '">' + escapeText(shortPrice || '•') + '</div>',
+                iconSize: [54, 24],
+                iconAnchor: [27, 12]
+              }),
+              zIndexOffset: isActive ? 500 : 10
             }).addTo(mainMap);
 
-            var priceLabel = lastFormatPrice ? lastFormatPrice(prop.price_cr) : '';
             var tooltipHtml = '<strong>' + escapeText(prop.title) + '</strong>' +
-              '<span class="saleacre-tip-meta">' + escapeText(priceLabel) + ' · ' + escapeText(prop.city || '') + '</span>';
+              '<span class="saleacre-tip-meta">' + escapeText(priceLabel) + ' · ' + escapeText(prop.dimension_label || '') + ' · ' + escapeText(prop.city || '') + '</span>';
             marker.bindTooltip(tooltipHtml, {
               direction: 'top',
               offset: [0, -10],
@@ -201,6 +212,7 @@
           preferCanvas: true,
           fadeAnimation: true,
           zoomAnimation: true,
+          scrollWheelZoom: false, // Prevents hijacking page body scroll on laptops!
           minZoom: 3,
           maxZoom: 19,
           maxBounds: [[-85, -180], [85, 180]],
@@ -273,6 +285,42 @@
         if (!hasAutoFitted && lastProperties.length > 0) {
           hasAutoFitted = true;
           this.fitAllMarkers();
+        }
+      };
+
+      this.setScrollWheelZoom = function (enabled) {
+        if (!mainMap) return;
+        if (enabled) mainMap.scrollWheelZoom.enable();
+        else mainMap.scrollWheelZoom.disable();
+      };
+
+      this.highlightCity = function (lat, lng, radiusMeters, label) {
+        var L = $window.L;
+        if (!mainMap || !L) return;
+        if (focusCircle) {
+          mainMap.removeLayer(focusCircle);
+          focusCircle = null;
+        }
+        focusCircle = L.circle([lat, lng], {
+          radius: radiusMeters || 6500,
+          color: '#B23C27',
+          weight: 2.5,
+          dashArray: '6 5',
+          fillColor: '#B23C27',
+          fillOpacity: 0.1
+        }).addTo(mainMap);
+        if (label) {
+          focusCircle.bindTooltip('<strong>' + escapeText(label) + '</strong>', {
+            direction: 'center',
+            className: 'saleacre-dot-tooltip'
+          });
+        }
+      };
+
+      this.clearCityHighlight = function () {
+        if (mainMap && focusCircle) {
+          mainMap.removeLayer(focusCircle);
+          focusCircle = null;
         }
       };
 

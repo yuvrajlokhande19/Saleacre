@@ -275,6 +275,63 @@
     .sa-btn-brick:hover { background-color: var(--brick-hover); }
     .sa-btn-brick:active { transform: scale(0.97); }
 
+    /* Sleek Price Pill Map Markers (Housing / 99acres / Airbnb style) */
+    .saleacre-price-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      color: #1D1916;
+      border: 2px solid var(--dot-color, #B23C27);
+      font-family: 'Work Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(29, 25, 22, 0.24);
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, color 0.18s ease;
+    }
+    .saleacre-price-pill:hover,
+    .saleacre-price-pill.is-active {
+      background: var(--dot-color, #B23C27);
+      color: #FFFFFF;
+      transform: scale(1.16);
+      box-shadow: 0 6px 18px rgba(29, 25, 22, 0.34);
+    }
+    .saleacre-cluster-dot.is-large {
+      background: #B23C27;
+      font-size: 12px;
+      box-shadow: 0 6px 18px rgba(178, 60, 39, 0.42);
+    }
+
+    /* Animated OTP verification pulse & checkmark */
+    @keyframes otpPulseRing {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    @keyframes otpCheckPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .otp-pulse-ring {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .otp-pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid #B23C27;
+      animation: otpPulseRing 1.2s ease-out infinite;
+    }
+    .otp-check-pop { animation: otpCheckPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
     /* Cluster Dot Marker (e.g. 5+, 6+) */
     .saleacre-cluster-dot {
       width: 36px;
@@ -473,9 +530,10 @@
           {{ 'nav.signin' | t }}
         </button>
         <button type="button" ng-if="main.session" ng-click="main.switchView('saved')"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F5F2EC] text-[#1D1916] text-xs sm:text-sm font-semibold hover:bg-white transition">
-          <span class="material-symbols-outlined text-base" aria-hidden="true">person</span>
-          <span>{{ 'nav.saved' | t }}</span>
+          class="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#F5F2EC] text-[#1D1916] text-xs sm:text-sm font-semibold hover:bg-white transition">
+          <img ng-if="main.profileForm.avatarUrl" ng-src="{{ main.profileForm.avatarUrl }}" alt="Avatar" class="w-6 h-6 rounded-full object-cover" />
+          <span ng-if="!main.profileForm.avatarUrl" ng-style="{'background-color': main.avatarColor()}" class="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center">{{ main.userInitials() }}</span>
+          <span class="max-w-[90px] truncate">{{ main.userDisplayName() }}</span>
         </button>
       </div>
     </div>
@@ -593,6 +651,20 @@
               <div class="text-[10px] text-[#5C544D] truncate">{{ rv.city }}</div>
             </div>
           </article>
+        </div>
+      </section>
+
+      <!-- POPULAR LOCALITIES IN WARDHA & MAHARASHTRA -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-2xl font-black uppercase">Browse by City &amp; Locality</h2>
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" ng-repeat="hub in ['Wardha','Sawangi','Civil Lines','Hinganghat','Arvi','Deoli','Seloo','Nagpur','Amravati','Chandrapur','Pune','Mumbai','Nashik']"
+            ng-click="exp.applyQuickSearch(hub)"
+            class="px-4 py-2 rounded-full bg-white text-[#1D1916] border border-[#1D1916]/15 hover:bg-[#1D1916] hover:text-white text-xs font-semibold shrink-0 transition">
+            {{ hub }}
+          </button>
         </div>
       </section>
 
@@ -862,15 +934,28 @@
             <h1 class="font-display text-3xl sm:text-4xl font-black uppercase leading-none mt-0.5">Find Properties on Map</h1>
           </div>
 
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Map Theme Switcher -->
+            <div class="inline-flex rounded-full bg-white border border-[#1D1916]/15 p-0.5 text-[11px] font-semibold">
+              <button type="button" ng-click="mapCtrl.setMapTheme('light_all')" ng-class="mapCtrl.mapTheme === 'light_all' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full transition">Light</button>
+              <button type="button" ng-click="mapCtrl.setMapTheme('voyager')" ng-class="mapCtrl.mapTheme === 'voyager' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full transition">Street</button>
+              <button type="button" ng-click="mapCtrl.setMapTheme('dark_all')" ng-class="mapCtrl.mapTheme === 'dark_all' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full transition">Dark</button>
+            </div>
+            <!-- Scroll Zoom Lock Toggle (Prevents page-body scroll trap on laptops) -->
+            <button type="button" ng-click="mapCtrl.toggleScrollZoom()"
+              ng-class="mapCtrl.scrollZoomUnlocked ? 'bg-[#1D1916] text-white' : 'bg-white text-[#1D1916] border border-[#1D1916]/15'"
+              class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1 transition">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">{{ mapCtrl.scrollZoomUnlocked ? 'lock_open' : 'lock' }}</span>
+              <span>{{ mapCtrl.scrollZoomUnlocked ? 'Zoom On' : 'Scroll Locked' }}</span>
+            </button>
             <button type="button" ng-click="mapCtrl.useMyLocation()"
-              class="sa-btn-brick px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">my_location</span>
+              class="sa-btn-brick px-4 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">my_location</span>
               <span>Locate Me</span>
             </button>
             <button type="button" ng-click="mapCtrl.fitAll()"
-              class="px-4 py-2 rounded-full bg-white text-[#1D1916] border border-[#1D1916]/15 text-xs sm:text-sm font-semibold hover:bg-[#EBE6DC]">
-              Fit All Pins
+              class="px-3.5 py-1.5 rounded-full bg-white text-[#1D1916] border border-[#1D1916]/15 text-xs font-semibold hover:bg-[#EBE6DC]">
+              Fit All
             </button>
           </div>
         </div>
@@ -902,9 +987,12 @@
 
         <p ng-if="mapCtrl.locationError" class="text-xs text-[#B23C27] font-medium">{{ mapCtrl.locationError }}</p>
 
-        <!-- Map Container (isolated stacking context fixes Leaflet overlapping modal) -->
-        <div class="sa-map-shell rounded-2xl overflow-hidden border border-[#1D1916]/15 shadow-md">
-          <div id="main-map" class="w-full h-[58vh] min-h-[380px] max-h-[600px]"></div>
+        <!-- Map Container (framed laptop-safe height so taskbar never hides View Details) -->
+        <div class="sa-map-shell rounded-2xl overflow-hidden border border-[#1D1916]/15 shadow-md mb-2">
+          <div id="main-map" class="w-full" style="height: clamp(360px, 56vh, 520px);"></div>
+          <div ng-if="mapCtrl.highlightedCity" class="absolute bottom-3 right-3 z-[400] bg-[#1D1916]/90 text-[#F5F2EC] rounded-full px-3 py-1 text-[11px] font-semibold shadow">
+            Highlighting: {{ mapCtrl.highlightedCity }}
+          </div>
 
           <!-- Compact Dot Legend Overlay -->
           <div class="absolute top-3 left-3 z-[400] bg-white/95 backdrop-blur rounded-full px-3 py-1.5 shadow border border-[#1D1916]/10 flex items-center gap-3 text-[11px] font-semibold text-[#1D1916]">
@@ -1080,6 +1168,18 @@
         <div ng-if="auth.serverError" class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">{{ auth.serverError }}</div>
         <div ng-if="auth.infoMessage" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">{{ auth.infoMessage }}</div>
 
+        <!-- Animated OTP Status Banner -->
+        <div ng-if="auth.otpVerifying" class="p-4 rounded-xl bg-[#F5F2EC] flex items-center justify-center gap-3 text-xs font-semibold text-[#1D1916]">
+          <span class="otp-pulse-ring w-6 h-6 rounded-full bg-[#B23C27] text-white">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">verified_user</span>
+          </span>
+          <span>Verifying your code securely...</span>
+        </div>
+        <div ng-if="auth.otpSuccess" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center gap-2 text-xs font-bold text-emerald-800 otp-check-pop">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+          <span>Verified! Signing you in...</span>
+        </div>
+
         <!-- EMAIL MAGIC LINK / OTP FORM -->
         <form ng-if="auth.method === 'email_otp'" ng-submit="auth.submit()" novalidate class="space-y-3.5">
           <div>
@@ -1087,6 +1187,22 @@
             <input type="email" ng-model="auth.form.email" ng-disabled="auth.otpSent" required placeholder="you@example.com" autocomplete="email"
               class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm disabled:opacity-60" />
             <p ng-if="auth.errors.email" class="text-xs text-red-700 mt-1">{{ auth.errors.email }}</p>
+          </div>
+          <div ng-if="!auth.otpSent">
+            <label class="block text-xs font-semibold mb-1">Mobile Number <span class="font-normal text-[#5C544D]">(optional, +91)</span></label>
+            <input type="tel" maxlength="10" ng-model="auth.form.phone" placeholder="9822011402"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm font-mono" />
+          </div>
+          <div ng-if="!auth.otpSent" class="space-y-2 text-[11px] text-[#5C544D] bg-[#F5F2EC] p-3 rounded-xl">
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" ng-model="auth.form.acceptTerms" class="mt-0.5 accent-[#B23C27]" />
+              <span><strong>Required:</strong> I agree to the <a href="legal.html#terms" class="underline text-[#B23C27]">Terms</a>, <a href="legal.html#privacy" class="underline text-[#B23C27]">Privacy Policy</a> &amp; Disclaimer.</span>
+            </label>
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" ng-model="auth.form.acceptPromotions" class="mt-0.5 accent-[#B23C27]" />
+              <span>Send me property alerts, promotions &amp; personalized recommendations based on my activity.</span>
+            </label>
+            <p ng-if="auth.errors.acceptTerms" class="text-red-700 font-semibold">{{ auth.errors.acceptTerms }}</p>
           </div>
           <div ng-if="auth.otpSent">
             <label class="block text-xs font-semibold mb-1">Verification Code (OTP) <span class="font-normal text-[#5C544D]">(enter the 6–8 digit code from your email, or click the link)</span></label>
@@ -1150,21 +1266,64 @@
       </div>
     </div>
 
-    <!-- ==================== 5. PROFILE (Houses Language, Theme Settings, Saved & Inquiries) ==================== -->
+    <!-- ==================== 5. COMPLETE PROFILE (Avatar, Details, Settings, Delete Data & Account) ==================== -->
     <div ng-show="main.activeView === 'saved'" class="pt-20 pb-14">
       <section class="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
         <div class="sa-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-full bg-[#1D1916] text-white flex items-center justify-center font-display text-2xl font-bold">
-              {{ (main.profile.full_name || main.session.user.email || 'U').slice(0,1).toUpperCase() }}
-            </div>
+            <label class="relative cursor-pointer group shrink-0" title="Change profile photo">
+              <input type="file" accept="image/webp,image/jpeg,image/png" file-change="main.onAvatarPicked($files)" class="hidden" />
+              <img ng-if="main.profileForm.avatarUrl" ng-src="{{ main.profileForm.avatarUrl }}" alt="Profile" class="w-16 h-16 rounded-full object-cover border-2 border-[#B23C27]" />
+              <div ng-if="!main.profileForm.avatarUrl" ng-style="{'background-color': main.avatarColor()}"
+                class="w-16 h-16 rounded-full text-white flex items-center justify-center font-display text-2xl font-bold">
+                {{ main.userInitials() }}
+              </div>
+              <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#1D1916] text-white flex items-center justify-center text-xs shadow">
+                <span class="material-symbols-outlined text-xs" aria-hidden="true">edit</span>
+              </span>
+            </label>
             <div>
-              <h1 class="text-xl font-bold">{{ main.profile.full_name || 'SaleAcre Member' }}</h1>
+              <h1 class="text-xl font-bold">{{ main.profileForm.full_name || main.profile.full_name || main.userDisplayName() }}</h1>
               <div class="text-xs text-[#5C544D]">{{ main.session.user.email }} · <span class="uppercase font-mono text-[#B23C27]">{{ main.profile.role || 'citizen' }}</span></div>
             </div>
           </div>
           <button type="button" ng-click="main.signOut()" class="px-5 py-2 rounded-full border border-[#1D1916]/20 text-xs font-semibold hover:bg-[#EBE6DC]">Sign Out</button>
         </div>
+
+        <!-- Complete Profile Details Form -->
+        <form ng-submit="main.saveProfileDetails()" class="sa-card p-6 space-y-4">
+          <h2 class="font-display text-2xl font-black uppercase">My Profile Details</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Full Name</label>
+              <input type="text" ng-model="main.profileForm.full_name" placeholder="Your name" class="w-full px-3.5 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Mobile Number (+91)</label>
+              <input type="tel" maxlength="10" ng-model="main.profileForm.phone" placeholder="9822011402" class="w-full px-3.5 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Preferred City</label>
+              <input type="text" ng-model="main.profileForm.city" placeholder="Wardha" class="w-full px-3.5 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Address / Locality</label>
+              <input type="text" ng-model="main.profileForm.address" placeholder="Civil Lines, Wardha" class="w-full px-3.5 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916]" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-[#5C544D] cursor-pointer">
+            <input type="checkbox" ng-model="main.profileForm.promoOptIn" class="accent-[#B23C27]" />
+            <span>Receive promotional updates, alerts &amp; personalized recommendations</span>
+          </label>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="submit" ng-disabled="main.profileSaving" class="sa-btn-brick px-6 py-2.5 text-xs font-semibold">
+              {{ main.profileSaving ? 'Saving...' : 'Save Profile' }}
+            </button>
+            <button type="button" ng-click="main.showDeleteConfirm = true" class="px-4 py-2 rounded-full border border-red-300 text-red-700 text-xs font-semibold hover:bg-red-50">
+              Delete My Data &amp; Account
+            </button>
+          </div>
+        </form>
 
         <!-- Settings inside Profile (Language + Theme + Data/Cache) -->
         <div class="sa-card p-6 space-y-5">
@@ -1379,6 +1538,33 @@
     </div>
   </div>
 
+  <!-- 5+ VIEW PRO MEMBERSHIP BOX -->
+  <div ng-if="main.showMembershipBox" ng-click="main.showMembershipBox = false" class="fixed inset-0 z-[1350] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div ng-click="$event.stopPropagation()" class="bg-[#1D1916] text-[#F5F2EC] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E9C9A4]/30 anim-fade-up text-center">
+      <span class="inline-block font-mono text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full bg-[#B23C27] text-white">SaleAcre Pro</span>
+      <h2 class="font-display text-3xl font-black uppercase leading-none">You've Viewed 5+ Properties!</h2>
+      <p class="text-xs text-[#F5F2EC]/80 leading-relaxed">
+        Upgrade to <strong>Pro Membership (Test Preview)</strong> for unlimited direct owner phone numbers, early Wardha plot alerts, and 7/12 checklist guidance.
+      </p>
+      <div class="flex gap-2">
+        <button type="button" ng-click="main.showMembershipBox = false" class="flex-1 py-2.5 rounded-full border border-white/30 text-xs font-semibold hover:bg-white/10">Maybe Later</button>
+        <button type="button" ng-click="main.showMembershipBox = false; main.notify('Pro interest noted! Admin will reach out.', 'success')" class="sa-btn-brick flex-1 py-2.5 text-xs font-semibold">Get Membership</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE DATA & ACCOUNT CONFIRMATION MODAL -->
+  <div ng-if="main.showDeleteConfirm" ng-click="main.showDeleteConfirm = false" class="fixed inset-0 z-[1450] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div ng-click="$event.stopPropagation()" class="bg-white text-[#1D1916] rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="font-display text-2xl font-black uppercase text-red-700">Delete All Data?</h3>
+      <p class="text-xs text-[#5C544D] leading-relaxed">This clears your profile info, saved shortlist, recently viewed history, cookies, and session immediately.</p>
+      <div class="flex gap-2">
+        <button type="button" ng-click="main.showDeleteConfirm = false" class="flex-1 py-2.5 rounded-full border border-[#1D1916]/20 text-xs font-semibold">Cancel</button>
+        <button type="button" ng-click="main.deleteAccountAndData()" class="flex-1 py-2.5 rounded-full bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Delete Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOASTS -->
   <div class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-[1500] flex flex-col gap-2 pointer-events-none">
     <div ng-repeat="toast in main.toasts track by toast.id"
@@ -1457,27 +1643,27 @@
     })();
   </script>
 
-  <script src="src/config/app.config.js?v=2.8.0"></script>
-  <script src="src/i18n/translations.js?v=2.8.0"></script>
-  <script src="src/services/validation.service.js?v=2.8.0"></script>
-  <script src="src/services/cache.service.js?v=2.8.0"></script>
-  <script src="src/services/supabase.service.js?v=2.8.1"></script>
-  <script src="src/services/property.service.js?v=2.8.0"></script>
-  <script src="src/services/map.service.js?v=2.8.0"></script>
-  <script src="src/services/search.service.js?v=2.8.0"></script>
-  <script src="src/services/catalog.service.js?v=2.8.0"></script>
-  <script src="src/services/three.service.js?v=2.8.0"></script>
-  <script src="src/controllers/main.controller.js?v=2.8.0"></script>
-  <script src="src/controllers/explore.controller.js?v=2.8.0"></script>
-  <script src="src/controllers/map.controller.js?v=2.8.0"></script>
-  <script src="src/controllers/sell.controller.js?v=2.8.0"></script>
-  <script src="src/controllers/auth.controller.js?v=2.8.2"></script>
-  <script src="src/controllers/admin.controller.js?v=2.8.0"></script>
-  <script src="src/app.module.js?v=2.8.0"></script>
+  <script src="src/config/app.config.js?v=3.0.0"></script>
+  <script src="src/i18n/translations.js?v=3.0.0"></script>
+  <script src="src/services/validation.service.js?v=3.0.0"></script>
+  <script src="src/services/cache.service.js?v=3.0.0"></script>
+  <script src="src/services/supabase.service.js?v=3.0.0"></script>
+  <script src="src/services/property.service.js?v=3.0.0"></script>
+  <script src="src/services/map.service.js?v=3.0.0"></script>
+  <script src="src/services/search.service.js?v=3.0.0"></script>
+  <script src="src/services/catalog.service.js?v=3.0.0"></script>
+  <script src="src/services/three.service.js?v=3.0.0"></script>
+  <script src="src/controllers/main.controller.js?v=3.0.0"></script>
+  <script src="src/controllers/explore.controller.js?v=3.0.0"></script>
+  <script src="src/controllers/map.controller.js?v=3.0.0"></script>
+  <script src="src/controllers/sell.controller.js?v=3.0.0"></script>
+  <script src="src/controllers/auth.controller.js?v=3.0.0"></script>
+  <script src="src/controllers/admin.controller.js?v=3.0.0"></script>
+  <script src="src/app.module.js?v=3.0.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.8.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=3.0.0').catch(function () {});
       });
     }
   </script>

@@ -12,15 +12,20 @@
       vm.mode = 'login'; // 'login' | 'register'
       vm.otpSent = false;
       vm.otpToken = '';
+      vm.otpVerifying = false;
+      vm.otpSuccess = false;
       vm.otpCooldown = 0;
       var cooldownTimer = null;
 
       vm.form = {
         email: '',
         fullName: '',
+        phone: '',
         password: '',
         requestedRole: 'citizen',
-        brokerLicense: ''
+        brokerLicense: '',
+        acceptTerms: false,
+        acceptPromotions: false
       };
       vm.errors = {};
       vm.serverError = null;
@@ -109,6 +114,16 @@
           return;
         }
 
+        // Enforce mandatory Terms & Disclaimer checkbox before sending OTP
+        if (!isAdminPage && !vm.form.acceptTerms) {
+          vm.errors.acceptTerms = 'Please accept the Terms, Privacy Policy & Disclaimer to continue.';
+          return;
+        }
+        try {
+          if (vm.form.phone) window.localStorage.setItem('saleacre_pending_phone', String(vm.form.phone).replace(/\D/g, '').slice(-10));
+          window.localStorage.setItem('saleacre_promo_consent', vm.form.acceptPromotions ? '1' : '0');
+        } catch (e) {}
+
         vm.submitting = true;
         SupabaseService.sendEmailOtp(email)
           .then(function () {
@@ -137,13 +152,18 @@
           return;
         }
         vm.submitting = true;
+        vm.otpVerifying = true;
         vm.serverError = null;
         SupabaseService.verifyEmailOtp(vm.form.email.trim().toLowerCase(), token)
           .then(function (data) {
+            vm.otpVerifying = false;
+            vm.otpSuccess = true;
             return handleSignedIn(data.session, main, 'Email verified! Welcome to SaleAcre.');
           })
           .catch(function (err) {
             vm.submitting = false;
+            vm.otpVerifying = false;
+            vm.otpSuccess = false;
             var msg = err && err.message ? err.message : '';
             if (msg.toLowerCase().indexOf('expired') !== -1 || msg.toLowerCase().indexOf('invalid') !== -1) {
               vm.serverError = 'Code is invalid or expired. Please request a new verification code.';
@@ -193,6 +213,10 @@
         var check = ValidationService.validateAuth(vm.form, isRegister);
         if (!check.valid) {
           vm.errors = check.errors;
+          return;
+        }
+        if (!isAdminPage && !vm.form.acceptTerms) {
+          vm.errors.acceptTerms = 'Please accept the Terms, Privacy Policy & Disclaimer to continue.';
           return;
         }
 
