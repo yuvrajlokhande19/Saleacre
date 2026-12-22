@@ -811,14 +811,25 @@
         };
 
         vm.signOut = function () {
-          SupabaseService.signOut().then(function () {
-            vm.session = null;
-            vm.profile = null;
-            vm.favoriteIds = [];
-            vm.inquiries = [];
-            vm.notify('Signed out cleanly.', 'info');
-            vm.loadProperties(true);
-            if (vm.activeView === 'admin') vm.switchView('explore');
+          vm.session = null;
+          vm.profile = null;
+          vm.favoriteIds = [];
+          vm.inquiries = [];
+          vm.pendingContactProp = null;
+          vm.showNotifPanel = false;
+          if (!vm.isAdminPortal && vm.activeView === 'saved') {
+            vm.activeView = 'explore';
+          }
+          SupabaseService.signOut().finally(function () {
+            $scope.$applyAsync(function () {
+              vm.session = null;
+              vm.profile = null;
+              vm.notify('Signed out cleanly.', 'info');
+              vm.loadProperties(true);
+              if (!vm.isAdminPortal) {
+                vm.switchView('explore');
+              }
+            });
           });
         };
 

@@ -147,10 +147,18 @@
 
       this.signOut = function () {
         var c = this.getClient();
+        // Always purge local Supabase auth tokens so sign-out works even if network/CORS aborts global logout
+        try {
+          Object.keys($window.localStorage || {}).forEach(function (k) {
+            if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') !== -1) {
+              $window.localStorage.removeItem(k);
+            }
+          });
+        } catch (e) {}
         if (!c) return $q.resolve();
-        return $q.when(c.auth.signOut()).then(function (res) {
-          if (res.error) throw res.error;
-        });
+        // Clear Supabase local session immediately so sign-out never hangs on aborted network requests
+        return $q.when(c.auth.signOut({ scope: 'local' }))
+          .catch(function () { return null; });
       };
 
       this.getMyProfile = function (userId) {
