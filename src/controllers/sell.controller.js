@@ -10,19 +10,42 @@
         vm.form = {
           title: '',
           titleMr: '',
-          typology: 'villa',
-          priceCr: 4.5,
-          acres: 1.2,
-          sqft: 3800,
-          beds: 4,
-          baths: 4,
-          locationName: 'Wardha Greens, Maharashtra',
+          typology: 'commercial',
+          priceCr: 0.32,
+          acres: 0.04,
+          sqft: 1800,
+          beds: 0,
+          baths: 0,
+          locationName: 'Sawangi Meghe, Wardha',
           city: 'Wardha',
-          lat: 20.7453,
-          lng: 78.6022,
-          facadePigment: '#B64F27',
+          lat: 20.7204,
+          lng: 78.5736,
+          facadePigment: '#B23C27',
           description: '',
-          primaryImageUrl: 'assets/properties/villa_alibaug.webp'
+          primaryImageUrl: 'assets/properties/estate_wardha.webp'
+        };
+
+        // Lister colored layout boundary square builder
+        vm.layout = {
+          enabled: true,
+          name: '',
+          widthFt: 60,
+          lengthFt: 80,
+          color: '#B23C27'
+        };
+        vm.layoutColors = [
+          { hex: '#B23C27', name: 'Brick Red' },
+          { hex: '#8A4A32', name: 'Plot Clay' },
+          { hex: '#56634C', name: 'Farm Green' },
+          { hex: '#0F3957', name: 'Blue' }
+        ];
+        vm.updateLayoutPreview = function () {
+          var w = Math.max(15, Number(vm.layout.widthFt) || 60);
+          var l = Math.max(15, Number(vm.layout.lengthFt) || 80);
+          vm.form.sqft = Math.round(w * l);
+          vm.form.acres = Number((vm.form.sqft / 43560).toFixed(2));
+          vm.form.facadePigment = vm.layout.color;
+          MapService.setPickerLayoutSquare(vm.form.lat, vm.form.lng, w, l, vm.layout.color, vm.layout.enabled);
         };
 
         vm.pigments = [
@@ -67,6 +90,7 @@
             $scope.$applyAsync(function () {
               vm.form.lat = Number(lat.toFixed(6));
               vm.form.lng = Number(lng.toFixed(6));
+              vm.updateLayoutPreview();
               vm.reversingPin = true;
               MapService.reverseGeocode(vm.form.lat, vm.form.lng)
                 .then(function (info) {
@@ -82,6 +106,7 @@
             });
           });
           MapService.invalidatePickerMap();
+          $timeout(function () { vm.updateLayoutPreview(); }, 250);
         };
 
         vm.searchLocationForPin = function () {
@@ -184,6 +209,26 @@
               vm.submitting = false;
               vm.uploadStatus = '';
               vm.clearPhoto();
+              // Save custom colored layout square so it renders live on Main Map immediately!
+              if (vm.layout.enabled && created && created.id) {
+                try {
+                  var rawL = $window.localStorage.getItem('saleacre_layouts_map');
+                  var mapL = rawL ? JSON.parse(rawL) : {};
+                  mapL[created.id] = {
+                    name: vm.layout.name || created.title,
+                    widthFt: Number(vm.layout.widthFt) || 60,
+                    lengthFt: Number(vm.layout.lengthFt) || 80,
+                    color: vm.layout.color || '#B23C27'
+                  };
+                  $window.localStorage.setItem('saleacre_layouts_map', JSON.stringify(mapL));
+                } catch (e) {}
+                created.layout_bounds = {
+                  name: vm.layout.name || created.title,
+                  widthFt: Number(vm.layout.widthFt) || 60,
+                  lengthFt: Number(vm.layout.lengthFt) || 80,
+                  color: vm.layout.color || '#B23C27'
+                };
+              }
               vm.form.title = '';
               vm.form.titleMr = '';
               vm.form.description = '';

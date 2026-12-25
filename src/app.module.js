@@ -12,6 +12,7 @@
     'saleacre.search',
     'saleacre.catalog',
     'saleacre.landmarks',
+    'saleacre.logger',
     'saleacre.three',
     'saleacre.controllers'
   ]).directive('fileChange', function () {

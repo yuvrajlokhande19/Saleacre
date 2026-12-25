@@ -82,6 +82,23 @@ describe('SaleAcre AngularJS Application Suite', function () {
     }));
   });
 
+  describe('LoggerService (Structured Logging & Circuit Breaker)', function () {
+    it('redacts sensitive keys and opens circuit after 3 failures', inject(function (LoggerService) {
+      var entry = LoggerService.info('auth_attempt', { email: 'test@example.com', password: 'secret', otpToken: '123456' });
+      expect(entry.meta.email).toBe('test@example.com');
+      expect(entry.meta.password).toBeUndefined();
+      expect(entry.meta.otpToken).toBeUndefined();
+
+      LoggerService.recordFailure('geo_test');
+      LoggerService.recordFailure('geo_test');
+      expect(LoggerService.isCircuitOpen('geo_test')).toBe(false);
+      LoggerService.recordFailure('geo_test');
+      expect(LoggerService.isCircuitOpen('geo_test')).toBe(true);
+      LoggerService.recordSuccess('geo_test');
+      expect(LoggerService.isCircuitOpen('geo_test')).toBe(false);
+    }));
+  });
+
   describe('SupabaseService OTP Auth APIs', function () {
     it('exposes Email OTP and Mobile Phone OTP methods', inject(function (SupabaseService) {
       expect(typeof SupabaseService.sendEmailOtp).toBe('function');

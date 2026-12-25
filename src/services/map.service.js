@@ -20,6 +20,8 @@
       var satLabelsLayer = null;
       var satRoadsLayer = null;
       var miniMap = null;
+      var layoutLayers = [];
+      var pickerLayoutRect = null;
       var hasAutoFitted = false;
       var lastProperties = [];
       var lastFormatPrice = null;
@@ -83,11 +85,102 @@
         });
       }
 
+      function feetToLatLngOffsets(lat, widthFt, lengthFt) {
+        // 1 ft ≈ 0.3048 m; 1 deg lat ≈ 111320 m
+        var metersH = Math.max(12, (Number(lengthFt) || 60) * 0.3048);
+        var metersW = Math.max(12, (Number(widthFt) || 40) * 0.3048);
+        var dLat = (metersH / 2) / 111320;
+        var cosLat = Math.max(0.2, Math.cos((Number(lat) * Math.PI) / 180));
+        var dLng = (metersW / 2) / (111320 * cosLat);
+        return { dLat: dLat, dLng: dLng };
+      }
+
+      function loadSavedLayoutsMap() {
+        try {
+          var raw = $window.localStorage.getItem('saleacre_layouts_map');
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) { return {}; }
+      }
+
+      function renderLayoutSquares(L) {
+        if (!mainMap || !L) return;
+        layoutLayers.forEach(function (ly) { mainMap.removeLayer(ly); });
+        layoutLayers = [];
+
+        var zoom = mainMap.getZoom();
+        var savedLayouts = loadSavedLayoutsMap();
+        var props = lastProperties || [];
+
+        props.forEach(function (prop) {
+          var custom = savedLayouts[prop.id] || prop.layout_bounds;
+          // Show custom lister-drawn layouts from zoom 11+, and all plot/farm squares from zoom 13+
+          var shouldShow = !!custom || (zoom >= 13 && (prop.typology === 'commercial' || prop.typology === 'estate'));
+          if (!shouldShow) return;
+
+          var lat = Number(prop.lat);
+          var lng = Number(prop.lng);
+          if (!isFinite(lat) || !isFinite(lng)) return;
+
+          var widthFt = (custom && custom.widthFt) || prop.width_ft || (prop.typology === 'estate' ? 280 : 60);
+          var lengthFt = (custom && custom.lengthFt) || prop.length_ft || (prop.typology === 'estate' ? 320 : 80);
+          var color = (custom && custom.color) || TYPOLOGY_COLORS[prop.typology] || '#B23C27';
+
+          // Visual minimum padding so layout squares stay clickable & legible on mid-zoom
+          var scaleBoost = zoom <= 12 ? 3.2 : (zoom <= 13 ? 1.8 : 1.0);
+          var off = feetToLatLngOffsets(lat, widthFt * scaleBoost, lengthFt * scaleBoost);
+          var rectBounds = [
+            [lat - off.dLat, lng - off.dLng],
+            [lat + off.dLat, lng + off.dLng]
+          ];
+          var rect = L.rectangle(rectBounds, {
+            color: color,
+            weight: custom ? 2.5 : 1.75,
+            fillColor: color,
+            fillOpacity: custom ? 0.28 : 0.16,
+            dashArray: custom ? '' : '4 3'
+          }).addTo(mainMap);
+
+          rect.bindTooltip(
+            '<strong>' + escapeText((custom && custom.name) || prop.title) + '</strong>' +
+            '<span class="saleacre-tip-meta">Layout: ' + Math.round(widthFt) + ' × ' + Math.round(lengthFt) + ' ft (' + Math.round(widthFt * lengthFt).toLocaleString('en-IN') + ' sq.ft)</span>',
+            { direction: 'top', className: 'saleacre-dot-tooltip' }
+          );
+          rect.on('click', function () {
+            if (typeof lastOnSelect === 'function') lastOnSelect(prop);
+          });
+          layoutLayers.push(rect);
+        });
+      }
+
+      this.setPickerLayoutSquare = function (lat, lng, widthFt, lengthFt, color, enabled) {
+        var L = $window.L;
+        if (!pickerMap || !L) return;
+        if (pickerLayoutRect) {
+          pickerMap.removeLayer(pickerLayoutRect);
+          pickerLayoutRect = null;
+        }
+        if (!enabled) return;
+        var off = feetToLatLngOffsets(lat, widthFt || 60, lengthFt || 80);
+        // Slightly enlarge visually when zoomed far out so lister clearly sees the square
+        var zoom = pickerMap.getZoom();
+        var boost = zoom <= 11 ? 8 : (zoom <= 13 ? 3 : 1);
+        pickerLayoutRect = L.rectangle([
+          [lat - off.dLat * boost, lng - off.dLng * boost],
+          [lat + off.dLat * boost, lng + off.dLng * boost]
+        ], {
+          color: color || '#B23C27',
+          weight: 2.5,
+          fillColor: color || '#B23C27',
+          fillOpacity: 0.28
+        }).addTo(pickerMap);
+      };
+
       function renderClusteredMarkers(self, L) {
         if (!mainMap || !L) return;
         mainMarkers.forEach(function (m) { mainMap.removeLayer(m); });
         mainMarkers = [];
         markerById = {};
+        renderLayoutSquares(L);
 
         var props = lastProperties || [];
         if (props.length === 0) return;

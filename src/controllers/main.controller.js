@@ -339,8 +339,10 @@
           } catch (e) {}
 
           if (typeof $window.fetch !== 'function') return;
-          $window.fetch('https://ipwho.is/', { method: 'GET' })
-            .then(function (r) { return r.ok ? r.json() : null; })
+          var ctrl = typeof $window.AbortController === 'function' ? new $window.AbortController() : null;
+          var abortTimer = ctrl ? $window.setTimeout(function () { ctrl.abort(); }, 6000) : null;
+          $window.fetch('https://ipwho.is/', ctrl ? { method: 'GET', signal: ctrl.signal } : { method: 'GET' })
+            .then(function (r) { if (abortTimer) $window.clearTimeout(abortTimer); return r.ok ? r.json() : null; })
             .then(function (data) {
               if (!data || data.success === false || !data.city) return;
               var info = {
@@ -841,23 +843,28 @@
         vm.toggleSave = function (prop, $event) {
           if ($event) $event.stopPropagation();
           if (!vm.session || !vm.session.user) {
-            vm.notify('Please sign in to save properties to your portfolio.', 'info');
+            vm.notify('Please sign in to save properties to your shortlist.', 'info');
             vm.switchView('auth');
             return;
           }
           var currentlySaved = vm.isSaved(prop.id);
+          // Optimistic UI: update heart icon immediately before network responds
+          var prevIds = vm.favoriteIds.slice();
+          if (currentlySaved) {
+            vm.favoriteIds = vm.favoriteIds.filter(function (id) { return id !== prop.id; });
+          } else {
+            vm.favoriteIds.push(prop.id);
+          }
+          vm.recomputePropertyCaches();
+
           PropertyService.toggleFavorite(vm.session.user.id, prop.id, currentlySaved)
             .then(function (nowSaved) {
-              if (nowSaved) {
-                vm.favoriteIds.push(prop.id);
-                vm.notify('Saved to your portfolio.', 'success');
-              } else {
-                vm.favoriteIds = vm.favoriteIds.filter(function (id) { return id !== prop.id; });
-                vm.notify('Removed from portfolio.', 'info');
-              }
-              vm.recomputePropertyCaches();
+              vm.notify(nowSaved ? 'Saved to your shortlist.' : 'Removed from shortlist.', nowSaved ? 'success' : 'info');
             })
             .catch(function (err) {
+              // Roll back cleanly if database update fails
+              vm.favoriteIds = prevIds;
+              vm.recomputePropertyCaches();
               vm.notify(err && err.message ? err.message : 'Unable to update saved list.', 'error');
             });
         };
