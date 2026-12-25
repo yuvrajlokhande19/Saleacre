@@ -4,9 +4,9 @@
   angular.module('saleacre.controllers', [])
     .controller('MainCtrl', [
       '$scope', '$window', '$timeout', '$interval', 'AppConfig', 'I18nService', 'CacheService',
-      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService', 'SearchService', 'CatalogService', 'LandmarksService',
+      'SupabaseService', 'PropertyService', 'MapService', 'ThreeService', 'ValidationService', 'SearchService', 'CatalogService', 'LandmarksService', 'Layout3DService',
       function ($scope, $window, $timeout, $interval, AppConfig, I18nService, CacheService,
-        SupabaseService, PropertyService, MapService, ThreeService, ValidationService, SearchService, CatalogService, LandmarksService) {
+        SupabaseService, PropertyService, MapService, ThreeService, ValidationService, SearchService, CatalogService, LandmarksService, Layout3DService) {
 
         var vm = this;
 
@@ -282,6 +282,9 @@
         vm.modalSlide = 0;
         vm.modalGallery = [];
         vm.modalLandmarks = [];
+        vm.modalLayoutView = 'photos'; // 'photos' | 'blueprint' | '3d'
+        vm.layout3dLoading = false;
+        vm.layout3dError = null;
         var modalSlideTimer = null;
         var touchStartX = 0;
 
@@ -928,6 +931,42 @@
           }
         };
 
+        vm.setModalLayoutView = function (view) {
+          vm.modalLayoutView = view;
+          vm.layout3dError = null;
+          if (view === 'blueprint' && vm.modalProp) {
+            Layout3DService.destroy();
+            $timeout(function () {
+              MapService.initBlueprintMap('modal-layout-blueprint', vm.modalProp, vm.modalProp.layout_data, 'satellite');
+            }, 140);
+          } else if (view === '3d' && vm.modalProp) {
+            MapService.destroyBlueprintMap();
+            vm.layout3dLoading = true;
+            $timeout(function () {
+              Layout3DService.mount('modal-layout-3d', vm.modalProp.layout_data, vm.modalProp)
+                .then(function () {
+                  $scope.$applyAsync(function () { vm.layout3dLoading = false; });
+                })
+                .catch(function (err) {
+                  $scope.$applyAsync(function () {
+                    vm.layout3dLoading = false;
+                    vm.layout3dError = err && err.message ? err.message : 'Unable to initialize 3D view.';
+                  });
+                });
+            }, 120);
+          } else {
+            Layout3DService.destroy();
+            MapService.destroyBlueprintMap();
+          }
+        };
+
+        vm.layoutReset3D = function () { Layout3DService.resetCamera(); };
+        vm.layoutToggleSpin3D = function () {
+          vm.layoutAutoSpin = !vm.layoutAutoSpin;
+          Layout3DService.setAutoRotate(vm.layoutAutoSpin);
+        };
+        vm.layoutAutoSpin = true;
+
         vm.openModal = function (prop) {
           if (!prop) return;
           // Always hide the small floating map preview box when opening the detail modal
@@ -935,6 +974,10 @@
           vm.showNotifPanel = false;
           vm.modalProp = prop;
           vm.modalTab = 'photo';
+          vm.modalLayoutView = 'photos';
+          vm.layout3dLoading = false;
+          vm.layout3dError = null;
+          vm.layoutAutoSpin = true;
           var gallery = Array.isArray(prop.gallery_urls) && prop.gallery_urls.length > 0
             ? prop.gallery_urls.slice()
             : [prop.primary_image_url];
@@ -994,8 +1037,11 @@
         vm.closeModal = function () {
           stopModalAutoSlide();
           MapService.destroyMiniMap();
+          MapService.destroyBlueprintMap();
+          Layout3DService.destroy();
           vm.modalProp = null;
           vm.modalLandmarks = [];
+          vm.modalLayoutView = 'photos';
           vm.syncBodyModalLock();
         };
 

@@ -70,6 +70,7 @@ const appFiles = [
   'src/services/catalog.service.js',
   'src/services/landmarks.service.js',
   'src/services/logger.service.js',
+  'src/services/layout3d.service.js',
   'src/services/three.service.js',
   'src/controllers/main.controller.js',
   'src/controllers/explore.controller.js',

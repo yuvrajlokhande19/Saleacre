@@ -51,12 +51,13 @@ describe('SaleAcre AngularJS Application Suite', function () {
     }));
   });
 
-  describe('CatalogService (400 Unique Vidarbha & Maharashtra Properties)', function () {
-    it('provides 400 unique listings with multi-image galleries and Wardha focus', inject(function (CatalogService) {
+  describe('CatalogService (400 Unique Vidarbha & Maharashtra Properties + 3 NA Layouts)', function () {
+    it('provides 403 unique listings with multi-image galleries, Wardha focus, and 3 rich NA Layouts', inject(function (CatalogService) {
       var list = CatalogService.getListings();
-      expect(list.length).toBe(400);
+      expect(list.length).toBe(403);
       var seen = {};
       var wardhaCount = 0;
+      var layoutCount = 0;
       list.forEach(function (p) {
         var key = (p.title + '|' + p.city).toLowerCase();
         expect(seen[key]).toBeUndefined();
@@ -64,8 +65,25 @@ describe('SaleAcre AngularJS Application Suite', function () {
         expect(Array.isArray(p.gallery_urls)).toBe(true);
         expect(p.gallery_urls.length).toBeGreaterThanOrEqual(2);
         if (p.city && p.city.toLowerCase().indexOf('wardha') !== -1) wardhaCount++;
+        if (p.is_layout) {
+          layoutCount++;
+          expect(p.layout_data && Array.isArray(p.layout_data.outerPoints)).toBe(true);
+          expect(p.layout_data.outerPoints.length).toBeGreaterThanOrEqual(3);
+          expect(Array.isArray(p.layout_data.zones)).toBe(true);
+          expect(p.layout_data.zones.length).toBeGreaterThanOrEqual(4);
+        }
       });
       expect(wardhaCount).toBeGreaterThanOrEqual(80);
+      expect(layoutCount).toBeGreaterThanOrEqual(3);
+    }));
+  });
+
+  describe('Layout3DService (On-demand 3D Layout Viewer)', function () {
+    it('exposes mount, destroy, setAutoRotate, and resetCamera APIs', inject(function (Layout3DService) {
+      expect(typeof Layout3DService.mount).toBe('function');
+      expect(typeof Layout3DService.destroy).toBe('function');
+      expect(typeof Layout3DService.setAutoRotate).toBe('function');
+      expect(typeof Layout3DService.resetCamera).toBe('function');
     }));
   });
 
@@ -274,6 +292,16 @@ describe('SaleAcre AngularJS Application Suite', function () {
       mainCtrl.profile = { role: 'admin' };
       mainCtrl.switchView('admin');
       expect(mainCtrl.activeView).toBe('admin');
+    });
+
+    it('sorts pending NA Layouts with urgent/high priority to the top of admin queue', function () {
+      var sorted = adminCtrl.sortedProperties([
+        { id: '1', status: 'approved', is_layout: false, review_priority: 'normal' },
+        { id: '2', status: 'pending', is_layout: false, review_priority: 'normal' },
+        { id: '3', status: 'pending', is_layout: true, review_priority: 'high' },
+        { id: '4', status: 'pending', is_layout: true, review_priority: 'urgent' }
+      ]);
+      expect(sorted.map(function (p) { return p.id; })).toEqual(['4', '3', '2', '1']);
     });
   });
 });

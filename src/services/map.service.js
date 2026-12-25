@@ -29,7 +29,12 @@
       var currentStyle = 'light_all';
       var pickerMap = null;
       var pickerTileLayer = null;
+      var pickerSatRoads = null;
+      var pickerSatLabels = null;
       var pickerMarker = null;
+      var pickerLayoutGroup = null;
+      var pickerClickHandler = null;
+      var blueprintMap = null;
 
       function buildTileUrl(style) {
         var s = style || 'light_all';
@@ -102,6 +107,160 @@
         } catch (e) { return {}; }
       }
 
+      this.setPickerBasemap = function (style) {
+        var L = $window.L;
+        if (!pickerMap || !L) return;
+        var s = style || 'voyager';
+        if (pickerTileLayer) pickerMap.removeLayer(pickerTileLayer);
+        if (pickerSatRoads) { pickerMap.removeLayer(pickerSatRoads); pickerSatRoads = null; }
+        if (pickerSatLabels) { pickerMap.removeLayer(pickerSatLabels); pickerSatLabels = null; }
+        pickerTileLayer = L.tileLayer(buildTileUrl(s), {
+          attribution: getTileAttribution(s),
+          maxZoom: 19,
+          minZoom: 3,
+          noWrap: true,
+          bounds: [[-85, -180], [85, 180]],
+          crossOrigin: s === 'satellite' ? false : 'anonymous'
+        }).addTo(pickerMap);
+        pickerTileLayer.bringToBack();
+        if (s === 'satellite') {
+          pickerSatRoads = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, minZoom: 3, noWrap: true, opacity: 0.9, pane: 'overlayPane' }
+          ).addTo(pickerMap);
+          pickerSatLabels = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, minZoom: 3, noWrap: true, pane: 'overlayPane' }
+          ).addTo(pickerMap);
+        }
+      };
+
+      this.setPickerClickHandler = function (fn) {
+        pickerClickHandler = typeof fn === 'function' ? fn : null;
+      };
+
+      this.renderPickerLayout = function (outerPoints, outerColor, zones, activePoints, activeColor, fit) {
+        var L = $window.L;
+        if (!pickerMap || !L) return;
+        if (!pickerLayoutGroup) {
+          pickerLayoutGroup = L.layerGroup().addTo(pickerMap);
+        }
+        pickerLayoutGroup.clearLayers();
+
+        var allPts = [];
+        if (Array.isArray(outerPoints) && outerPoints.length >= 3) {
+          var outerPoly = L.polygon(outerPoints, {
+            color: outerColor || '#1D1916',
+            weight: 2.5,
+            fillColor: outerColor || '#DDD4C3',
+            fillOpacity: 0.16,
+            dashArray: '6 4'
+          }).addTo(pickerLayoutGroup);
+          outerPoly.bindTooltip('<strong>Layout Outer Boundary</strong>', { sticky: true, className: 'saleacre-dot-tooltip' });
+          allPts = allPts.concat(outerPoints);
+        } else if (Array.isArray(outerPoints) && outerPoints.length >= 2) {
+          L.polyline(outerPoints, { color: outerColor || '#1D1916', weight: 2, dashArray: '4 4' }).addTo(pickerLayoutGroup);
+        }
+
+        (zones || []).forEach(function (z) {
+          if (!z || !Array.isArray(z.points) || z.points.length < 3) return;
+          var zp = L.polygon(z.points, {
+            color: z.color || '#B23C27',
+            weight: 2,
+            fillColor: z.color || '#B23C27',
+            fillOpacity: 0.42
+          }).addTo(pickerLayoutGroup);
+          zp.bindTooltip(
+            '<strong>' + escapeText(z.name || z.categoryLabel || z.category) + '</strong>' +
+            '<span class="saleacre-tip-meta">' + escapeText(z.categoryLabel || z.category || 'Zone') + '</span>',
+            { sticky: true, className: 'saleacre-dot-tooltip' }
+          );
+          allPts = allPts.concat(z.points);
+        });
+
+        // In-progress drawing dots & connecting line
+        if (Array.isArray(activePoints) && activePoints.length > 0) {
+          var c = activeColor || '#B23C27';
+          if (activePoints.length >= 3) {
+            L.polygon(activePoints, { color: c, weight: 2, fillColor: c, fillOpacity: 0.25, dashArray: '4 3' }).addTo(pickerLayoutGroup);
+          } else if (activePoints.length === 2) {
+            L.polyline(activePoints, { color: c, weight: 2.5, dashArray: '4 3' }).addTo(pickerLayoutGroup);
+          }
+          activePoints.forEach(function (pt, idx) {
+            var dotIcon = L.divIcon({
+              className: 'saleacre-dot-icon',
+              html: '<div style="width:20px;height:20px;border-radius:9999px;background:' + c + ';color:#fff;border:2px solid #fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.4)">' + (idx + 1) + '</div>',
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            });
+            L.marker(pt, { icon: dotIcon, interactive: false }).addTo(pickerLayoutGroup);
+          });
+        }
+
+        if (fit && allPts.length >= 3) {
+          pickerMap.fitBounds(L.latLngBounds(allPts).pad(0.28), { maxZoom: 18 });
+        }
+      };
+
+      this.destroyBlueprintMap = function () {
+        if (blueprintMap) {
+          try { blueprintMap.remove(); } catch (e) {}
+          blueprintMap = null;
+        }
+      };
+
+      this.initBlueprintMap = function (containerId, prop, layoutData, style) {
+        var L = $window.L;
+        if (!L || !prop) return;
+        this.destroyBlueprintMap();
+        var el = $window.document.getElementById(containerId);
+        if (!el) return;
+        var data = layoutData || {};
+        var outer = Array.isArray(data.outerPoints) ? data.outerPoints : [];
+        var zones = Array.isArray(data.zones) ? data.zones : [];
+
+        var center = [Number(prop.lat) || 20.7204, Number(prop.lng) || 78.5736];
+        blueprintMap = L.map(el, {
+          zoomControl: true,
+          attributionControl: false,
+          scrollWheelZoom: false,
+          preferCanvas: true
+        }).setView(center, 16);
+
+        var st = style || 'satellite';
+        L.tileLayer(buildTileUrl(st), { maxZoom: 19, noWrap: true, crossOrigin: st === 'satellite' ? false : 'anonymous' }).addTo(blueprintMap);
+        if (st === 'satellite') {
+          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.85 }).addTo(blueprintMap);
+          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(blueprintMap);
+        }
+
+        var boundsPts = [];
+        if (outer.length >= 3) {
+          L.polygon(outer, {
+            color: data.outerColor || '#1D1916',
+            weight: 3,
+            fillColor: '#F5F2EC',
+            fillOpacity: 0.14
+          }).addTo(blueprintMap).bindTooltip('<strong>' + escapeText(prop.title) + ' Boundary</strong>', { sticky: true, className: 'saleacre-dot-tooltip' });
+          boundsPts = boundsPts.concat(outer);
+        }
+        zones.forEach(function (z) {
+          if (!z || !Array.isArray(z.points) || z.points.length < 3) return;
+          var poly = L.polygon(z.points, {
+            color: '#FFFFFF',
+            weight: 1.5,
+            fillColor: z.color || '#B23C27',
+            fillOpacity: 0.65
+          }).addTo(blueprintMap);
+          poly.bindTooltip('<strong>' + escapeText(z.name || z.categoryLabel || z.category) + '</strong>', { sticky: true, className: 'saleacre-dot-tooltip' });
+          boundsPts = boundsPts.concat(z.points);
+        });
+        if (boundsPts.length >= 2) {
+          blueprintMap.fitBounds(L.latLngBounds(boundsPts).pad(0.24), { maxZoom: 18 });
+        }
+        $window.setTimeout(function () { if (blueprintMap) blueprintMap.invalidateSize(); }, 180);
+      };
+
       function renderLayoutSquares(L) {
         if (!mainMap || !L) return;
         layoutLayers.forEach(function (ly) { mainMap.removeLayer(ly); });
@@ -112,8 +271,51 @@
         var props = lastProperties || [];
 
         props.forEach(function (prop) {
+          var ldata = prop.layout_data || null;
           var custom = savedLayouts[prop.id] || prop.layout_bounds;
-          // Show custom lister-drawn layouts from zoom 11+, and all plot/farm squares from zoom 13+
+
+          // 1. Render full multi-zone NA Layout polygons (outer boundary + parks/roads/plots/amenities)
+          if (ldata && Array.isArray(ldata.outerPoints) && ldata.outerPoints.length >= 3 && zoom >= 11) {
+            var oPoly = L.polygon(ldata.outerPoints, {
+              color: ldata.outerColor || '#1D1916',
+              weight: 2.5,
+              fillColor: ldata.outerColor || '#E8E0D2',
+              fillOpacity: 0.18
+            }).addTo(mainMap);
+            oPoly.bindTooltip(
+              '<strong>' + escapeText(prop.title) + '</strong>' +
+              '<span class="saleacre-tip-meta">NA Layout · ' + escapeText((ldata.totalPlots || 0) + ' Plots') + '</span>',
+              { sticky: true, className: 'saleacre-dot-tooltip' }
+            );
+            oPoly.on('click', function () {
+              if (typeof lastOnSelect === 'function') lastOnSelect(prop);
+            });
+            layoutLayers.push(oPoly);
+
+            if (zoom >= 12 && Array.isArray(ldata.zones)) {
+              ldata.zones.forEach(function (z) {
+                if (!z || !Array.isArray(z.points) || z.points.length < 3) return;
+                var zPoly = L.polygon(z.points, {
+                  color: '#FFFFFF',
+                  weight: 1.2,
+                  fillColor: z.color || '#B23C27',
+                  fillOpacity: 0.58
+                }).addTo(mainMap);
+                zPoly.bindTooltip(
+                  '<strong>' + escapeText(z.name || z.categoryLabel || z.category) + '</strong>' +
+                  '<span class="saleacre-tip-meta">' + escapeText(prop.title) + '</span>',
+                  { sticky: true, className: 'saleacre-dot-tooltip' }
+                );
+                zPoly.on('click', function () {
+                  if (typeof lastOnSelect === 'function') lastOnSelect(prop);
+                });
+                layoutLayers.push(zPoly);
+              });
+            }
+            return;
+          }
+
+          // 2. Render simple colored plot/farm boundary square
           var shouldShow = !!custom || (zoom >= 13 && (prop.typology === 'commercial' || prop.typology === 'estate'));
           if (!shouldShow) return;
 
@@ -125,7 +327,6 @@
           var lengthFt = (custom && custom.lengthFt) || prop.length_ft || (prop.typology === 'estate' ? 320 : 80);
           var color = (custom && custom.color) || TYPOLOGY_COLORS[prop.typology] || '#B23C27';
 
-          // Visual minimum padding so layout squares stay clickable & legible on mid-zoom
           var scaleBoost = zoom <= 12 ? 3.2 : (zoom <= 13 ? 1.8 : 1.0);
           var off = feetToLatLngOffsets(lat, widthFt * scaleBoost, lengthFt * scaleBoost);
           var rectBounds = [
@@ -523,6 +724,10 @@
         pickerMarker = L.marker(startCoords, { icon: pinIcon, draggable: true }).addTo(pickerMap);
 
         pickerMap.on('click', function (e) {
+          if (pickerClickHandler) {
+            var handled = pickerClickHandler(e.latlng.lat, e.latlng.lng);
+            if (handled) return;
+          }
           pickerMarker.setLatLng(e.latlng);
           if (typeof onCoordsChange === 'function') onCoordsChange(e.latlng.lat, e.latlng.lng);
         });

@@ -236,16 +236,174 @@
 
   var CATALOG_400 = buildCatalog400();
 
+  // Add 3 richly mapped Wardha NA Plotted Layouts with Parks, Roads, Plot Blocks & Amenities
+  var SAMPLE_LAYOUTS = [
+    {
+      id: 'sa-layout-sawangi-01',
+      title: 'Sawangi Green Meadows NA Layout',
+      title_mr: 'सावंगी ग्रीन मीडोज एनए लेआउट',
+      typology: 'commercial',
+      is_layout: true,
+      review_priority: 'high',
+      price_cr: 0.28,
+      acres: 3.4,
+      sqft: 1500,
+      length_ft: 50,
+      width_ft: 30,
+      beds: 0,
+      baths: 0,
+      location_name: 'Paloti Road, Near Meghe Hospital, Sawangi',
+      location_name_mr: 'पलोटी रोड, मेघे हॉस्पिटल जवळ, सावंगी',
+      city: 'Wardha',
+      lat: 20.7228,
+      lng: 78.5758,
+      facade_pigment: '#B23C27',
+      lister_name: 'Deshmukh Developers',
+      lister_role: 'RERA Layout Developer',
+      lister_phone: '+91 98220 55100',
+      description: 'RL/NA sanctioned 28-plot residential layout near Meghe Hospital, Sawangi Meghe. Features 30 ft cement roads, landscaped park, underground drainage, overhead water tank, and gated entry.',
+      description_mr: 'सावंगी मेघे येथे २८ प्लॉट्सचा मंजूर एनए लेआउट. ३० फूट सिमेंट रस्ते, बाग, पाण्याची टाकी आणि गेटेड एंट्रीसह.',
+      primary_image_url: 'assets/properties/estate_wardha.webp',
+      gallery_urls: ['assets/properties/estate_wardha.webp', 'assets/properties/commercial_nashik.webp', 'assets/properties/retreat_lonavala.webp'],
+      status: 'approved',
+      is_featured: true,
+      is_seed: true,
+      layout_data: {
+        totalPlots: 28,
+        availablePlots: 11,
+        roadWidthFt: 30,
+        reraNo: 'P50400048219',
+        rateSqft: 1850,
+        outerColor: '#1D1916',
+        amenities: ['Cement Roads', 'Park / Garden', 'Underground Drainage', 'Water Tank', 'Street Lights', 'Compound Wall & Gate'],
+        outerPoints: [
+          [20.7219, 78.5746], [20.7219, 78.5770], [20.7238, 78.5770], [20.7238, 78.5746]
+        ],
+        zones: [
+          { id: 'z1', name: '30 ft Main Cement Road', category: 'road', categoryLabel: 'Road', color: '#3F4448', points: [[20.7227, 78.5746], [20.7227, 78.5770], [20.72295, 78.5770], [20.72295, 78.5746]] },
+          { id: 'z2', name: 'Central Green Park', category: 'park', categoryLabel: 'Park / Garden', color: '#4E7A45', points: [[20.7230, 78.5754], [20.7230, 78.5762], [20.72365, 78.5762], [20.72365, 78.5754]] },
+          { id: 'z3', name: 'Block A Plots (1–12)', category: 'plot', categoryLabel: 'Plot Block', color: '#B23C27', points: [[20.7220, 78.5747], [20.7220, 78.5768], [20.72262, 78.5768], [20.72262, 78.5747]] },
+          { id: 'z4', name: 'Block B Plots (13–20)', category: 'plot', categoryLabel: 'Plot Block', color: '#8A4A32', points: [[20.7230, 78.5747], [20.7230, 78.5753], [20.72365, 78.5753], [20.72365, 78.5747]] },
+          { id: 'z5', name: 'Block C Plots (21–28)', category: 'plot', categoryLabel: 'Plot Block', color: '#B23C27', points: [[20.7230, 78.5763], [20.7230, 78.57685], [20.72365, 78.57685], [20.72365, 78.5763]] },
+          { id: 'z6', name: 'Clubhouse & Office', category: 'clubhouse', categoryLabel: 'Clubhouse', color: '#0F3957', points: [[20.72205, 78.5764], [20.72205, 78.5769], [20.72235, 78.5769], [20.72235, 78.5764]] },
+          { id: 'z7', name: 'Overhead Water Tank', category: 'water_tank', categoryLabel: 'Water Tank', color: '#2B6CB0', points: [[20.72345, 78.5766], [20.72345, 78.5769], [20.72372, 78.5769], [20.72372, 78.5766]] }
+        ]
+      }
+    },
+    {
+      id: 'sa-layout-sewagram-02',
+      title: 'Sewagram Residency NA Layout',
+      title_mr: 'सेवाग्राम रेसिडेन्सी एनए लेआउट',
+      typology: 'commercial',
+      is_layout: true,
+      review_priority: 'high',
+      price_cr: 0.22,
+      acres: 2.8,
+      sqft: 1400,
+      length_ft: 40,
+      width_ft: 35,
+      beds: 0,
+      baths: 0,
+      location_name: 'Sewagram–Seloo Road, Wardha',
+      location_name_mr: 'सेवाग्राम-सेलू रोड, वर्धा',
+      city: 'Wardha',
+      lat: 20.7422,
+      lng: 78.6618,
+      facade_pigment: '#56634C',
+      lister_name: 'Vidarbha Landmarks',
+      lister_role: 'RERA Layout Developer',
+      lister_phone: '+91 94221 88770',
+      description: 'Peaceful 20-plot NA sanctioned layout near Sewagram Ashram with wide internal tar roads, temple zone, children play park, and electric transformer.',
+      description_mr: 'सेवाग्राम आश्रमाजवळ २० प्लॉट्सचा शांत एनए लेआउट. मंदिर, बालोद्यान आणि विजेसह.',
+      primary_image_url: 'assets/properties/retreat_lonavala.webp',
+      gallery_urls: ['assets/properties/retreat_lonavala.webp', 'assets/properties/estate_wardha.webp'],
+      status: 'approved',
+      is_featured: true,
+      is_seed: true,
+      layout_data: {
+        totalPlots: 20,
+        availablePlots: 8,
+        roadWidthFt: 28,
+        reraNo: 'P50400051004',
+        rateSqft: 1480,
+        outerColor: '#56634C',
+        amenities: ['Cement Roads', 'Park / Garden', 'Temple', 'Street Lights', 'Compound Wall & Gate'],
+        outerPoints: [
+          [20.7414, 78.6608], [20.7414, 78.6628], [20.7430, 78.6628], [20.7430, 78.6608]
+        ],
+        zones: [
+          { id: 's1', name: 'Main Spine Road (28 ft)', category: 'road', categoryLabel: 'Road', color: '#45484C', points: [[20.7414, 78.66168], [20.7414, 78.66192], [20.7430, 78.66192], [20.7430, 78.66168]] },
+          { id: 's2', name: 'West Residential Plots', category: 'plot', categoryLabel: 'Plot Block', color: '#C87D32', points: [[20.7415, 78.6609], [20.7415, 78.6616], [20.7429, 78.6616], [20.7429, 78.6609]] },
+          { id: 's3', name: 'Children Park & Yoga Lawn', category: 'park', categoryLabel: 'Park / Garden', color: '#56634C', points: [[20.7420, 78.6620], [20.7420, 78.6627], [20.7425, 78.6627], [20.7425, 78.6620]] },
+          { id: 's4', name: 'East Plot Block', category: 'plot', categoryLabel: 'Plot Block', color: '#B23C27', points: [[20.7415, 78.6620], [20.7415, 78.6627], [20.74195, 78.6627], [20.74195, 78.6620]] },
+          { id: 's5', name: 'Ganesh Temple Zone', category: 'temple', categoryLabel: 'Temple', color: '#D97706', points: [[20.74255, 78.66205], [20.74255, 78.6625], [20.7429, 78.6625], [20.7429, 78.66205]] }
+        ]
+      }
+    },
+    {
+      id: 'sa-layout-hinganghat-03',
+      title: 'NH-44 Highway Town Plots Layout',
+      title_mr: 'एनएच-४४ हायवे टाऊन प्लॉट्स लेआउट',
+      typology: 'commercial',
+      is_layout: true,
+      review_priority: 'normal',
+      price_cr: 0.19,
+      acres: 4.1,
+      sqft: 1600,
+      length_ft: 40,
+      width_ft: 40,
+      beds: 0,
+      baths: 0,
+      location_name: 'NH-44 Bypass, Hinganghat, Wardha',
+      location_name_mr: 'एनएच-४४ बायपास, हिंगणघाट, वर्धा',
+      city: 'Hinganghat, Wardha',
+      lat: 20.5588,
+      lng: 78.8442,
+      facade_pigment: '#8A4A32',
+      lister_name: 'Wankhede Infra',
+      lister_role: 'RERA Layout Developer',
+      lister_phone: '+91 98234 51092',
+      description: 'Highway-facing mixed commercial & residential layout on NH-44 Hinganghat bypass. Front shop strip plus peaceful residential plots behind with wide turning roads.',
+      description_mr: 'हिंगणघाट बायपासवर व्यावसायिक व निवासी प्लॉट्सचा हायवे लेआउट.',
+      primary_image_url: 'assets/properties/commercial_nashik.webp',
+      gallery_urls: ['assets/properties/commercial_nashik.webp', 'assets/properties/estate_wardha.webp'],
+      status: 'approved',
+      is_featured: true,
+      is_seed: true,
+      layout_data: {
+        totalPlots: 36,
+        availablePlots: 19,
+        roadWidthFt: 40,
+        reraNo: 'P50400053118',
+        rateSqft: 1180,
+        outerColor: '#8A4A32',
+        amenities: ['Cement Roads', 'Commercial Frontage', 'Park / Garden', 'Underground Drainage', 'Water Tank', 'Entry Gate'],
+        outerPoints: [
+          [20.5579, 78.8430], [20.5579, 78.8454], [20.5597, 78.8454], [20.5597, 78.8430]
+        ],
+        zones: [
+          { id: 'h1', name: 'Highway Commercial Shops', category: 'commercial', categoryLabel: 'Commercial', color: '#0F3957', points: [[20.5580, 78.8431], [20.5580, 78.8453], [20.55835, 78.8453], [20.55835, 78.8431]] },
+          { id: 'h2', name: '40 ft Approach Road', category: 'road', categoryLabel: 'Road', color: '#3F4448', points: [[20.5584, 78.8431], [20.5584, 78.8453], [20.55865, 78.8453], [20.55865, 78.8431]] },
+          { id: 'h3', name: 'Central Green Amenity', category: 'park', categoryLabel: 'Park / Garden', color: '#4E7A45', points: [[20.55875, 78.8439], [20.55875, 78.8445], [20.55955, 78.8445], [20.55955, 78.8439]] },
+          { id: 'h4', name: 'Residential Plots West', category: 'plot', categoryLabel: 'Plot Block', color: '#8A4A32', points: [[20.55875, 78.8431], [20.55875, 78.84385], [20.55955, 78.84385], [20.55955, 78.8431]] },
+          { id: 'h5', name: 'Residential Plots East', category: 'plot', categoryLabel: 'Plot Block', color: '#B23C27', points: [[20.55875, 78.84455], [20.55875, 78.8453], [20.55955, 78.8453], [20.55955, 78.84455]] }
+        ]
+      }
+    }
+  ];
+
+  var ALL_LISTINGS = SAMPLE_LAYOUTS.concat(CATALOG_400);
+
   global.SaleAcreCatalog = {
-    getListings: function () { return CATALOG_400; },
-    count: function () { return CATALOG_400.length; }
+    getListings: function () { return ALL_LISTINGS; },
+    count: function () { return ALL_LISTINGS.length; }
   };
 
   if (typeof angular !== 'undefined') {
     angular.module('saleacre.catalog', [])
       .service('CatalogService', [function () {
-        this.getListings = function () { return CATALOG_400; };
-        this.count = function () { return CATALOG_400.length; };
+        this.getListings = function () { return ALL_LISTINGS; };
+        this.count = function () { return ALL_LISTINGS.length; };
       }]);
   }
 })(typeof window !== 'undefined' ? window : globalThis);

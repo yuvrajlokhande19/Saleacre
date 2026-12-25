@@ -2,7 +2,7 @@
   'use strict';
 
   angular.module('saleacre.controllers')
-    .controller('AdminCtrl', ['$scope', '$window', '$timeout', 'SupabaseService', 'PropertyService', function ($scope, $window, $timeout, SupabaseService, PropertyService) {
+    .controller('AdminCtrl', ['$scope', '$window', '$timeout', 'SupabaseService', 'PropertyService', 'MapService', 'Layout3DService', function ($scope, $window, $timeout, SupabaseService, PropertyService, MapService, Layout3DService) {
       var vm = this;
       var charts = {};
 
@@ -18,11 +18,59 @@
         template: 'approved'
       };
 
+      vm.inspectView = 'photo'; // 'photo' | 'blueprint' | '3d'
+
       vm.openInspect = function (prop) {
         vm.inspectProp = prop;
+        vm.inspectView = 'photo';
+      };
+      vm.setInspectView = function (v) {
+        vm.inspectView = v;
+        if (v === 'blueprint' && vm.inspectProp) {
+          Layout3DService.destroy();
+          $timeout(function () {
+            MapService.initBlueprintMap('admin-inspect-blueprint', vm.inspectProp, vm.inspectProp.layout_data, 'satellite');
+          }, 140);
+        } else if (v === '3d' && vm.inspectProp) {
+          MapService.destroyBlueprintMap();
+          $timeout(function () {
+            Layout3DService.mount('admin-inspect-3d', vm.inspectProp.layout_data, vm.inspectProp);
+          }, 140);
+        } else {
+          Layout3DService.destroy();
+          MapService.destroyBlueprintMap();
+        }
       };
       vm.closeInspect = function () {
+        MapService.destroyBlueprintMap();
+        Layout3DService.destroy();
         vm.inspectProp = null;
+      };
+      vm.setReviewPriority = function (prop, priority) {
+        var main = getMainCtrl();
+        vm.busyId = prop.id;
+        PropertyService.moderateProperty(prop.id, { review_priority: priority })
+          .then(function (updated) {
+            vm.busyId = null;
+            prop.review_priority = updated.review_priority;
+            if (main) main.notify('Priority updated to ' + priority.toUpperCase() + '.', 'success');
+          })
+          .catch(function (err) {
+            vm.busyId = null;
+            if (main) main.notify(err && err.message ? err.message : 'Priority update failed.', 'error');
+          });
+      };
+      vm.sortedProperties = function (list) {
+        var rankStatus = { pending: 3, approved: 2, rejected: 1, sold: 0 };
+        var rankPrio = { urgent: 3, high: 2, normal: 1 };
+        return (list || []).slice().sort(function (a, b) {
+          var sd = (rankStatus[b.status] || 0) - (rankStatus[a.status] || 0);
+          if (sd !== 0) return sd;
+          var lb = b.is_layout ? 1 : 0;
+          var la = a.is_layout ? 1 : 0;
+          if (lb !== la) return lb - la;
+          return (rankPrio[b.review_priority] || 1) - (rankPrio[a.review_priority] || 1);
+        });
       };
 
       vm.listerListingCount = function (prop) {

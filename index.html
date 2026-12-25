@@ -759,6 +759,9 @@
             <button type="button" ng-click="exp.setCategory('all')"
               ng-class="exp.activeCategory === 'all' ? 'bg-[#1D1916] text-white' : 'bg-white text-[#1D1916] border border-[#1D1916]/15 hover:bg-[#EBE6DC]'"
               class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold shrink-0 transition">{{ 'filter.all' | t }}</button>
+            <button type="button" ng-click="exp.setCategory('layout')"
+              ng-class="exp.activeCategory === 'layout' ? 'bg-[#B23C27] text-white' : 'bg-white text-[#1D1916] border border-[#B23C27]/40 hover:bg-[#EBE6DC]'"
+              class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold shrink-0 transition">NA Layout</button>
             <button type="button" ng-click="exp.setCategory('commercial')"
               ng-class="exp.activeCategory === 'commercial' ? 'bg-[#8A4A32] text-white' : 'bg-white text-[#1D1916] border border-[#1D1916]/15 hover:bg-[#EBE6DC]'"
               class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold shrink-0 transition">{{ 'filter.commercial' | t }}</button>
@@ -821,8 +824,11 @@
             class="sa-card flex flex-col cursor-pointer anim-fade-up">
             <div class="relative aspect-[16/10] overflow-hidden bg-[#EBE6DC]">
               <img ng-src="{{ p.primary_image_url }}" alt="{{ main.localize(p, 'title') }}" class="sa-card-img w-full h-full object-cover" loading="lazy" decoding="async" />
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#1D1916]/85 text-white font-mono text-[10px] uppercase tracking-wider">
+              <span ng-if="!p.is_layout" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#1D1916]/85 text-white font-mono text-[10px] uppercase tracking-wider">
                 {{ main.categoryLabel(p.typology) }}
+              </span>
+              <span ng-if="p.is_layout" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#B23C27] text-white font-mono text-[10px] uppercase tracking-wider shadow">
+                NA Layout · {{ p.layout_data.totalPlots || 0 }} Plots
               </span>
               <button type="button" ng-click="main.toggleSave(p, $event)" aria-label="Save property"
                 class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 text-[#1D1916] flex items-center justify-center shadow hover:scale-105 transition">
@@ -1135,8 +1141,9 @@
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Category *</label>
-              <select ng-model="sell.form.typology" class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm">
+              <select ng-model="sell.categoryChoice" ng-change="sell.onCategoryChoiceChange()" class="w-full px-4 py-2.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] text-sm font-medium">
                 <option value="commercial">Plot</option>
+                <option value="layout">NA Layout (Plotted Colony · Priority Review)</option>
                 <option value="villa">Home</option>
                 <option value="tower">Flat</option>
                 <option value="estate">Farm</option>
@@ -1169,15 +1176,143 @@
             </div>
           </div>
 
+          <!-- DEDICATED NA LAYOUT FORM (Appears when Category = NA Layout) -->
+          <div ng-if="sell.categoryChoice === 'layout'" class="p-4 sm:p-5 rounded-2xl bg-[#F5F2EC] border-2 border-[#B23C27]/35 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="inline-block font-mono text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-[#B23C27] text-white font-semibold">High Priority Admin Review</span>
+                <h2 class="font-display text-2xl font-black uppercase mt-1 leading-none">NA Layout &amp; Amenities Details</h2>
+              </div>
+              <span class="font-mono text-[11px] text-[#5C544D]">Map zones &amp; 3D preview enabled</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold mb-1">Total Plots</label>
+                <input type="number" min="1" max="5000" ng-model="sell.layout.totalPlots" class="w-full px-3 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Available Plots</label>
+                <input type="number" min="0" max="5000" ng-model="sell.layout.availablePlots" class="w-full px-3 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Road Width (ft)</label>
+                <input type="number" min="12" max="150" ng-model="sell.layout.roadWidthFt" class="w-full px-3 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Rate / Sq.Ft (₹)</label>
+                <input type="number" min="100" ng-model="sell.layout.rateSqft" class="w-full px-3 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold mb-1">NA Order / MahaRERA No.</label>
+                <input type="text" ng-model="sell.layout.reraNo" placeholder="e.g. P50400048219" class="w-full px-3 py-2 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916] font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Outer Boundary Color</label>
+                <div class="flex items-center gap-2">
+                  <input type="color" ng-model="sell.layout.outerColor" ng-change="sell.syncLayoutOnMap(false)" class="w-10 h-9 rounded cursor-pointer border border-[#1D1916]/20" />
+                  <span class="font-mono text-[11px] text-[#5C544D]">{{ sell.layout.outerColor }}</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-2">Layout Facilities &amp; Amenities</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <label ng-repeat="am in sell.layoutAmenitiesList" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#1D1916]/10 cursor-pointer">
+                  <input type="checkbox" ng-model="sell.selectedAmenities[am]" class="accent-[#B23C27]" />
+                  <span class="truncate">{{ am }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold mb-1.5">{{ 'sell.mapPickerTitle' | t }}</label>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="block text-xs font-semibold">{{ sell.categoryChoice === 'layout' ? 'Interactive Layout Map Studio (Click Dots to Draw!)' : ('sell.mapPickerTitle' | t) }}</label>
+              <div ng-if="sell.categoryChoice === 'layout'" class="inline-flex rounded-full bg-[#EBE6DC] p-0.5 text-[11px] font-semibold">
+                <button type="button" ng-click="sell.setPickerBasemap('light_all')" ng-class="sell.pickerBasemap === 'light_all' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full">Clean</button>
+                <button type="button" ng-click="sell.setPickerBasemap('voyager')" ng-class="sell.pickerBasemap === 'voyager' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full">Street</button>
+                <button type="button" ng-click="sell.setPickerBasemap('satellite')" ng-class="sell.pickerBasemap === 'satellite' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-2.5 py-1 rounded-full">Satellite</button>
+              </div>
+            </div>
+
+            <!-- Drawing Mode Toolbar (NA Layout Mode) -->
+            <div ng-if="sell.categoryChoice === 'layout'" class="flex flex-wrap items-center gap-1.5 mb-2 text-xs">
+              <button type="button" ng-click="sell.setDrawMode('pin')" ng-class="sell.drawMode === 'pin' ? 'bg-[#1D1916] text-white' : 'bg-white border border-[#1D1916]/20'" class="px-3 py-1.5 rounded-full font-semibold">1. Set Pin</button>
+              <button type="button" ng-click="sell.setDrawMode('draw_outer')" ng-class="sell.drawMode === 'draw_outer' ? 'bg-[#B23C27] text-white' : 'bg-white border border-[#1D1916]/20'" class="px-3 py-1.5 rounded-full font-semibold">2. Outer Dots ({{ sell.layout.outerPoints.length }})</button>
+              <button type="button" ng-click="sell.setDrawMode('draw_zone')" ng-class="sell.drawMode === 'draw_zone' ? 'bg-[#56634C] text-white' : 'bg-white border border-[#1D1916]/20'" class="px-3 py-1.5 rounded-full font-semibold">3. Draw Road / Park / Zone</button>
+              <button type="button" ng-click="sell.generateSquareOuter()" class="px-3 py-1.5 rounded-full bg-[#EBE6DC] text-[#1D1916] font-semibold">Auto Square</button>
+              <button type="button" ng-if="sell.drawMode !== 'pin'" ng-click="sell.undoLastDot()" class="px-2.5 py-1.5 rounded-full bg-white border border-[#1D1916]/20">Undo Dot</button>
+              <button type="button" ng-if="sell.drawMode !== 'pin'" ng-click="sell.clearActiveDots()" class="px-2.5 py-1.5 rounded-full bg-white border border-red-300 text-red-700">Clear</button>
+            </div>
+
             <div class="sa-map-shell rounded-2xl overflow-hidden border border-[#1D1916]/15">
-              <div id="sell-picker-map" class="w-full h-64"></div>
+              <div id="sell-picker-map" class="w-full" ng-style="{'height': sell.categoryChoice === 'layout' ? '340px' : '256px'}"></div>
             </div>
             <div class="text-[11px] font-mono text-[#5C544D] mt-1">Pin: {{ sell.form.lat }}, {{ sell.form.lng }}</div>
 
-            <!-- Simple Colored Plot / Layout Boundary Square Builder -->
-            <div class="mt-3 p-4 rounded-2xl bg-[#F5F2EC] border border-[#1D1916]/12 space-y-3">
+            <!-- Zone / Amenity Category + Custom Color Controls (NA Layout Mode) -->
+            <div ng-if="sell.categoryChoice === 'layout'" class="mt-3 p-4 rounded-2xl bg-[#F5F2EC] border border-[#1D1916]/12 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div>
+                  <label class="block font-semibold mb-1">Zone Type</label>
+                  <select ng-model="sell.activeZone.category" ng-change="sell.onZoneCategoryChange()" class="w-full px-3 py-1.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916]">
+                    <option ng-repeat="zc in sell.zoneCategories" value="{{ zc.id }}">{{ zc.label }}</option>
+                  </select>
+                </div>
+                <div ng-if="sell.activeZone.category === 'custom'">
+                  <label class="block font-semibold mb-1">Custom Category Name</label>
+                  <input type="text" ng-model="sell.activeZone.customLabel" placeholder="e.g. School / Jogging Track" class="w-full px-3 py-1.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916]" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Zone Label on Map</label>
+                  <input type="text" ng-model="sell.activeZone.name" placeholder="e.g. 30 ft Main Road" class="w-full px-3 py-1.5 rounded-xl border border-[#1D1916]/15 bg-white text-[#1D1916]" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[10px] uppercase text-[#5C544D] mr-1">Color:</span>
+                  <button type="button" ng-repeat="col in sell.layoutColors"
+                    ng-click="sell.activeZone.color = col.hex; sell.syncLayoutOnMap(false)"
+                    ng-style="{'background-color': col.hex}"
+                    ng-class="sell.activeZone.color === col.hex ? 'ring-2 ring-offset-2 ring-[#1D1916] scale-110' : 'opacity-80'"
+                    aria-label="{{ col.name }}"
+                    class="w-6 h-6 rounded-md transition"></button>
+                  <input type="color" ng-model="sell.activeZone.color" ng-change="sell.syncLayoutOnMap(false)" title="Custom Color" class="w-7 h-6 rounded cursor-pointer border border-[#1D1916]/20" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" ng-click="sell.setDrawMode('draw_zone'); sell.saveActiveZone()" class="sa-btn-brick px-4 py-1.5 text-xs font-semibold">
+                    Save Zone ({{ sell.activeZone.points.length }} dots)
+                  </button>
+                  <button type="button" ng-click="sell.toggleSell3DPreview()" class="px-3.5 py-1.5 rounded-full bg-[#1D1916] text-white text-xs font-semibold">
+                    {{ sell.showSell3DPreview ? 'Hide 3D' : 'Preview 3D Layout' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live 3D Layout Preview inside Sell -->
+              <div ng-if="sell.showSell3DPreview" class="rounded-xl overflow-hidden border border-[#1D1916]/15 bg-[#F5F2EC]">
+                <div id="sell-layout-3d-mount" class="w-full h-64 flex items-center justify-center text-xs text-[#5C544D]">Loading 3D Layout Preview...</div>
+              </div>
+
+              <!-- Added Zones List -->
+              <div ng-if="sell.layout.zones.length > 0" class="space-y-1.5 pt-2 border-t border-[#1D1916]/10">
+                <div class="font-mono text-[10px] uppercase text-[#5C544D]">Saved Zones &amp; Amenities ({{ sell.layout.zones.length }})</div>
+                <div class="flex flex-wrap gap-2">
+                  <div ng-repeat="z in sell.layout.zones track by z.id" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#1D1916]/15 text-xs">
+                    <span class="w-3 h-3 rounded-sm inline-block shrink-0" ng-style="{'background-color': z.color}"></span>
+                    <span class="font-semibold">{{ z.name }}</span>
+                    <span class="text-[#5C544D] text-[10px]">({{ z.categoryLabel }})</span>
+                    <button type="button" ng-click="sell.removeZone($index)" aria-label="Remove zone" class="text-red-700 font-bold ml-1">×</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simple Colored Plot / Layout Boundary Square Builder (Non-layout categories) -->
+            <div ng-if="sell.categoryChoice !== 'layout'" class="mt-3 p-4 rounded-2xl bg-[#F5F2EC] border border-[#1D1916]/12 space-y-3">
               <label class="flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer">
                 <span>Add Colored Layout Square on Map</span>
                 <input type="checkbox" ng-model="sell.layout.enabled" ng-change="sell.updateLayoutPreview()" class="accent-[#B23C27] w-4 h-4" />
@@ -1521,6 +1656,51 @@
           </div>
         </div>
 
+        <!-- Layout View Switcher (ONLY shown on NA Layout listings!) -->
+        <div ng-if="main.modalProp.is_layout" class="p-4 rounded-xl bg-[#F5F2EC] border border-[#1D1916]/12 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block font-mono text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-[#B23C27] text-white font-semibold">NA Layout Blueprint</span>
+              <span class="text-xs font-semibold ml-2" ng-if="main.modalProp.layout_data.totalPlots">
+                {{ main.modalProp.layout_data.availablePlots }}/{{ main.modalProp.layout_data.totalPlots }} Plots Open · {{ main.modalProp.layout_data.roadWidthFt }} ft Rd
+              </span>
+            </div>
+            <div class="inline-flex rounded-full bg-white border border-[#1D1916]/15 p-0.5 text-xs font-semibold">
+              <button type="button" ng-click="main.setModalLayoutView('photos')" ng-class="main.modalLayoutView === 'photos' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full">Photos</button>
+              <button type="button" ng-click="main.setModalLayoutView('blueprint')" ng-class="main.modalLayoutView === 'blueprint' ? 'bg-[#1D1916] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full">2D Layout Map</button>
+              <button type="button" ng-click="main.setModalLayoutView('3d')" ng-class="main.modalLayoutView === '3d' ? 'bg-[#B23C27] text-white' : 'text-[#1D1916]'" class="px-3 py-1 rounded-full">3D Layout</button>
+            </div>
+          </div>
+
+          <div ng-if="main.modalLayoutView === 'blueprint'" class="sa-map-shell rounded-xl overflow-hidden border border-[#1D1916]/15">
+            <div id="modal-layout-blueprint" class="w-full h-72"></div>
+          </div>
+
+          <div ng-if="main.modalLayoutView === '3d'" class="relative rounded-xl overflow-hidden border border-[#1D1916]/15 bg-[#F5F2EC]">
+            <div id="modal-layout-3d" class="w-full h-72 flex items-center justify-center text-xs text-[#5C544D]">
+              {{ main.layout3dLoading ? 'Loading 3D Layout Engine...' : (main.layout3dError || '') }}
+            </div>
+            <div class="absolute bottom-2 right-2 flex gap-1.5">
+              <button type="button" ng-click="main.layoutToggleSpin3D()" class="px-2.5 py-1 rounded-full bg-[#1D1916]/85 text-white text-[10px] font-semibold">{{ main.layoutAutoSpin ? 'Pause' : 'Spin' }}</button>
+              <button type="button" ng-click="main.layoutReset3D()" class="px-2.5 py-1 rounded-full bg-[#1D1916]/85 text-white text-[10px] font-semibold">Reset</button>
+            </div>
+          </div>
+
+          <!-- Colored Zone Legend -->
+          <div ng-if="main.modalProp.layout_data.zones.length > 0" class="flex flex-wrap gap-2 text-[11px]">
+            <span ng-repeat="z in main.modalProp.layout_data.zones track by z.id" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#1D1916]/10">
+              <i class="w-2.5 h-2.5 rounded-sm inline-block" ng-style="{'background-color': z.color}"></i>
+              <strong>{{ z.name }}</strong>
+            </span>
+          </div>
+
+          <!-- Amenities Chips -->
+          <div ng-if="main.modalProp.layout_data.amenities.length > 0" class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+            <span ng-repeat="am in main.modalProp.layout_data.amenities" class="px-2.5 py-1 rounded-full bg-[#56634C]/15 text-[#1D1916]">✓ {{ am }}</span>
+            <span ng-if="main.modalProp.layout_data.reraNo" class="px-2.5 py-1 rounded-full bg-[#1D1916] text-white font-mono">RERA: {{ main.modalProp.layout_data.reraNo }}</span>
+          </div>
+        </div>
+
         <!-- Simple 2D Dimension Box Diagram -->
         <div class="p-4 rounded-xl bg-[#F5F2EC] dark:bg-[#2A2520] border border-[#1D1916]/10 flex flex-col sm:flex-row sm:items-center gap-5">
           <div class="flex items-center gap-3 shrink-0">
@@ -1766,24 +1946,25 @@
   <script src="src/services/validation.service.js?v=3.1.0"></script>
   <script src="src/services/cache.service.js?v=3.1.0"></script>
   <script src="src/services/supabase.service.js?v=3.1.2"></script>
-  <script src="src/services/property.service.js?v=3.1.0"></script>
-  <script src="src/services/map.service.js?v=3.3.0"></script>
+  <script src="src/services/property.service.js?v=3.4.0"></script>
+  <script src="src/services/map.service.js?v=3.4.0"></script>
   <script src="src/services/search.service.js?v=3.1.0"></script>
-  <script src="src/services/catalog.service.js?v=3.1.0"></script>
+  <script src="src/services/catalog.service.js?v=3.4.0"></script>
   <script src="src/services/landmarks.service.js?v=3.2.0"></script>
   <script src="src/services/logger.service.js?v=3.3.0"></script>
+  <script src="src/services/layout3d.service.js?v=3.4.0"></script>
   <script src="src/services/three.service.js?v=3.1.0"></script>
-  <script src="src/controllers/main.controller.js?v=3.3.0"></script>
-  <script src="src/controllers/explore.controller.js?v=3.1.0"></script>
+  <script src="src/controllers/main.controller.js?v=3.4.0"></script>
+  <script src="src/controllers/explore.controller.js?v=3.4.0"></script>
   <script src="src/controllers/map.controller.js?v=3.1.1"></script>
-  <script src="src/controllers/sell.controller.js?v=3.3.0"></script>
+  <script src="src/controllers/sell.controller.js?v=3.4.0"></script>
   <script src="src/controllers/auth.controller.js?v=3.1.0"></script>
-  <script src="src/controllers/admin.controller.js?v=3.1.0"></script>
-  <script src="src/app.module.js?v=3.3.0"></script>
+  <script src="src/controllers/admin.controller.js?v=3.4.0"></script>
+  <script src="src/app.module.js?v=3.4.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=3.1.0').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=3.4.0').catch(function () {});
       });
     }
   </script>

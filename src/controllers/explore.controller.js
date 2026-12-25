@@ -97,7 +97,11 @@
         var parsed = SearchService.parseQuery(q);
         var list = source.filter(function (p) {
           if (p.status !== 'approved') return false;
-          if (vm.activeCategory !== 'all' && p.typology !== vm.activeCategory) return false;
+          if (vm.activeCategory === 'layout') {
+            if (!p.is_layout) return false;
+          } else if (vm.activeCategory !== 'all' && p.typology !== vm.activeCategory) {
+            return false;
+          }
           if (parsed.category && vm.activeCategory === 'all' && p.typology !== parsed.category) return false;
           if (vm.maxPriceCr > 0 && Number(p.price_cr) > vm.maxPriceCr) return false;
           if (parsed.maxPriceCr && Number(p.price_cr) > parsed.maxPriceCr) return false;

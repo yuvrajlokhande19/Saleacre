@@ -24,7 +24,7 @@
         }
         return $q.when(
           c.from('properties')
-            .select('id, owner_id, title, title_mr, typology, price_cr, acres, sqft, beds, baths, location_name, location_name_mr, city, lat, lng, facade_pigment, description, description_mr, primary_image_url, gallery_urls, status, is_featured, created_at')
+            .select('id, owner_id, title, title_mr, typology, price_cr, acres, sqft, beds, baths, location_name, location_name_mr, city, lat, lng, facade_pigment, description, description_mr, primary_image_url, gallery_urls, status, is_featured, is_layout, layout_data, review_priority, created_at')
             .order('is_featured', { ascending: false })
             .order('created_at', { ascending: false })
         ).then(function (res) {
@@ -88,7 +88,10 @@
             facade_pigment: form.facadePigment || '#B23C27',
             description: ValidationService.sanitizeText(form.description, 4000),
             primary_image_url: primaryUrl,
-            gallery_urls: urls
+            gallery_urls: urls,
+            is_layout: !!form.isLayout,
+            layout_data: form.isLayout ? (form.layoutData || null) : null,
+            review_priority: form.isLayout ? 'high' : (form.reviewPriority || 'normal')
           };
 
           return $q.when(c.from('properties').insert(row).select().single());
